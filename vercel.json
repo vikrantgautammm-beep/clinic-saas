@@ -1,4 +1,4 @@
 {
   "installCommand": "ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm install",
-  "buildCommand": "npx prisma generate && npm run build"
+  "buildCommand": "npx prisma generate && (npx prisma db push --skip-generate || true) && npm run build"
 }
