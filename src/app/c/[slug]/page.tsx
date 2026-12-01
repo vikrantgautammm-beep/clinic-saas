@@ -1,0 +1,74 @@
+import React from "react";
+import { notFound, redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getCurrentSession } from "@/lib/auth";
+import { ClinicPortalShell } from "@/components/ClinicPortalShell";
+import type { ClinicDetail } from "@/types/clinic";
+
+export const dynamic = "force-dynamic";
+
+export default async function ClinicPortalPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const session = await getCurrentSession();
+
+  if (!session) {
+    redirect(`/login?next=/c/${slug}`);
+  }
+
+  const clinic = await prisma.clinic.findUnique({
+    where: { slug },
+    include: {
+      users: {
+        select: { id: true, name: true, email: true, role: true, doctorId: true },
+        orderBy: { createdAt: "asc" },
+      },
+      doctors: { orderBy: { createdAt: "asc" } },
+      services: { orderBy: { price: "asc" } },
+      agentConfig: true,
+      patients: { orderBy: { createdAt: "desc" } },
+      appointments: {
+        orderBy: { scheduledAt: "asc" },
+        include: {
+          patient: true,
+          doctor: true,
+          service: true,
+        },
+      },
+      invoices: {
+        orderBy: { issuedAt: "desc" },
+        include: {
+          patient: true,
+        },
+      },
+      threads: {
+        orderBy: { lastMessageAt: "desc" },
+        include: {
+          patient: true,
+          messages: { orderBy: { createdAt: "asc" } },
+        },
+      },
+    },
+  });
+
+  if (!clinic) {
+    notFound();
+  }
+
+  // Enforce strict tenant isolation: a non-Agency user can only open their own clinic!
+  if (session.role !== "AGENCY_ADMIN" && session.clinicId !== clinic.id) {
+    if (session.clinic?.slug) {
+      redirect(`/c/${session.clinic.slug}`);
+    }
+    redirect("/login");
+  }
+
+  const serializedClinic = JSON.parse(JSON.stringify(clinic)) as ClinicDetail;
+
+  return (
+    <ClinicPortalShell initialClinic={serializedClinic} currentUser={session} />
+  );
+}

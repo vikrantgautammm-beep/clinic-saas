@@ -1,0 +1,723 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  BadgeCheck,
+  Bot,
+  Check,
+  CheckCheck,
+  Copy,
+  MessageSquare,
+  Plus,
+  Power,
+  Send,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  UserCog,
+} from "lucide-react";
+import type { ClinicDetail, WhatsAppThread } from "@/types/clinic";
+import { formatTime } from "@/lib/utils";
+
+interface WhatsAppStudioTabProps {
+  clinic: ClinicDetail;
+  onRefresh: () => Promise<void>;
+}
+
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps) {
+  const cfg = clinic.agentConfig;
+  const [selectedThreadId, setSelectedThreadId] = useState<string>(
+    clinic.threads[0]?.id || "__NEW__"
+  );
+  const [configTab, setConfigTab] = useState<"behavior" | "faqs" | "api">("behavior");
+
+  const [simName, setSimName] = useState("Rahul Verma");
+  const [simPhone, setSimPhone] = useState("+91 98111 77665");
+  const [simMessage, setSimMessage] = useState("");
+  const [sendingMsg, setSendingMsg] = useState(false);
+  const [staffReply, setStaffReply] = useState("");
+  const [lastBookingToast, setLastBookingToast] = useState<string | null>(null);
+
+  const [isEnabled, setIsEnabled] = useState(cfg?.isEnabled ?? true);
+  const [agentName, setAgentName] = useState(cfg?.agentName || "AI Receptionist");
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    cfg?.whatsappNumber || clinic.phone
+  );
+  const [phoneNumberId, setPhoneNumberId] = useState(cfg?.phoneNumberId || "");
+  const [tone, setTone] = useState(cfg?.tone || "WARM_PROFESSIONAL");
+  const [autoBook, setAutoBook] = useState(cfg?.autoBookAppointments ?? true);
+  const [welcomeMessage, setWelcomeMessage] = useState(cfg?.welcomeMessage || "");
+  const [systemPrompt, setSystemPrompt] = useState(cfg?.systemPrompt || "");
+  const [handoffKeywords, setHandoffKeywords] = useState(
+    cfg?.handoffKeywords || "emergency,bleeding,human"
+  );
+  const [faqs, setFaqs] = useState<FaqItem[]>(() => {
+    try {
+      return JSON.parse(cfg?.faqJson || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [savingConfig, setSavingConfig] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
+
+  useEffect(() => {
+    setIsEnabled(cfg?.isEnabled ?? true);
+    setAgentName(cfg?.agentName || "AI Receptionist");
+    setWhatsappNumber(cfg?.whatsappNumber || clinic.phone);
+    setPhoneNumberId(cfg?.phoneNumberId || "");
+    setTone(cfg?.tone || "WARM_PROFESSIONAL");
+    setAutoBook(cfg?.autoBookAppointments ?? true);
+    setWelcomeMessage(cfg?.welcomeMessage || "");
+    setSystemPrompt(cfg?.systemPrompt || "");
+    setHandoffKeywords(cfg?.handoffKeywords || "");
+    try {
+      setFaqs(JSON.parse(cfg?.faqJson || "[]"));
+    } catch {
+      setFaqs([]);
+    }
+    if (clinic.threads[0]) {
+      setSelectedThreadId((prev) =>
+        clinic.threads.some((t) => t.id === prev) ? prev : clinic.threads[0].id
+      );
+    }
+  }, [clinic.id, cfg, clinic.phone, clinic.threads]);
+
+  const activeThread: WhatsAppThread | undefined = clinic.threads.find(
+    (t) => t.id === selectedThreadId
+  );
+
+  async function handleSimulateMessage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!simMessage.trim()) return;
+    setSendingMsg(true);
+    setLastBookingToast(null);
+    try {
+      const targetPhone =
+        activeThread && selectedThreadId !== "__NEW__"
+          ? activeThread.contactPhone
+          : simPhone;
+      const targetName =
+        activeThread && selectedThreadId !== "__NEW__"
+          ? activeThread.contactName
+          : simName;
+
+      const res = await fetch("/api/whatsapp/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clinicId: clinic.id,
+          contactPhone: targetPhone,
+          contactName: targetName,
+          messageBody: simMessage,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSimMessage("");
+        if (data.result?.bookedAppointmentId) {
+          setLastBookingToast("Appointment auto-booked into Clinic Schedule!");
+        }
+        await onRefresh();
+        if (data.thread?.id) {
+          setSelectedThreadId(data.thread.id);
+        }
+      }
+    } finally {
+      setSendingMsg(false);
+    }
+  }
+
+  async function handleStaffReply(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeThread || !staffReply.trim()) return;
+    await fetch("/api/whatsapp/simulate", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        threadId: activeThread.id,
+        staffReply,
+        status: "HUMAN_HANDOFF",
+      }),
+    });
+    setStaffReply("");
+    await onRefresh();
+  }
+
+  async function handleToggleThreadStatus(status: string) {
+    if (!activeThread) return;
+    await fetch("/api/whatsapp/simulate", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ threadId: activeThread.id, status }),
+    });
+    await onRefresh();
+  }
+
+  async function handleSaveConfig(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingConfig(true);
+    try {
+      const res = await fetch(`/api/clinics/${clinic.id}/agent`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          isEnabled,
+          agentName,
+          whatsappNumber,
+          phoneNumberId,
+          tone,
+          autoBookAppointments: autoBook,
+          welcomeMessage,
+          systemPrompt,
+          handoffKeywords,
+          faqJson: JSON.stringify(faqs),
+        }),
+      });
+      if (res.ok) {
+        setSavedNotice(true);
+        setTimeout(() => setSavedNotice(false), 2500);
+        await onRefresh();
+      }
+    } finally {
+      setSavingConfig(false);
+    }
+  }
+
+  const webhookUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/whatsapp/webhook`
+      : "/api/whatsapp/webhook";
+
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      {/* LEFT: Inbox + Dark Obsidian WhatsApp Device Mockup (7 cols) */}
+      <div className="xl:col-span-7 grid grid-cols-1 gap-4 md:grid-cols-12">
+        <div className="glass-card md:col-span-4 flex flex-col rounded-3xl p-3">
+          <div className="mb-2.5 flex items-center justify-between px-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Chats ({clinic.threads.length})
+            </span>
+            <button
+              onClick={() => setSelectedThreadId("__NEW__")}
+              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950"
+            >
+              <Plus className="h-3 w-3" />
+              Test New
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-1.5 overflow-y-auto max-h-[540px]">
+            {clinic.threads.map((t) => {
+              const last = t.messages[t.messages.length - 1];
+              const isSelected = selectedThreadId === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setSelectedThreadId(t.id)}
+                  className={`w-full rounded-2xl p-3 text-left transition ${
+                    isSelected
+                      ? "border border-cyan-400/40 bg-cyan-400/15 text-white"
+                      : "border border-white/[0.05] bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-bold text-white truncate">
+                      {t.contactName}
+                    </span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                        t.status === "HUMAN_HANDOFF"
+                          ? "bg-rose-500/25 text-rose-300"
+                          : "bg-cyan-400/20 text-cyan-200"
+                      }`}
+                    >
+                      {t.status === "HUMAN_HANDOFF" ? "STAFF" : "AI"}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                    {t.contactPhone}
+                  </div>
+                  <p className="mt-1 line-clamp-1 text-[11px] text-slate-400">
+                    {last?.body}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Obsidian WhatsApp Phone Frame */}
+        <div className="md:col-span-8 flex flex-col overflow-hidden rounded-[2.2rem] border border-white/15 bg-[#0b141a] shadow-[0_20px_60px_rgba(0,0,0,0.75)]">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#111c24] px-4 py-3.5 text-white">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 text-xs font-extrabold text-slate-950">
+                {clinic.name.slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1 text-xs font-bold truncate">
+                  {activeThread ? activeThread.contactName : clinic.name}
+                  <BadgeCheck className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                </div>
+                <div className="text-[10px] text-cyan-300/80">
+                  {activeThread
+                    ? activeThread.status === "HUMAN_HANDOFF"
+                      ? "Human staff joined chat"
+                      : `${agentName} · online`
+                    : `${agentName} · Simulator Mode`}
+                </div>
+              </div>
+            </div>
+
+            {activeThread && (
+              <div>
+                {activeThread.status === "HUMAN_HANDOFF" ? (
+                  <button
+                    onClick={() => handleToggleThreadStatus("AI_ACTIVE")}
+                    className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950"
+                  >
+                    <Bot className="h-3 w-3" />
+                    Resume AI
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => handleToggleThreadStatus("HUMAN_HANDOFF")}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-white/20"
+                  >
+                    <UserCog className="h-3 w-3" />
+                    Take Over
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {!activeThread && (
+            <div className="flex gap-2 border-b border-white/10 bg-[#0e171f] px-3 py-2">
+              <input
+                value={simName}
+                onChange={(e) => setSimName(e.target.value)}
+                placeholder="Patient Name"
+                className="glass-input flex-1 rounded-xl px-2.5 py-1 text-xs"
+              />
+              <input
+                value={simPhone}
+                onChange={(e) => setSimPhone(e.target.value)}
+                placeholder="+91 Phone"
+                className="glass-input w-32 rounded-xl px-2.5 py-1 text-xs"
+              />
+            </div>
+          )}
+
+          {lastBookingToast && (
+            <div className="bg-cyan-500/20 border-b border-cyan-400/30 px-3 py-1.5 text-center text-[11px] font-bold text-cyan-200">
+              <Sparkles className="mr-1 inline h-3.5 w-3.5" />
+              {lastBookingToast}
+            </div>
+          )}
+
+          <div className="bg-whatsapp-chat flex-1 space-y-2.5 overflow-y-auto p-3.5 min-h-[370px] max-h-[410px]">
+            <div className="mx-auto w-fit rounded-lg border border-white/10 bg-black/40 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">
+              TODAY · END-TO-END AI SANDBOX
+            </div>
+
+            {!activeThread ? (
+              <div className="glass-card mx-auto max-w-xs rounded-2xl p-4 text-xs text-slate-200">
+                <p className="font-display text-sm font-semibold text-white">
+                  Test {clinic.name}&apos;s WhatsApp AI
+                </p>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Tap a quick prompt to test live replies & appointment booking:
+                </p>
+                <div className="mt-3 flex flex-col gap-1.5">
+                  {[
+                    "Book an appointment tomorrow 5 pm",
+                    "What is the consultation fee?",
+                    "Clinic timings & location?",
+                    "Severe pain emergency please help",
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => setSimMessage(prompt)}
+                      className="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-left text-[11px] font-semibold text-cyan-200 hover:bg-cyan-400/20"
+                    >
+                      &ldquo;{prompt}&rdquo;
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              activeThread.messages.map((m) => {
+                const isPatient = m.sender === "PATIENT";
+                return (
+                  <div
+                    key={m.id}
+                    className={`flex ${isPatient ? "justify-start" : "justify-end"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs shadow ${
+                        isPatient
+                          ? "rounded-tl-sm border border-white/10 bg-[#1a2630] text-slate-100"
+                          : m.sender === "HUMAN_STAFF"
+                          ? "rounded-tr-sm border border-sky-400/30 bg-sky-900/60 text-sky-50"
+                          : "rounded-tr-sm border border-cyan-400/30 bg-[#0b3d4a] text-cyan-50"
+                      }`}
+                    >
+                      {!isPatient && (
+                        <div className="mb-0.5 flex items-center justify-between gap-2 text-[9px] font-bold text-cyan-300">
+                          <span>
+                            {m.sender === "HUMAN_STAFF" ? "Clinic Desk" : agentName}
+                          </span>
+                          {m.intent && (
+                            <span className="rounded bg-black/30 px-1 py-0.5 font-mono text-[8px] text-cyan-200">
+                              {m.intent}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <div className="whitespace-pre-wrap leading-relaxed">
+                        {m.body}
+                      </div>
+                      <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-400">
+                        <span>{formatTime(m.createdAt)}</span>
+                        {!isPatient && (
+                          <CheckCheck className="h-3 w-3 text-cyan-300" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="border-t border-white/10 bg-[#111c24] p-2.5 space-y-2">
+            <div className="flex flex-wrap gap-1">
+              {["Book slot today 6 pm", "Fees kitni hai?", "Human staff"].map(
+                (chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setSimMessage(chip)}
+                    className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-cyan-400/40"
+                  >
+                    {chip}
+                  </button>
+                )
+              )}
+            </div>
+
+            <form onSubmit={handleSimulateMessage} className="flex gap-1.5">
+              <input
+                value={simMessage}
+                onChange={(e) => setSimMessage(e.target.value)}
+                placeholder="Type as patient on WhatsApp..."
+                className="glass-input flex-1 rounded-full px-3.5 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={sendingMsg}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+
+            {activeThread && (
+              <form onSubmit={handleStaffReply} className="flex gap-1.5">
+                <input
+                  value={staffReply}
+                  onChange={(e) => setStaffReply(e.target.value)}
+                  placeholder="Reply manually as Reception Staff..."
+                  className="glass-input flex-1 rounded-full px-3 py-1.5 text-[11px]"
+                />
+                <button
+                  type="submit"
+                  className="rounded-full bg-sky-500 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-sky-400"
+                >
+                  Staff Reply
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT: Glass AI Agent Brain (5 cols) */}
+      <form
+        onSubmit={handleSaveConfig}
+        className="glass-card xl:col-span-5 flex flex-col justify-between rounded-3xl p-6 space-y-5"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+                <MessageSquare className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="font-display text-base font-semibold text-white">
+                  AI Receptionist Studio
+                </h2>
+                <p className="text-[11px] text-slate-400">
+                  Manage bot personality, FAQs & auto-booking
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsEnabled(!isEnabled)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                isEnabled
+                  ? "border border-cyan-400/40 bg-cyan-400/20 text-cyan-200"
+                  : "border border-white/10 bg-white/5 text-slate-400"
+              }`}
+            >
+              <Power className="h-3.5 w-3.5" />
+              {isEnabled ? "AI ON" : "PAUSED"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 rounded-2xl border border-white/10 bg-black/30 p-1 text-xs font-bold">
+            {[
+              { id: "behavior", label: "Behavior" },
+              { id: "faqs", label: `FAQs (${faqs.length})` },
+              { id: "api", label: "Cloud API" },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setConfigTab(t.id as "behavior" | "faqs" | "api")}
+                className={`rounded-xl py-1.5 transition ${
+                  configTab === t.id
+                    ? "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-sm"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {configTab === "behavior" && (
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Bot Name
+                  </label>
+                  <input
+                    value={agentName}
+                    onChange={(e) => setAgentName(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Voice & Tone
+                  </label>
+                  <select
+                    value={tone}
+                    onChange={(e) => setTone(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  >
+                    <option value="WARM_PROFESSIONAL">Warm Professional</option>
+                    <option value="FRIENDLY_HINGLISH">Friendly Hinglish</option>
+                    <option value="CONCISE">Short & Concise</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs">
+                <span className="font-bold text-slate-200">
+                  Auto-book confirmed slots into calendar
+                </span>
+                <input
+                  type="checkbox"
+                  checked={autoBook}
+                  onChange={(e) => setAutoBook(e.target.checked)}
+                  className="h-4 w-4 accent-cyan-400"
+                />
+              </label>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  First Greeting Message
+                </label>
+                <textarea
+                  rows={2}
+                  value={welcomeMessage}
+                  onChange={(e) => setWelcomeMessage(e.target.value)}
+                  className="glass-input w-full rounded-2xl px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  AI System Instructions
+                </label>
+                <textarea
+                  rows={3}
+                  value={systemPrompt}
+                  onChange={(e) => setSystemPrompt(e.target.value)}
+                  className="glass-input w-full rounded-2xl px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+          )}
+
+          {configTab === "faqs" && (
+            <div className="space-y-3.5">
+              <div>
+                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-300">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  Emergency / Handoff Keywords
+                </label>
+                <input
+                  value={handoffKeywords}
+                  onChange={(e) => setHandoffKeywords(e.target.value)}
+                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-200">
+                    Trained Clinic FAQs
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFaqs([...faqs, { q: "", a: "" }])}
+                    className="text-xs font-bold text-cyan-300 hover:underline"
+                  >
+                    + Add Q&A
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {faqs.map((faq, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2.5"
+                    >
+                      <div className="flex gap-1.5">
+                        <input
+                          value={faq.q}
+                          onChange={(e) => {
+                            const next = [...faqs];
+                            next[idx].q = e.target.value;
+                            setFaqs(next);
+                          }}
+                          placeholder="Patient Question..."
+                          className="glass-input flex-1 rounded-lg px-2 py-1 text-[11px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFaqs(faqs.filter((_, i) => i !== idx))}
+                          className="text-slate-400 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <input
+                        value={faq.a}
+                        onChange={(e) => {
+                          const next = [...faqs];
+                          next[idx].a = e.target.value;
+                          setFaqs(next);
+                        }}
+                        placeholder="Bot Answer..."
+                        className="glass-input w-full rounded-lg px-2 py-1 text-[11px]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {configTab === "api" && (
+            <div className="space-y-3.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  WhatsApp Business Number
+                </label>
+                <input
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  Meta Phone Number ID
+                </label>
+                <input
+                  value={phoneNumberId}
+                  onChange={(e) => setPhoneNumberId(e.target.value)}
+                  placeholder="Provided by Agency during Meta setup"
+                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-black/50 p-4 text-[11px] text-slate-300">
+                <div className="flex items-center justify-between font-bold text-white">
+                  <span>Meta Cloud API Webhook URL</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(webhookUrl);
+                      setCopiedWebhook(true);
+                      setTimeout(() => setCopiedWebhook(false), 1800);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-[10px] hover:bg-white/20"
+                  >
+                    {copiedWebhook ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {copiedWebhook ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <code className="mt-1.5 block truncate text-cyan-300">
+                  {webhookUrl}
+                </code>
+                <div className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-400">
+                  <AlertTriangle className="h-3 w-3 text-amber-400" />
+                  Verify token configured in .env (`WHATSAPP_VERIFY_TOKEN`)
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+          {savedNotice ? (
+            <span className="text-xs font-bold text-cyan-300">
+              ✓ Saved to {clinic.name}
+            </span>
+          ) : (
+            <span className="text-[11px] text-slate-400">
+              Changes apply instantly to WhatsApp AI
+            </span>
+          )}
+          <button
+            type="submit"
+            disabled={savingConfig}
+            className="rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-xs font-extrabold text-slate-950"
+          >
+            {savingConfig ? "Saving..." : "Save Agent Config"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

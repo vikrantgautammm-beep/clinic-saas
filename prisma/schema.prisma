@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Clinic {
+  id               String               @id @default(cuid())
+  name             String
+  slug             String               @unique
+  practiceType     String               @default("GENERAL_CLINIC")
+  tagline          String               @default("")
+  phone            String               @default("")
+  email            String               @default("")
+  address          String               @default("")
+  city             String               @default("")
+  currency         String               @default("INR")
+  taxRate          Float                @default(0)
+  brandColor       String               @default("#0f766e")
+  monthlyFee       Float                @default(4999)
+  workingHoursJson String               @default("{}")
+  setupStatus      String               @default("ACTIVE")
+  planTier         String               @default("PRO")
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  users            User[]
+  doctors          Doctor[]
+  services         Service[]
+  agentConfig      WhatsAppAgentConfig?
+  patients         Patient[]
+  appointments     Appointment[]
+  invoices         Invoice[]
+  threads          WhatsAppThread[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("CLINIC_ADMIN") // AGENCY_ADMIN | CLINIC_ADMIN | DOCTOR | RECEPTIONIST
+  clinicId     String?
+  clinic       Clinic?  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctorId     String?
+  doctor       Doctor?  @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+}
+
+model Doctor {
+  id              String        @id @default(cuid())
+  clinicId        String
+  clinic          Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  name            String
+  specialty       String
+  qualification   String        @default("")
+  consultationFee Float         @default(500)
+  phone           String        @default("")
+  color           String        @default("#0f766e")
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+
+  users           User[]
+  appointments    Appointment[]
+}
+
+model Service {
+  id           String        @id @default(cuid())
+  clinicId     String
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  name         String
+  category     String        @default("Consultation")
+  durationMin  Int           @default(20)
+  price        Float
+  description  String        @default("")
+  isActive     Boolean       @default(true)
+
+  appointments Appointment[]
+}
+
+model WhatsAppAgentConfig {
+  id                   String   @id @default(cuid())
+  clinicId             String   @unique
+  clinic               Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  agentName            String   @default("Aria AI Receptionist")
+  isEnabled            Boolean  @default(true)
+  whatsappNumber       String   @default("")
+  phoneNumberId        String   @default("")
+  providerMode         String   @default("SIMULATOR")
+  tone                 String   @default("WARM_PROFESSIONAL")
+  welcomeMessage       String   @default("Namaste! Welcome to our clinic. How can I help you book an appointment or answer a question today?")
+  systemPrompt         String   @default("")
+  faqJson              String   @default("[]")
+  autoBookAppointments Boolean  @default(true)
+  autoSendReminders    Boolean  @default(true)
+  handoffKeywords      String   @default("emergency,bleeding,severe pain,human,receptionist,urgent")
+  awayMessage          String   @default("Our clinic is currently closed. Leave your details and our team will call you first thing in the morning.")
+  updatedAt            DateTime @updatedAt
+}
+
+model Patient {
+  id           String           @id @default(cuid())
+  clinicId     String
+  clinic       Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  name         String
+  phone        String
+  email        String           @default("")
+  age          String           @default("")
+  gender       String           @default("")
+  bloodGroup   String           @default("")
+  allergies    String           @default("")
+  ownerName    String           @default("")
+  species      String           @default("")
+  breed        String           @default("")
+  notes        String           @default("")
+  createdAt    DateTime         @default(now())
+
+  appointments Appointment[]
+  invoices     Invoice[]
+  threads      WhatsAppThread[]
+}
+
+model Appointment {
+  id            String    @id @default(cuid())
+  clinicId      String
+  clinic        Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patientId     String
+  patient       Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId      String?
+  doctor        Doctor?   @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  serviceId     String?
+  service       Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  scheduledAt   DateTime
+  durationMin   Int       @default(20)
+  status        String    @default("SCHEDULED")
+  source        String    @default("WALK_IN")
+  reason        String    @default("")
+  clinicalNotes String    @default("")
+  prescription  String    @default("")
+  vitalsJson    String    @default("{}")
+  createdAt     DateTime  @default(now())
+
+  invoices      Invoice[]
+}
+
+model Invoice {
+  id             String       @id @default(cuid())
+  clinicId       String
+  clinic         Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patientId      String
+  patient        Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  appointmentId  String?
+  appointment    Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  invoiceNumber  String       @unique
+  itemsJson      String       @default("[]")
+  subtotal       Float
+  discount       Float        @default(0)
+  taxRate        Float        @default(0)
+  taxAmount      Float        @default(0)
+  totalAmount    Float
+  status         String       @default("PENDING")
+  paymentMethod  String       @default("UPI")
+  notes          String       @default("")
+  sentOnWhatsapp Boolean      @default(false)
+  issuedAt       DateTime     @default(now())
+  paidAt         DateTime?
+}
+
+model WhatsAppThread {
+  id            String            @id @default(cuid())
+  clinicId      String
+  clinic        Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patientId     String?
+  patient       Patient?          @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  contactPhone  String
+  contactName   String
+  status        String            @default("AI_ACTIVE")
+  lastMessageAt DateTime          @default(now())
+  unreadCount   Int               @default(0)
+
+  messages      WhatsAppMessage[]
+}
+
+model WhatsAppMessage {
+  id           String         @id @default(cuid())
+  threadId     String
+  thread       WhatsAppThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender       String
+  body         String
+  intent       String         @default("")
+  metadataJson String         @default("{}")
+  createdAt    DateTime       @default(now())
+}

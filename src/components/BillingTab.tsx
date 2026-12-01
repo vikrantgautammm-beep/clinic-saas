@@ -1,0 +1,663 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  Plus,
+  Printer,
+  Send,
+  Trash2,
+  X,
+} from "lucide-react";
+import type { ClinicDetail, Invoice, InvoiceItem } from "@/types/clinic";
+import { getPracticeTemplate } from "@/lib/practice-templates";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
+
+interface BillingTabProps {
+  clinic: ClinicDetail;
+  prefillAppointmentId: string | null;
+  onClearPrefill: () => void;
+  onRefresh: () => Promise<void>;
+}
+
+export function BillingTab({
+  clinic,
+  prefillAppointmentId,
+  onClearPrefill,
+  onRefresh,
+}: BillingTabProps) {
+  const template = getPracticeTemplate(clinic.practiceType);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
+  const [appointmentId, setAppointmentId] = useState<string | null>(null);
+  const [items, setItems] = useState<Array<{ name: string; qty: number; unitPrice: number }>>([
+    {
+      name: clinic.services[0]?.name || "Consultation",
+      qty: 1,
+      unitPrice: clinic.services[0]?.price || 500,
+    },
+  ]);
+  const [discount, setDiscount] = useState(0);
+  const [taxRate, setTaxRate] = useState(clinic.taxRate || 0);
+  const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [status, setStatus] = useState<"PAID" | "PENDING">("PAID");
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (prefillAppointmentId) {
+      const appt = clinic.appointments.find((a) => a.id === prefillAppointmentId);
+      if (appt) {
+        setPatientId(appt.patientId);
+        setAppointmentId(appt.id);
+        setItems([
+          {
+            name: appt.service?.name || "Consultation",
+            qty: 1,
+            unitPrice: appt.service?.price ?? appt.doctor?.consultationFee ?? 500,
+          },
+        ]);
+        setShowCreateModal(true);
+      }
+      onClearPrefill();
+    }
+  }, [prefillAppointmentId, clinic.appointments, onClearPrefill]);
+
+  const subtotal = items.reduce((s, i) => s + i.qty * i.unitPrice, 0);
+  const taxable = Math.max(0, subtotal - discount);
+  const taxAmount = Math.round(((taxable * taxRate) / 100) * 100) / 100;
+  const totalAmount = Math.round((taxable + taxAmount) * 100) / 100;
+
+  const paidTotal = clinic.invoices
+    .filter((i) => i.status === "PAID")
+    .reduce((s, i) => s + i.totalAmount, 0);
+  const pendingTotal = clinic.invoices
+    .filter((i) => i.status === "PENDING")
+    .reduce((s, i) => s + i.totalAmount, 0);
+
+  const selectedPatient = clinic.patients.find((p) => p.id === patientId);
+
+  async function handleCreateInvoice(e: React.FormEvent) {
+    e.preventDefault();
+    if (!patientId || items.length === 0) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/clinics/${clinic.id}/invoices`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientId,
+          appointmentId,
+          items,
+          discount,
+          taxRate,
+          paymentMethod,
+          status,
+          notes,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setShowCreateModal(false);
+        setAppointmentId(null);
+        setDiscount(0);
+        setNotes("");
+        await onRefresh();
+        if (data.invoice) setPreviewInvoice(data.invoice);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleMarkPaid(inv: Invoice) {
+    await fetch(`/api/clinics/${clinic.id}/invoices`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: inv.id, status: "PAID" }),
+    });
+    await onRefresh();
+  }
+
+  async function handleSendWhatsApp(inv: Invoice) {
+    await fetch(`/api/clinics/${clinic.id}/invoices`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: inv.id, sentOnWhatsapp: true }),
+    });
+    await onRefresh();
+  }
+
+  function parseItems(jsonStr: string): InvoiceItem[] {
+    try {
+      return JSON.parse(jsonStr || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="glass-card rounded-3xl p-5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Collected Revenue
+          </div>
+          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-cyan-300">
+            {formatCurrency(paidTotal, clinic.currency)}
+          </div>
+        </div>
+        <div className="glass-card rounded-3xl p-5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Pending Dues
+          </div>
+          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-amber-300">
+            {formatCurrency(pendingTotal, clinic.currency)}
+          </div>
+        </div>
+        <div className="glass-card flex items-center justify-end rounded-3xl p-5">
+          <button
+            onClick={() => {
+              if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
+              setShowCreateModal(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20"
+          >
+            <Plus className="h-4 w-4" />
+            Generate New Bill
+          </button>
+        </div>
+      </div>
+
+      {/* Invoices Table */}
+      <div className="glass-card overflow-hidden rounded-3xl">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="px-5 py-3.5">Invoice #</th>
+                <th className="px-5 py-3.5">{template.patientLabel}</th>
+                <th className="px-5 py-3.5">Issued</th>
+                <th className="px-5 py-3.5">Amount</th>
+                <th className="px-5 py-3.5">Mode</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06]">
+              {clinic.invoices.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-400">
+                    No invoices generated yet.
+                  </td>
+                </tr>
+              ) : (
+                clinic.invoices.map((inv) => (
+                  <tr key={inv.id} className="hover:bg-white/[0.03]">
+                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-cyan-300">
+                      {inv.invoiceNumber}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="font-bold text-white">{inv.patient.name}</div>
+                      <div className="text-xs text-slate-400">{inv.patient.phone}</div>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-slate-400">
+                      {formatDateTime(inv.issuedAt)}
+                    </td>
+                    <td className="px-5 py-3.5 font-extrabold tabular-nums text-white">
+                      {formatCurrency(inv.totalAmount, clinic.currency)}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-300">
+                      {inv.paymentMethod}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          inv.status === "PAID"
+                            ? "bg-emerald-400/15 text-emerald-300"
+                            : "bg-amber-400/15 text-amber-300"
+                        }`}
+                      >
+                        {inv.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        {inv.status !== "PAID" && (
+                          <button
+                            onClick={() => handleMarkPaid(inv)}
+                            className="inline-flex items-center gap-1 rounded-xl bg-cyan-400 px-2.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Mark Paid
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleSendWhatsApp(inv)}
+                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+                            inv.sentOnWhatsapp
+                              ? "border border-cyan-400/30 bg-cyan-400/15 text-cyan-200"
+                              : "border border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
+                          }`}
+                        >
+                          <Send className="h-3 w-3" />
+                          {inv.sentOnWhatsapp ? "Sent WA" : "Send WA"}
+                        </button>
+                        <button
+                          onClick={() => setPreviewInvoice(inv)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/[0.08]"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          Receipt
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Split-Screen Live Invoice Builder Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-card max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
+            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="font-display text-xl font-semibold">
+                  Live Bill & Receipt Builder
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Add services or medicines on the left — receipt updates live on the right
+                </p>
+              </div>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCreateInvoice}
+              className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      {template.patientLabel}
+                    </label>
+                    <select
+                      value={patientId}
+                      onChange={(e) => setPatientId(e.target.value)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                      required
+                    >
+                      {clinic.patients.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} {p.ownerName ? `(${p.ownerName})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Quick Add Clinic Service
+                    </label>
+                    <select
+                      defaultValue=""
+                      onChange={(e) => {
+                        const srv = clinic.services.find((s) => s.id === e.target.value);
+                        if (srv) {
+                          setItems((prev) => [
+                            ...prev,
+                            { name: srv.name, qty: 1, unitPrice: srv.price },
+                          ]);
+                        }
+                        e.target.value = "";
+                      }}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                    >
+                      <option value="">+ Add from catalog...</option>
+                      {clinic.services.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({formatCurrency(s.price, clinic.currency)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                    <span>Line Items</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setItems((prev) => [
+                          ...prev,
+                          { name: "Pharmacy / Lab Charge", qty: 1, unitPrice: 0 },
+                        ])
+                      }
+                      className="text-cyan-300 hover:underline"
+                    >
+                      + Custom Item
+                    </button>
+                  </div>
+
+                  {items.map((item, idx) => (
+                    <div key={idx} className="grid grid-cols-12 gap-2">
+                      <input
+                        value={item.name}
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[idx].name = e.target.value;
+                          setItems(next);
+                        }}
+                        className="glass-input col-span-6 rounded-xl px-2.5 py-1.5 text-xs"
+                        required
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        value={item.qty}
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[idx].qty = Number(e.target.value) || 1;
+                          setItems(next);
+                        }}
+                        className="glass-input col-span-2 rounded-xl px-2 py-1.5 text-xs tabular-nums"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        value={item.unitPrice}
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[idx].unitPrice = Number(e.target.value) || 0;
+                          setItems(next);
+                        }}
+                        className="glass-input col-span-3 rounded-xl px-2 py-1.5 text-xs tabular-nums"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setItems(items.filter((_, i) => i !== idx))}
+                        className="col-span-1 flex items-center justify-center text-slate-400 hover:text-rose-400"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Discount
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={discount}
+                      onChange={(e) => setDiscount(Number(e.target.value) || 0)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      GST (%)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.5"
+                      value={taxRate}
+                      onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Payment
+                    </label>
+                    <select
+                      value={paymentMethod}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold"
+                    >
+                      <option value="UPI">UPI</option>
+                      <option value="CASH">Cash</option>
+                      <option value="CARD">Card</option>
+                      <option value="ONLINE">Online</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Status
+                    </label>
+                    <select
+                      value={status}
+                      onChange={(e) =>
+                        setStatus(e.target.value === "PAID" ? "PAID" : "PENDING")
+                      }
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold"
+                    >
+                      <option value="PAID">Paid</option>
+                      <option value="PENDING">Pending</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-5">
+                <div className="space-y-4">
+                  <div className="border-b border-dashed border-white/15 pb-3">
+                    <div className="font-display text-base font-semibold text-white">
+                      {clinic.name}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {clinic.address}, {clinic.city}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between text-xs">
+                    <div>
+                      <span className="text-slate-400">Billed To:</span>{" "}
+                      <strong className="text-white">
+                        {selectedPatient?.name || "—"}
+                      </strong>
+                    </div>
+                    <span className="font-mono font-bold text-cyan-300">
+                      {status}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 border-y border-dashed border-white/15 py-3 text-xs">
+                    {items.map((it, idx) => (
+                      <div key={idx} className="flex justify-between">
+                        <span className="text-slate-300">
+                          {it.name} × {it.qty}
+                        </span>
+                        <span className="font-mono font-semibold text-white">
+                          {formatCurrency(it.qty * it.unitPrice, clinic.currency)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1 text-right text-xs">
+                    <div className="text-slate-400">
+                      Subtotal: {formatCurrency(subtotal, clinic.currency)}
+                    </div>
+                    {discount > 0 && (
+                      <div className="text-emerald-300">
+                        Discount: -{formatCurrency(discount, clinic.currency)}
+                      </div>
+                    )}
+                    {taxAmount > 0 && (
+                      <div className="text-slate-400">
+                        Tax ({taxRate}%): {formatCurrency(taxAmount, clinic.currency)}
+                      </div>
+                    )}
+                    <div className="font-display pt-1 text-xl font-semibold tabular-nums text-cyan-300">
+                      Total: {formatCurrency(totalAmount, clinic.currency)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                  >
+                    {saving ? "Generating..." : "Issue Invoice"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Printable White-Paper Clinic Receipt Modal */}
+      {previewInvoice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-slate-900 shadow-2xl">
+            <div className="no-print mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+              <span className="text-xs font-bold uppercase text-slate-400">
+                Print-Ready Clinic Receipt
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print / Save PDF
+                </button>
+                <button
+                  onClick={() => setPreviewInvoice(null)}
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    {clinic.name}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {clinic.address}, {clinic.city}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {clinic.phone} · {clinic.email}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="text-[11px] font-bold uppercase text-slate-400">
+                    Tax Invoice / Receipt
+                  </div>
+                  <div className="font-mono text-sm font-bold text-slate-900">
+                    {previewInvoice.invoiceNumber}
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    {formatDateTime(previewInvoice.issuedAt)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between text-xs">
+                <div>
+                  <div className="font-semibold text-slate-500">Billed To</div>
+                  <div className="text-sm font-bold text-slate-900">
+                    {previewInvoice.patient.name}
+                  </div>
+                  {previewInvoice.patient.ownerName && (
+                    <div className="text-slate-600">
+                      Owner: {previewInvoice.patient.ownerName}
+                    </div>
+                  )}
+                  <div className="text-slate-600">{previewInvoice.patient.phone}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-semibold text-slate-500">Payment</div>
+                  <div className="text-sm font-bold text-emerald-700">
+                    {previewInvoice.status} ({previewInvoice.paymentMethod})
+                  </div>
+                </div>
+              </div>
+
+              <table className="w-full text-xs">
+                <thead className="border-y border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="py-2 text-left">Description</th>
+                    <th className="py-2 text-right">Qty</th>
+                    <th className="py-2 text-right">Rate</th>
+                    <th className="py-2 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {parseItems(previewInvoice.itemsJson).map((item, i) => (
+                    <tr key={i}>
+                      <td className="py-2 font-medium text-slate-800">{item.name}</td>
+                      <td className="py-2 text-right tabular-nums">{item.qty}</td>
+                      <td className="py-2 text-right tabular-nums">
+                        {formatCurrency(item.unitPrice, clinic.currency)}
+                      </td>
+                      <td className="py-2 text-right font-bold tabular-nums">
+                        {formatCurrency(item.total, clinic.currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="border-t border-slate-200 pt-3 text-right text-xs space-y-1">
+                <div>
+                  Subtotal:{" "}
+                  <strong className="tabular-nums">
+                    {formatCurrency(previewInvoice.subtotal, clinic.currency)}
+                  </strong>
+                </div>
+                {previewInvoice.discount > 0 && (
+                  <div className="text-emerald-700">
+                    Discount: -{formatCurrency(previewInvoice.discount, clinic.currency)}
+                  </div>
+                )}
+                {previewInvoice.taxAmount > 0 && (
+                  <div>
+                    Tax ({previewInvoice.taxRate}%):{" "}
+                    {formatCurrency(previewInvoice.taxAmount, clinic.currency)}
+                  </div>
+                )}
+                <div className="text-base font-extrabold tabular-nums text-slate-900">
+                  Grand Total:{" "}
+                  {formatCurrency(previewInvoice.totalAmount, clinic.currency)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
