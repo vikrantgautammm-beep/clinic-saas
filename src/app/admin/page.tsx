@@ -11,7 +11,7 @@ export default async function AdminPage() {
   const session = await getCurrentSession();
 
   if (!session || session.role !== "AGENCY_ADMIN") {
-    redirect("/login?next=/admin");
+    redirect("/admin/login");
   }
 
   const clinics = await prisma.clinic.findMany({

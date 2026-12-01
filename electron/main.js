@@ -1,11 +1,29 @@
+const fs = require("fs");
+const path = require("path");
 const { app, BrowserWindow, shell } = require("electron");
 
-// Prevent GPU process crashes on Windows drivers / virtual displays
 app.disableHardwareAcceleration();
 
-const baseUrl = (process.env.CLINICFLOW_URL || "http://localhost:3005").replace(/\/$/, "");
+let fileConfig = {};
+try {
+  const cfgPath = path.join(__dirname, "app-config.json");
+  if (fs.existsSync(cfgPath)) {
+    fileConfig = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
+  }
+} catch {
+  // Ignore missing config
+}
+
+const baseUrl = (
+  process.env.CLINICFLOW_URL ||
+  fileConfig.url ||
+  "https://clinic-saas-zeta-six.vercel.app"
+).replace(/\/$/, "");
+
 const clinicArg = process.argv.find((arg) => arg.startsWith("--clinic="));
-const clinicSlug = clinicArg ? clinicArg.split("=")[1] : process.env.CLINIC_SLUG;
+const clinicSlug = clinicArg
+  ? clinicArg.split("=")[1]
+  : process.env.CLINIC_SLUG || fileConfig.clinicSlug || "";
 
 const TARGET_URL = clinicSlug ? `${baseUrl}/c/${clinicSlug}` : `${baseUrl}/login`;
 
@@ -16,10 +34,10 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    title: clinicSlug
-      ? `ClinicFlow OS — ${clinicSlug}`
-      : "ClinicFlow OS — Practice & Agency Software",
-    backgroundColor: "#070b14",
+    title:
+      fileConfig.title ||
+      (clinicSlug ? `ClinicFlow OS — ${clinicSlug}` : "ClinicFlow OS"),
+    backgroundColor: "#050811",
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,

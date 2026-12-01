@@ -8,10 +8,11 @@ import {
   ArrowRight,
   Bot,
   Building2,
+  ChevronDown,
+  ChevronUp,
   KeyRound,
   Lock,
   Mail,
-  ShieldCheck,
   Sparkles,
   Stethoscope,
 } from "lucide-react";
@@ -24,14 +25,7 @@ interface DemoAccount {
   password: string;
 }
 
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  {
-    label: "Agency Super-Admin",
-    sublabel: "Manage all clinics, MRR, bots & onboarding",
-    roleBadge: "FOUNDER",
-    email: "admin@clinicflow.ai",
-    password: "admin123",
-  },
+const DEMO_CLINIC_ACCOUNTS: DemoAccount[] = [
   {
     label: "Dr. Rohan Sharma",
     sublabel: "Aarogya Care Polyclinic · Clinic Admin",
@@ -62,12 +56,19 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
   },
 ];
 
-export function LoginPortal({ nextPath }: { nextPath?: string }) {
+export function LoginPortal({
+  nextPath,
+  initialShowDemo = false,
+}: {
+  nextPath?: string;
+  initialShowDemo?: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showDemo, setShowDemo] = useState(initialShowDemo);
 
   async function doLogin(targetEmail: string, targetPassword: string) {
     setLoading(true);
@@ -115,7 +116,7 @@ export function LoginPortal({ nextPath }: { nextPath?: string }) {
                 ClinicFlow OS
               </div>
               <div className="text-[11px] font-medium text-cyan-300/90">
-                Obsidian Clinical SaaS & Desktop Suite
+                Practice Operating System
               </div>
             </div>
           </Link>
@@ -124,59 +125,56 @@ export function LoginPortal({ nextPath }: { nextPath?: string }) {
         <div className="relative z-10 my-12 space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-            Isolated Portals for Every Practice & Physician
+            Private Workspace for Your Clinic & Doctors
           </div>
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl leading-[1.08] text-white">
-            Precision Healthcare{" "}
+            Sign in to Your{" "}
             <span className="bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">
-              Software
-            </span>{" "}
-            with AI Reception.
+              Clinic Portal
+            </span>
+            .
           </h1>
           <p className="max-w-lg text-sm leading-relaxed text-slate-300">
-            Sign in with your Agency, Clinic Admin, or Doctor account. Each workspace is isolated, glass-crafted, and connected to a 24/7 AI WhatsApp Agent.
+            Use the login credentials provided for your clinic or doctor account. Your workspace, appointments, billing, and AI WhatsApp receptionist are completely isolated and encrypted.
           </p>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
-            <div className="glass-card rounded-2xl p-4">
-              <ShieldCheck className="h-5 w-5 text-cyan-400" />
-              <div className="mt-2 text-xs font-bold text-white">Agency Admin</div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
-                Onboard clinics & MRR
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
             <div className="glass-card rounded-2xl p-4">
               <Building2 className="h-5 w-5 text-sky-400" />
-              <div className="mt-2 text-xs font-bold text-white">Clinic Portals</div>
+              <div className="mt-2 text-xs font-bold text-white">
+                Dedicated Practice Portal
+              </div>
               <div className="mt-0.5 text-[11px] text-slate-400">
-                Private /c/clinic workspace
+                Custom schedules, patients/pets & GST billing
               </div>
             </div>
             <div className="glass-card rounded-2xl p-4">
-              <Bot className="h-5 w-5 text-blue-400" />
-              <div className="mt-2 text-xs font-bold text-white">AI WhatsApp</div>
+              <Bot className="h-5 w-5 text-cyan-400" />
+              <div className="mt-2 text-xs font-bold text-white">
+                AI WhatsApp Reception
+              </div>
               <div className="mt-0.5 text-[11px] text-slate-400">
-                Smart slot booking
+                24/7 automated slot booking & human handoff
               </div>
             </div>
           </div>
         </div>
 
         <div className="relative z-10 text-xs text-slate-500">
-          ClinicFlow OS · Manrope & Fraunces Editorial Edition
+          ClinicFlow OS · Dedicated Practice Software
         </div>
       </div>
 
       {/* Right Glass Sign-In */}
       <div className="flex items-center justify-center p-6 sm:p-10 lg:col-span-6">
-        <div className="w-full max-w-md space-y-5">
+        <div className="w-full max-w-md space-y-4">
           <div className="glass-card rounded-3xl p-7">
             <div className="mb-6">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
-                Portal Sign In
+                Clinic & Doctor Login
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Access your Agency Console, Clinic Portal, or Doctor Schedule
+                Enter your clinic or practitioner credentials
               </p>
             </div>
 
@@ -198,7 +196,7 @@ export function LoginPortal({ nextPath }: { nextPath?: string }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="doctor@clinic.in"
+                    placeholder="doctor@yourclinic.in"
                     className="glass-input w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
                   />
                 </div>
@@ -232,42 +230,52 @@ export function LoginPortal({ nextPath }: { nextPath?: string }) {
             </form>
           </div>
 
-          {/* 1-Click Demo Switcher */}
-          <div className="glass-card rounded-3xl p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+          {/* Collapsible Demo Sandbox Switcher (Clinic/Doctor roles only) */}
+          <div className="glass-card rounded-3xl p-4">
+            <button
+              type="button"
+              onClick={() => setShowDemo(!showDemo)}
+              className="flex w-full items-center justify-between text-left"
+            >
+              <span className="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
                 <Stethoscope className="h-3.5 w-3.5" />
-                One-Click Demo Portals
+                Explore Demo Clinic Accounts
               </span>
-              <span className="text-[10px] text-slate-400">Instant Access</span>
-            </div>
+              {showDemo ? (
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
 
-            <div className="space-y-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => doLogin(acc.email, acc.password)}
-                  className="flex w-full items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left transition hover:border-cyan-400/45 hover:bg-cyan-400/10"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white truncate">
-                        {acc.label}
-                      </span>
-                      <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-cyan-200">
-                        {acc.roleBadge}
-                      </span>
+            {showDemo && (
+              <div className="mt-3 space-y-2">
+                {DEMO_CLINIC_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.email}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => doLogin(acc.email, acc.password)}
+                    className="flex w-full items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left transition hover:border-cyan-400/45 hover:bg-cyan-400/10"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white truncate">
+                          {acc.label}
+                        </span>
+                        <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-cyan-200">
+                          {acc.roleBadge}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                        {acc.sublabel}
+                      </div>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-400 truncate">
-                      {acc.sublabel}
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300/80" />
-                </button>
-              ))}
-            </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300/80" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

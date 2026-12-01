@@ -4,6 +4,22 @@
   "private": true,
   "description": "Multi-tenant AI WhatsApp Agent & Practice Management SaaS + Desktop App for Doctors, Clinics, Dentists, and Vets",
   "main": "electron/main.js",
+  "build": {
+    "appId": "com.clinicflow.os",
+    "productName": "ClinicFlow OS",
+    "files": [
+      "electron/**/*"
+    ],
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  },
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",

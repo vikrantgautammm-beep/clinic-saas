@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
@@ -6,6 +7,26 @@ import { ClinicPortalShell } from "@/components/ClinicPortalShell";
 import type { ClinicDetail } from "@/types/clinic";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const clinic = await prisma.clinic.findUnique({
+    where: { slug },
+    select: { name: true, tagline: true },
+  });
+  if (!clinic) {
+    return { title: "Clinic Portal" };
+  }
+  return {
+    title: `${clinic.name} — Practice Portal`,
+    description: clinic.tagline || `${clinic.name} Operations & AI Reception`,
+    manifest: `/api/clinics/${slug}/manifest`,
+  };
+}
 
 export default async function ClinicPortalPage({
   params,
@@ -58,7 +79,7 @@ export default async function ClinicPortalPage({
     notFound();
   }
 
-  // Enforce strict tenant isolation: a non-Agency user can only open their own clinic!
+  // Strict tenant isolation: non-Agency users can only open their own clinic!
   if (session.role !== "AGENCY_ADMIN" && session.clinicId !== clinic.id) {
     if (session.clinic?.slug) {
       redirect(`/c/${session.clinic.slug}`);

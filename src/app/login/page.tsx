@@ -7,13 +7,18 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; demo?: string }>;
 }) {
   try {
     await ensureDatabaseSeeded();
   } catch {
-    // Allow login UI to render gracefully even if DB isn't connected yet
+    // Graceful render even if DB isn't reachable
   }
   const params = await searchParams;
-  return <LoginPortal nextPath={params.next} />;
+  return (
+    <LoginPortal
+      nextPath={params.next}
+      initialShowDemo={params.demo === "1"}
+    />
+  );
 }

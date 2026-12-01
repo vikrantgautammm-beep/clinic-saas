@@ -10,10 +10,13 @@ import {
   Building2,
   Check,
   Copy,
+  Download,
   IndianRupee,
   KeyRound,
   LogOut,
+  MessageSquare,
   Monitor,
+  PackageCheck,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -47,9 +50,13 @@ export function AgencyAdminPortal({
   const router = useRouter();
   const [clinics, setClinics] = useState<ClinicSummary[]>(initialClinics);
   const [showOnboardModal, setShowOnboardModal] = useState(false);
+  const [distributeClinic, setDistributeClinic] = useState<ClinicSummary | null>(
+    null
+  );
   const [provisioned, setProvisioned] = useState<ProvisionedResult | null>(null);
   const [creating, setCreating] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string>("ALL");
 
   const [name, setName] = useState("");
@@ -129,8 +136,14 @@ export function AgencyAdminPortal({
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    router.push("/admin/login");
     router.refresh();
+  }
+
+  function copyValue(key: string, text: string) {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
   }
 
   const totalMrr = clinics.reduce((sum, c) => sum + (c.monthlyFee || 0), 0);
@@ -144,6 +157,11 @@ export function AgencyAdminPortal({
   const visibleClinics = clinics.filter((c) =>
     filterType === "ALL" ? true : c.practiceType === filterType
   );
+
+  const origin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://clinic-saas-zeta-six.vercel.app";
 
   return (
     <div className="obsidian-mesh min-h-screen text-slate-100">
@@ -164,7 +182,7 @@ export function AgencyAdminPortal({
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Master Control Panel · Client Clinics, AI Bots & Subscriptions
+                Master Control Panel · Client Portals, Distribution & AI Bots
               </p>
             </div>
           </div>
@@ -258,11 +276,11 @@ export function AgencyAdminPortal({
                   Client Portal & AI Bot Ready: {provisioned.clinicName}
                 </div>
                 <p className="text-xs text-slate-300">
-                  Share these dedicated credentials with the doctor/clinic so they can open their own isolated portal or Windows desktop software:
+                  Share these dedicated credentials with the doctor/clinic:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2.5 font-mono text-xs">
                   <span className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-cyan-200">
-                    Portal: {provisioned.portalPath}
+                    Portal: {origin}{provisioned.portalPath}
                   </span>
                   <span className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-white">
                     Email: {provisioned.email}
@@ -295,10 +313,10 @@ export function AgencyAdminPortal({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold text-white">
-              Provisioned Client Portals
+              Client Portals & Software Distribution
             </h2>
             <p className="text-xs text-slate-400">
-              Every clinic has its own isolated URL, doctor logins, and AI WhatsApp bot
+              Click &ldquo;Distribute Kit&rdquo; on any clinic to copy WhatsApp handover message or download their Windows Desktop App launcher
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -325,8 +343,6 @@ export function AgencyAdminPortal({
           {visibleClinics.map((c) => {
             const tpl = getPracticeTemplate(c.practiceType);
             const primaryLogin = c.users?.[0]?.email || c.email;
-            const origin =
-              typeof window !== "undefined" ? window.location.origin : "http://localhost:3005";
             const portalUrl = `${origin}/c/${c.slug}`;
 
             return (
@@ -409,45 +425,152 @@ export function AgencyAdminPortal({
                         {primaryLogin}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-slate-400">
-                        <Monitor className="h-3 w-3" />
-                        Desktop Flag
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-400">
-                        --clinic={c.slug}
-                      </span>
-                    </div>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
                   <button
                     onClick={() => handleToggleBot(c)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                       c.agentConfig?.isEnabled
                         ? "border border-cyan-400/30 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400/25"
                         : "border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10"
                     }`}
                   >
                     <Bot className="h-3.5 w-3.5" />
-                    {c.agentConfig?.isEnabled ? "AI Bot Live" : "Bot Paused"}
+                    {c.agentConfig?.isEnabled ? "AI Live" : "Paused"}
                   </button>
 
-                  <Link
-                    href={`/c/${c.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-300"
-                  >
-                    Enter Portal
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setDistributeClinic(c)}
+                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-400/15"
+                    >
+                      <PackageCheck className="h-3.5 w-3.5" />
+                      Distribute Kit
+                    </button>
+                    <Link
+                      href={`/c/${c.slug}`}
+                      className="inline-flex items-center gap-1 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-300"
+                    >
+                      Enter
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       </main>
+
+      {/* Distribute Software Kit Modal */}
+      {distributeClinic && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-card max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  Client Handover & Software Distribution
+                </div>
+                <h3 className="font-display text-xl font-semibold">
+                  {distributeClinic.name}
+                </h3>
+              </div>
+              <button
+                onClick={() => setDistributeClinic(null)}
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* 1. Web SaaS Portal Link */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
+              <div className="text-xs font-bold text-white">
+                1. Dedicated Web SaaS Portal URL
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2">
+                <code className="truncate font-mono text-xs text-cyan-300">
+                  {origin}/c/{distributeClinic.slug}
+                </code>
+                <button
+                  onClick={() =>
+                    copyValue("url", `${origin}/c/${distributeClinic.slug}`)
+                  }
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-cyan-400 hover:text-slate-950"
+                >
+                  {copiedKey === "url" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedKey === "url" ? "Copied" : "Copy URL"}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Doctor can also click &ldquo;Install App&rdquo; in Chrome/Edge on this URL to pin it as a standalone app.
+              </p>
+            </div>
+
+            {/* 2. Download Windows Desktop App Launcher */}
+            <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-cyan-200">
+                <Monitor className="h-4 w-4" />
+                2. Instant Windows Desktop App Launcher (Zero Install)
+              </div>
+              <p className="text-xs text-slate-300">
+                Download this custom launcher file and send it to {distributeClinic.name}. Double-clicking it on any Windows 10/11 PC opens their portal in a native app window (no browser tabs).
+              </p>
+              <a
+                href={`/api/clinics/${distributeClinic.slug}/launcher`}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow"
+              >
+                <Download className="h-4 w-4" />
+                Download {distributeClinic.slug}-Desktop-App.bat
+              </a>
+            </div>
+
+            {/* 3. WhatsApp Handover Message */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-white">
+                  <MessageSquare className="h-4 w-4 text-emerald-400" />
+                  3. Ready-to-Send WhatsApp Onboarding Message
+                </span>
+                <button
+                  onClick={() => {
+                    const loginEmail =
+                      distributeClinic.users?.[0]?.email || distributeClinic.email;
+                    const msg = `Namaste! Your *${distributeClinic.name}* Portal & AI WhatsApp Assistant is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your portal you can:\n• Manage AI WhatsApp Receptionist\n• View & book appointments\n• Create patient/pet records & GST bills\n\n(Tip: Open the link in Chrome/Edge and click "Install App" to use it as a desktop software!)`;
+                    copyValue("wa", msg);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                >
+                  {copiedKey === "wa" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedKey === "wa" ? "Copied!" : "Copy Message"}
+                </button>
+              </div>
+              <pre className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/40 p-3 font-sans text-[11px] text-slate-300">
+{`Namaste! Your *${distributeClinic.name}* Portal & AI WhatsApp Assistant is now LIVE 🚀
+
+🔗 Portal Link: ${origin}/c/${distributeClinic.slug}
+📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}
+              </pre>
+            </div>
+
+            {/* 4. Electron .exe Build Command */}
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-1.5">
+              <div className="text-xs font-bold text-slate-200">
+                4. Build Branded Windows `.exe` Installer (Optional)
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Run in your local repo to package a standalone `.exe` installer for this clinic:
+              </p>
+              <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
+                node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
+              </code>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Provision New Clinic Modal */}
       {showOnboardModal && (
@@ -572,7 +695,7 @@ export function AgencyAdminPortal({
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-1">
+                <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300">
                     Address
                   </label>
