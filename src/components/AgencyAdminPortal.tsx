@@ -10,7 +10,6 @@ import {
   Building2,
   Check,
   Copy,
-  Download,
   IndianRupee,
   KeyRound,
   LogOut,
@@ -510,22 +509,21 @@ export function AgencyAdminPortal({
               </p>
             </div>
 
-            {/* 2. Download Windows Desktop App Launcher */}
+            {/* 2. Windows Desktop Software (.exe) */}
             <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-200">
                 <Monitor className="h-4 w-4" />
-                2. Instant Windows Desktop App Launcher (Zero Install)
+                2. Windows Desktop Software (.exe Installer)
               </div>
               <p className="text-xs text-slate-300">
-                Download this custom launcher file and send it to {distributeClinic.name}. Double-clicking it on any Windows 10/11 PC opens their portal in a native app window (no browser tabs).
+                Give doctors the real Windows <code className="text-cyan-200">ClinicFlow OS Setup 1.0.0.exe</code> installer (built in <code className="text-cyan-200">dist-desktop/</code>), or package a clinic-branded `.exe` that opens straight into {distributeClinic.name}:
               </p>
-              <a
-                href={`/api/clinics/${distributeClinic.slug}/launcher`}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow"
-              >
-                <Download className="h-4 w-4" />
-                Download {distributeClinic.slug}-Desktop-App.bat
-              </a>
+              <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
+                node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
+              </code>
+              <p className="text-[11px] text-slate-400">
+                Or open the Portal URL above in Chrome/Edge and click <strong className="text-white">&ldquo;Install {distributeClinic.name}&rdquo;</strong> in the address bar for instant desktop app installation.
+              </p>
             </div>
 
             {/* 3. WhatsApp Handover Message */}
@@ -539,7 +537,7 @@ export function AgencyAdminPortal({
                   onClick={() => {
                     const loginEmail =
                       distributeClinic.users?.[0]?.email || distributeClinic.email;
-                    const msg = `Namaste! Your *${distributeClinic.name}* Portal & AI WhatsApp Assistant is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your portal you can:\n• Manage AI WhatsApp Receptionist\n• View & book appointments\n• Create patient/pet records & GST bills\n\n(Tip: Open the link in Chrome/Edge and click "Install App" to use it as a desktop software!)`;
+                    const msg = `Namaste! Your *${distributeClinic.name}* Software & AI WhatsApp Assistant is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your software you can:\n• Manage AI WhatsApp Receptionist\n• View & book appointments\n• Create patient/pet records & GST bills`;
                     copyValue("wa", msg);
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
@@ -549,24 +547,11 @@ export function AgencyAdminPortal({
                 </button>
               </div>
               <pre className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/40 p-3 font-sans text-[11px] text-slate-300">
-{`Namaste! Your *${distributeClinic.name}* Portal & AI WhatsApp Assistant is now LIVE 🚀
+{`Namaste! Your *${distributeClinic.name}* Software & AI WhatsApp Assistant is now LIVE 🚀
 
 🔗 Portal Link: ${origin}/c/${distributeClinic.slug}
 📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}
               </pre>
-            </div>
-
-            {/* 4. Electron .exe Build Command */}
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-1.5">
-              <div className="text-xs font-bold text-slate-200">
-                4. Build Branded Windows `.exe` Installer (Optional)
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Run in your local repo to package a standalone `.exe` installer for this clinic:
-              </p>
-              <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
-                node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
-              </code>
             </div>
           </div>
         </div>

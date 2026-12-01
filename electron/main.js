@@ -34,6 +34,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     show: false,
+    icon: path.join(__dirname, "icon.png"),
     title:
       fileConfig.title ||
       (clinicSlug ? `ClinicFlow OS — ${clinicSlug}` : "ClinicFlow OS"),

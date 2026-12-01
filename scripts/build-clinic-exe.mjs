@@ -14,7 +14,7 @@ const url = getArg("--url") || "https://clinic-saas-zeta-six.vercel.app";
 const title = getArg("--title") || (clinicSlug ? `ClinicFlow — ${clinicSlug}` : "ClinicFlow OS");
 
 if (!clinicSlug) {
-  console.log("Usage: node scripts/build-clinic-exe.mjs --clinic=<slug> [--url=https://...]");
+  console.log("Usage: node scripts/build-clinic-exe.mjs --clinic=<slug> [--url=https://...] [--title=\"Clinic Name\"]");
   process.exit(1);
 }
 
@@ -25,12 +25,11 @@ fs.writeFileSync(
   "utf-8"
 );
 
-console.log(`Configured electron/app-config.json for clinic "${clinicSlug}" -> ${url}/c/${clinicSlug}`);
-console.log("Packaging Windows portable/installer via electron-builder...");
+console.log(`Configured electron/app-config.json for "${clinicSlug}" -> ${url}/c/${clinicSlug}`);
+console.log("Building Windows NSIS Setup .exe + Portable .exe via electron-builder...");
 
 try {
-  execSync("npx.cmd --yes electron-builder --win portable", { stdio: "inherit" });
+  execSync("npx.cmd electron-builder --win", { stdio: "inherit" });
 } finally {
-  // Clean temporary per-clinic config so repo remains generic
   if (fs.existsSync(configPath)) fs.unlinkSync(configPath);
 }
