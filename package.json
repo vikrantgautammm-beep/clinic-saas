@@ -38,7 +38,8 @@
     "db:studio": "prisma studio",
     "desktop": "concurrently -k \"npm.cmd run dev\" \"wait-on http://localhost:3000 && node electron/launch.js\"",
     "desktop:prod": "next build && concurrently -k \"npm.cmd run start\" \"wait-on http://localhost:3000 && node electron/launch.js\"",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "dist:admin": "node scripts/build-admin-exe.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "^5.3.0",

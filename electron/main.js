@@ -21,11 +21,18 @@ const baseUrl = (
 ).replace(/\/$/, "");
 
 const clinicArg = process.argv.find((arg) => arg.startsWith("--clinic="));
+const isAdminArg = process.argv.includes("--admin");
 const clinicSlug = clinicArg
   ? clinicArg.split("=")[1]
   : process.env.CLINIC_SLUG || fileConfig.clinicSlug || "";
 
-const TARGET_URL = clinicSlug ? `${baseUrl}/c/${clinicSlug}` : `${baseUrl}/login`;
+const TARGET_URL = fileConfig.route
+  ? `${baseUrl}${fileConfig.route}`
+  : isAdminArg
+  ? `${baseUrl}/admin`
+  : clinicSlug
+  ? `${baseUrl}/c/${clinicSlug}`
+  : `${baseUrl}/login`;
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
@@ -37,7 +44,11 @@ function createWindow() {
     icon: path.join(__dirname, "icon.png"),
     title:
       fileConfig.title ||
-      (clinicSlug ? `ClinicFlow OS — ${clinicSlug}` : "ClinicFlow OS"),
+      (isAdminArg
+        ? "ClinicFlow Agency Admin"
+        : clinicSlug
+        ? `ClinicFlow OS — ${clinicSlug}`
+        : "ClinicFlow OS"),
     backgroundColor: "#050811",
     autoHideMenuBar: true,
     webPreferences: {
