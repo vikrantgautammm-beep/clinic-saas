@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -73,27 +73,32 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
 
+  const loadedClinicIdRef = useRef<string | null>(null);
+
   useEffect(() => {
-    setIsEnabled(cfg?.isEnabled ?? true);
-    setAgentName(cfg?.agentName || "AI Receptionist");
-    setWhatsappNumber(cfg?.whatsappNumber || clinic.phone);
-    setPhoneNumberId(cfg?.phoneNumberId || "");
-    setWhatsappAccessToken(cfg?.whatsappAccessToken || "");
-    setGeminiApiKey(cfg?.geminiApiKey || "");
-    setTone(cfg?.tone || "WARM_PROFESSIONAL");
-    setAutoBook(cfg?.autoBookAppointments ?? true);
-    setWelcomeMessage(cfg?.welcomeMessage || "");
-    setSystemPrompt(cfg?.systemPrompt || "");
-    setHandoffKeywords(cfg?.handoffKeywords || "");
-    try {
-      setFaqs(JSON.parse(cfg?.faqJson || "[]"));
-    } catch {
-      setFaqs([]);
-    }
-    if (clinic.threads[0]) {
-      setSelectedThreadId((prev) =>
-        clinic.threads.some((t) => t.id === prev) ? prev : clinic.threads[0].id
-      );
+    if (loadedClinicIdRef.current !== clinic.id) {
+      loadedClinicIdRef.current = clinic.id;
+      setIsEnabled(cfg?.isEnabled ?? true);
+      setAgentName(cfg?.agentName || "AI Receptionist");
+      setWhatsappNumber(cfg?.whatsappNumber || clinic.phone);
+      setPhoneNumberId(cfg?.phoneNumberId || "");
+      setWhatsappAccessToken(cfg?.whatsappAccessToken || "");
+      setGeminiApiKey(cfg?.geminiApiKey || "");
+      setTone(cfg?.tone || "WARM_PROFESSIONAL");
+      setAutoBook(cfg?.autoBookAppointments ?? true);
+      setWelcomeMessage(cfg?.welcomeMessage || "");
+      setSystemPrompt(cfg?.systemPrompt || "");
+      setHandoffKeywords(cfg?.handoffKeywords || "");
+      try {
+        setFaqs(JSON.parse(cfg?.faqJson || "[]"));
+      } catch {
+        setFaqs([]);
+      }
+      if (clinic.threads[0]) {
+        setSelectedThreadId((prev) =>
+          clinic.threads.some((t) => t.id === prev) ? prev : clinic.threads[0].id
+        );
+      }
     }
   }, [clinic.id, cfg, clinic.phone, clinic.threads]);
 
