@@ -32,6 +32,7 @@ import {
   type PracticeType,
 } from "@/lib/practice-templates";
 import { formatCurrency } from "@/lib/utils";
+import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
 
 interface AgencyAdminPortalProps {
   initialClinics: ClinicSummary[];
@@ -574,100 +575,14 @@ export function AgencyAdminPortal({
         </div>
       </main>
 
-      {/* Manage Clinic APIs / Plan / Password / Delete Modal */}
+      {/* Full Clinic Control Modal (Clinic, Doctors, Services, Users, Patients & Appts) */}
       {manageClinic && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <h3 className="font-display text-xl font-semibold">
-                  Manage {manageClinic.name}
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Subscription &amp; clinic configuration
-                </p>
-              </div>
-              <button
-                onClick={() => setManageClinic(null)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveManage} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-300">
-                    Plan Tier
-                  </label>
-                  <select
-                    value={editPlan}
-                    onChange={(e) => setEditPlan(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
-                  >
-                    <option value="STARTER">Starter</option>
-                    <option value="PRO">Pro</option>
-                    <option value="ENTERPRISE">Enterprise</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-300">
-                    Monthly Fee (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={editFee}
-                    onChange={(e) => setEditFee(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-cyan-300">
-                  Gemini API Key (Clinic-Specific)
-                </label>
-                <input
-                  type="password"
-                  value={editGeminiKey}
-                  onChange={(e) => setEditGeminiKey(e.target.value)}
-                  placeholder="AIza... (optional if set in global .env)"
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleResetClinicPassword(manageClinic)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-white/10"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" />
-                    Reset Login
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteClinic(manageClinic)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={savingManage}
-                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
-                >
-                  {savingManage ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <AdminClinicControlModal
+          clinicSummary={manageClinic}
+          onClose={() => setManageClinic(null)}
+          onRefreshList={refreshClinics}
+          onDeleteClinic={handleDeleteClinic}
+        />
       )}
 
       {/* Distribute Software Kit Modal */}
