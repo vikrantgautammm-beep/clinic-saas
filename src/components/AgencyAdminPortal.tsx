@@ -99,10 +99,12 @@ export function AgencyAdminPortal({
   const [newPwd, setNewPwd] = useState("");
   const [pwdMsg, setPwdMsg] = useState("");
 
-  // Broadcast notice to all clinics
+  // Admin Settings Modal (Account & Password, Broadcast Notice, Defaults)
+  const [settingsTab, setSettingsTab] = useState<"account" | "broadcast" | "defaults">("account");
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [broadcastText, setBroadcastText] = useState("");
   const [broadcasting, setBroadcasting] = useState(false);
+  const [broadcastStatus, setBroadcastStatus] = useState("");
 
   async function refreshClinics() {
     const res = await fetch("/api/clinics", { cache: "no-store" });
@@ -129,6 +131,7 @@ export function AgencyAdminPortal({
         )
       );
       await refreshClinics();
+      setBroadcastStatus(text ? "Notice sent to all clinics!" : "All notices cleared!");
       setShowBroadcastModal(false);
     } finally {
       setBroadcasting(false);
@@ -330,23 +333,17 @@ export function AgencyAdminPortal({
               <div className="text-[10px] text-slate-400">{currentUser.email}</div>
             </div>
             <button
-              onClick={() => setShowBroadcastModal(true)}
-              title="Broadcast Notice to All Clinics"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20"
-            >
-              <Megaphone className="h-3.5 w-3.5 text-amber-300" />
-              <span className="hidden sm:inline">Broadcast Notice</span>
-            </button>
-            <button
               onClick={() => {
                 setPwdMsg("");
+                setBroadcastStatus("");
+                setSettingsTab("account");
                 setShowAdminPwdModal(true);
               }}
-              title="Change Admin Password"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 hover:text-white"
+              title="Agency Admin Settings"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/15"
             >
-              <Lock className="h-3.5 w-3.5 text-cyan-300" />
-              <span className="hidden sm:inline">Admin Password</span>
+              <Settings2 className="h-3.5 w-3.5 text-cyan-300" />
+              <span>Settings</span>
             </button>
             <button
               onClick={() => setShowOnboardModal(true)}
@@ -771,112 +768,180 @@ export function AgencyAdminPortal({
         </div>
       )}
 
-      {/* Broadcast Notice Modal */}
-      {showBroadcastModal && (
+      {/* Unified Agency Admin Settings Modal */}
+      {(showAdminPwdModal || showBroadcastModal) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card w-full max-w-md rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
-                <Megaphone className="h-4 w-4 text-amber-300" />
-                Broadcast Notice to All Clinics
-              </h3>
+          <div className="glass-card w-full max-w-lg rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
+                  <Settings2 className="h-4 w-4 text-cyan-300" />
+                  Agency Admin Settings
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Manage admin password, broadcast notices &amp; default clinic plan
+                </p>
+              </div>
               <button
-                onClick={() => setShowBroadcastModal(false)}
+                onClick={() => {
+                  setShowAdminPwdModal(false);
+                  setShowBroadcastModal(false);
+                }}
                 className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-400">
-              This message appears as a clean announcement strip at the top of every clinic&apos;s portal.
-            </p>
-            <textarea
-              rows={3}
-              value={broadcastText}
-              onChange={(e) => setBroadcastText(e.target.value)}
-              placeholder="e.g. New Rx + Bill 1-page print is now live! / Maintenance tonight at 11 PM."
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
-            />
-            <div className="flex flex-wrap justify-between gap-2">
-              <button
-                type="button"
-                disabled={broadcasting}
-                onClick={() => handleBroadcastNotice("")}
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
-              >
-                Clear All Notices
-              </button>
-              <button
-                type="button"
-                disabled={broadcasting || !broadcastText.trim()}
-                onClick={() => handleBroadcastNotice(broadcastText)}
-                className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50"
-              >
-                {broadcasting ? "Sending..." : "Send to All Clinics"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Change Admin Password Modal */}
-      {showAdminPwdModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card w-full max-w-md rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-semibold">
-                Change Agency Admin Password
-              </h3>
-              <button
-                onClick={() => setShowAdminPwdModal(false)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <form onSubmit={handleChangeAdminPassword} className="space-y-3">
-              <input
-                type="password"
-                required
-                value={curPwd}
-                onChange={(e) => setCurPwd(e.target.value)}
-                placeholder="Current Password"
-                className="glass-input w-full rounded-xl px-3 py-2 text-sm"
-              />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={newPwd}
-                onChange={(e) => setNewPwd(e.target.value)}
-                placeholder="New Password (min 6 chars)"
-                className="glass-input w-full rounded-xl px-3 py-2 text-sm"
-              />
-              {pwdMsg && (
-                <div
-                  className={`text-xs font-bold ${
-                    pwdMsg.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "account", label: "Admin Password" },
+                  { id: "broadcast", label: "Broadcast Notice" },
+                  { id: "defaults", label: "Default Plan & Fee" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSettingsTab(t.id)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                    settingsTab === t.id
+                      ? "border border-cyan-400/30 bg-cyan-500/20 text-cyan-200"
+                      : "border border-white/10 bg-white/5 text-slate-400 hover:text-white"
                   }`}
                 >
-                  {pwdMsg}
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {settingsTab === "account" && (
+              <form onSubmit={handleChangeAdminPassword} className="space-y-3">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
+                  Signed in as <strong className="text-white">{currentUser.email}</strong>
                 </div>
-              )}
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAdminPwdModal(false)}
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
-                >
-                  Close
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
-                >
-                  Update Password
-                </button>
+                <input
+                  type="password"
+                  required
+                  value={curPwd}
+                  onChange={(e) => setCurPwd(e.target.value)}
+                  placeholder="Current Password"
+                  className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)}
+                  placeholder="New Password (min 6 chars)"
+                  className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                />
+                {pwdMsg && (
+                  <div
+                    className={`text-xs font-bold ${
+                      pwdMsg.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+                    }`}
+                  >
+                    {pwdMsg}
+                  </div>
+                )}
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                  >
+                    Update Password
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {settingsTab === "broadcast" && (
+              <div className="space-y-3">
+                <p className="text-xs text-slate-400">
+                  Appears at the top of every clinic&apos;s portal ({clinics.length} clinic(s)).
+                </p>
+                <textarea
+                  rows={3}
+                  value={broadcastText}
+                  onChange={(e) => setBroadcastText(e.target.value)}
+                  placeholder="e.g. New Rx + Bill 1-page print is now live! / Maintenance tonight at 11 PM."
+                  className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                />
+                {broadcastStatus && (
+                  <div className="text-xs font-bold text-emerald-300">
+                    ✓ {broadcastStatus}
+                  </div>
+                )}
+                <div className="flex flex-wrap justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={broadcasting}
+                    onClick={() => handleBroadcastNotice("")}
+                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+                  >
+                    Clear All Notices
+                  </button>
+                  <button
+                    type="button"
+                    disabled={broadcasting || !broadcastText.trim()}
+                    onClick={() => handleBroadcastNotice(broadcastText)}
+                    className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50"
+                  >
+                    {broadcasting ? "Sending..." : "Send to All Clinics"}
+                  </button>
+                </div>
               </div>
-            </form>
+            )}
+
+            {settingsTab === "defaults" && (
+              <div className="space-y-3">
+                <p className="text-xs text-slate-400">
+                  Set default subscription tier &amp; fee prefilled when onboarding a new clinic:
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Default Plan
+                    </label>
+                    <select
+                      value={planTier}
+                      onChange={(e) => setPlanTier(e.target.value)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                    >
+                      <option value="STARTER" className="bg-slate-900">STARTER</option>
+                      <option value="PRO" className="bg-slate-900">PRO</option>
+                      <option value="ENTERPRISE" className="bg-slate-900">ENTERPRISE</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Default Monthly Fee (₹)
+                    </label>
+                    <input
+                      type="number"
+                      value={monthlyFee}
+                      onChange={(e) => setMonthlyFee(e.target.value)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAdminPwdModal(false);
+                      setShowBroadcastModal(false);
+                    }}
+                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
