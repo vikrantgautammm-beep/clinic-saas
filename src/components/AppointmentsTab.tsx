@@ -371,16 +371,11 @@ export function AppointmentsTab({
                       )}
                     </td>
                     <td className="px-5 py-3.5">
-                      {appt.source === "WHATSAPP_AI" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                          <Sparkles className="h-3 w-3" />
-                          WhatsApp AI
-                        </span>
-                      ) : (
-                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                          {appt.source.replace("_", " ")}
-                        </span>
-                      )}
+                      <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                        {appt.source === "WHATSAPP_AI"
+                          ? "Online"
+                          : appt.source.replace("_", " ")}
+                      </span>
                     </td>
                     <td className="px-5 py-3.5">
                       <select
@@ -398,14 +393,6 @@ export function AppointmentsTab({
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
-                        <button
-                          onClick={() => handleSendWhatsAppReminder(appt)}
-                          disabled={sendingWa}
-                          title="Send WhatsApp Reminder"
-                          className="rounded-xl border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100"
-                        >
-                          <Send className="h-3.5 w-3.5" />
-                        </button>
                         <button
                           onClick={() => openDrawer(appt)}
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
@@ -774,15 +761,6 @@ export function AppointmentsTab({
                   >
                     <Receipt className="h-3.5 w-3.5" />
                     Bill
-                  </button>
-                  <button
-                    type="button"
-                    disabled={sendingWa}
-                    onClick={handleSendPrescriptionWA}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    Send Rx on WA
                   </button>
                 </div>
 

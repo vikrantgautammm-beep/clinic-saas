@@ -336,14 +336,14 @@ export function AgencyAdminPortal({
 
           <div className="glass-card rounded-3xl p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
-              <span>AI WhatsApp Agents Live</span>
+              <span>Active Clinic Portals</span>
               <Bot className="h-4 w-4 text-sky-400" />
             </div>
             <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-white">
               {activeBots} / {clinics.length}
             </div>
             <div className="mt-1 text-xs text-slate-400">
-              24/7 automated appointment receptionists
+              Live practice management workspaces
             </div>
           </div>
 
@@ -584,7 +584,7 @@ export function AgencyAdminPortal({
                   Manage {manageClinic.name}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Subscription, per-clinic Gemini & Meta WhatsApp API keys
+                  Subscription &amp; clinic configuration
                 </p>
               </div>
               <button
@@ -633,31 +633,6 @@ export function AgencyAdminPortal({
                   value={editGeminiKey}
                   onChange={(e) => setEditGeminiKey(e.target.value)}
                   placeholder="AIza... (optional if set in global .env)"
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-300">
-                  Meta WhatsApp Phone Number ID
-                </label>
-                <input
-                  value={editPhoneId}
-                  onChange={(e) => setEditPhoneId(e.target.value)}
-                  placeholder="From Meta Developer App"
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-300">
-                  Meta WhatsApp Permanent Access Token
-                </label>
-                <input
-                  type="password"
-                  value={editWaToken}
-                  onChange={(e) => setEditWaToken(e.target.value)}
-                  placeholder="EAAG..."
                   className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
                 />
               </div>
@@ -753,13 +728,13 @@ export function AgencyAdminPortal({
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-white">
                   <MessageSquare className="h-4 w-4 text-emerald-400" />
-                  3. Ready-to-Send WhatsApp Onboarding Message
+                  3. Ready-to-Send Client Onboarding Message
                 </span>
                 <button
                   onClick={() => {
                     const loginEmail =
                       distributeClinic.users?.[0]?.email || distributeClinic.email;
-                    const msg = `Namaste! Your *${distributeClinic.name}* Software & AI WhatsApp Assistant is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your software you can:\n• Manage AI WhatsApp Receptionist\n• View & book appointments\n• Create patient/pet records & GST bills`;
+                    const msg = `Namaste! Your *${distributeClinic.name}* ClinicFlow Software is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your software you can:\n• Manage doctors & appointment schedules\n• Create patient/pet records & prescriptions\n• Generate instant GST bills & receipts`;
                     copyValue("wa", msg);
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
@@ -769,7 +744,7 @@ export function AgencyAdminPortal({
                 </button>
               </div>
               <pre className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/40 p-3 font-sans text-[11px] text-slate-300">
-{`Namaste! Your *${distributeClinic.name}* Software & AI WhatsApp Assistant is now LIVE 🚀
+{`Namaste! Your *${distributeClinic.name}* ClinicFlow Software is now LIVE 🚀
 
 🔗 Portal Link: ${origin}/c/${distributeClinic.slug}
 📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}
@@ -941,7 +916,7 @@ export function AgencyAdminPortal({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300">
-                    WhatsApp Business Number
+                    Secondary / Clinic Phone
                   </label>
                   <input
                     value={whatsappNumber}

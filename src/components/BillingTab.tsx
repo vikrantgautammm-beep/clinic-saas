@@ -274,17 +274,6 @@ export function BillingTab({
                           </button>
                         )}
                         <button
-                          onClick={() => handleSendWhatsApp(inv)}
-                          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
-                            inv.sentOnWhatsapp
-                              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-                              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          <Send className="h-3 w-3" />
-                          {inv.sentOnWhatsapp ? "Sent WA" : "Send WA"}
-                        </button>
-                        <button
                           onClick={() => setPreviewInvoice(inv)}
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
@@ -589,13 +578,6 @@ export function BillingTab({
                 Print-Ready Clinic Receipt
               </span>
               <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleSendWhatsApp(previewInvoice)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  Send WA
-                </button>
                 <button
                   onClick={() => window.print()}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"

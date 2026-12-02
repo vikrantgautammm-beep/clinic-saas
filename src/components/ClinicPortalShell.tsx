@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   ArrowLeft,
-  Bot,
   Calendar,
   LayoutDashboard,
   LogOut,
@@ -26,7 +25,6 @@ import { OverviewTab } from "@/components/OverviewTab";
 import { AppointmentsTab } from "@/components/AppointmentsTab";
 import { PatientsTab } from "@/components/PatientsTab";
 import { BillingTab } from "@/components/BillingTab";
-import { WhatsAppStudioTab } from "@/components/WhatsAppStudioTab";
 import { ClinicSetupTab } from "@/components/ClinicSetupTab";
 
 interface ClinicPortalShellProps {
@@ -122,10 +120,7 @@ export function ClinicPortalShell({
     { id: "patients", label: template.patientPluralLabel, icon: Users },
     { id: "billing", label: "Billing", icon: Receipt },
     ...(!isDoctorOnly
-      ? [
-          { id: "whatsapp", label: "WhatsApp AI", icon: Bot },
-          { id: "setup", label: "Team & Setup", icon: Settings },
-        ]
+      ? [{ id: "setup", label: "Team & Setup", icon: Settings }]
       : []),
   ];
 
@@ -148,26 +143,6 @@ export function ClinicPortalShell({
             </div>
           </div>
         </div>
-
-        <div className="mt-3.5 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px]">
-          <span className="font-semibold text-slate-500">WhatsApp Bot</span>
-          <span
-            className={`inline-flex items-center gap-1.5 font-bold ${
-              clinicDetail.agentConfig?.isEnabled
-                ? "text-emerald-700"
-                : "text-slate-500"
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                clinicDetail.agentConfig?.isEnabled
-                  ? "bg-emerald-500 animate-pulse"
-                  : "bg-slate-400"
-              }`}
-            />
-            {clinicDetail.agentConfig?.isEnabled ? "Live" : "Paused"}
-          </span>
-        </div>
       </div>
 
       <nav className="flex-1 space-y-1.5 p-3 overflow-y-auto">
@@ -189,12 +164,6 @@ export function ClinicPortalShell({
             >
               <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-sky-600" : "text-slate-500"}`} />
               <span>{item.label}</span>
-              {item.id === "whatsapp" &&
-                clinicDetail.threads.some((t) => t.status === "HUMAN_HANDOFF") && (
-                  <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                    !
-                  </span>
-                )}
             </button>
           );
         })}
@@ -305,16 +274,6 @@ export function ClinicPortalShell({
                 {onlyMyPatients ? "My Schedule Only" : "Full Clinic View"}
               </button>
             )}
-
-            {!isDoctorOnly && (
-              <button
-                onClick={() => setActiveTab("whatsapp")}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-              >
-                <Bot className="h-3.5 w-3.5 text-emerald-600" />
-                WhatsApp Studio
-              </button>
-            )}
           </div>
         </header>
 
@@ -351,13 +310,6 @@ export function ClinicPortalShell({
               clinic={clinicDetail}
               prefillAppointmentId={prefillAppointmentId}
               onClearPrefill={() => setPrefillAppointmentId(null)}
-              onRefresh={() => refreshActiveClinic()}
-            />
-          )}
-
-          {activeTab === "whatsapp" && !isDoctorOnly && (
-            <WhatsAppStudioTab
-              clinic={clinicDetail}
               onRefresh={() => refreshActiveClinic()}
             />
           )}

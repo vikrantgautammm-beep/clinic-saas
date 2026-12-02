@@ -105,22 +105,13 @@ export function OverviewTab({
             <p className="text-xs text-slate-600">
               {scopedAppointments.filter((a) => a.status === "SCHEDULED" || a.status === "CHECKED_IN").length}{" "}
               active visits in queue ·{" "}
-              <span className="font-bold text-emerald-700">
-                {clinic.agentConfig?.isEnabled
-                  ? `${clinic.agentConfig.agentName} is handling WhatsApp 24/7`
-                  : "WhatsApp AI currently paused"}
+              <span className="font-bold text-sky-700">
+                {clinic.doctors.length} active {template.practitionerLabel.toLowerCase()}(s)
               </span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={() => onNavigate("whatsapp")}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
-            >
-              <Bot className="h-4 w-4 text-emerald-600" />
-              Open WhatsApp Phone
-            </button>
             <button
               onClick={() => onNavigate("appointments")}
               className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105"
@@ -133,7 +124,7 @@ export function OverviewTab({
       </div>
 
       {/* KPI Light Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="glass-card-light rounded-3xl p-5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -150,25 +141,6 @@ export function OverviewTab({
             {scopedAppointments.filter((a) => a.status === "CHECKED_IN").length} waiting
             {" · "}
             {scopedAppointments.filter((a) => a.status === "COMPLETED").length} completed
-          </p>
-        </div>
-
-        <div className="glass-card-light rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              AI WhatsApp Bookings
-            </span>
-            <span className="rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-700">
-              <Bot className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-            {aiBookedCount}
-          </div>
-          <p className="mt-1 text-xs font-semibold text-emerald-700">
-            {scopedAppointments.length > 0
-              ? `${Math.round((aiBookedCount / scopedAppointments.length) * 100)}% automated by AI`
-              : "Ready for bookings"}
           </p>
         </div>
 
@@ -231,7 +203,7 @@ export function OverviewTab({
 
           {upcomingAppointments.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs text-slate-500">
-              No visits queued. Simulate a WhatsApp booking to see it appear live!
+              No visits queued yet. Click &quot;Book Walk-In Slot&quot; to schedule a visit.
             </div>
           ) : (
             <div className="relative space-y-3 before:absolute before:left-[19px] before:top-4 before:bottom-4 before:w-px before:bg-slate-200">
@@ -335,13 +307,13 @@ export function OverviewTab({
                   Booking Velocity (7-Day)
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  AI WhatsApp vs Walk-in volume
+                  Online vs Walk-in appointment volume
                 </p>
               </div>
               <div className="flex items-center gap-3 text-[10px] font-bold">
                 <span className="flex items-center gap-1 text-emerald-700">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  AI Bot
+                  Online
                 </span>
                 <span className="flex items-center gap-1 text-sky-700">
                   <span className="h-2 w-2 rounded-full bg-sky-500" />
@@ -380,67 +352,6 @@ export function OverviewTab({
                 );
               })}
             </div>
-          </div>
-
-          <div className="glass-card-light rounded-3xl p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h3 className="font-display text-base font-semibold text-slate-900">
-                  WhatsApp Conversations
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  {clinic.agentConfig?.agentName || "AI Receptionist"}
-                </p>
-              </div>
-              <button
-                onClick={() => onNavigate("whatsapp")}
-                className="text-xs font-bold text-sky-700 hover:underline"
-              >
-                Open Inbox →
-              </button>
-            </div>
-
-            {activeThreads.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
-                No chats yet. Test your AI bot inside the WhatsApp Studio!
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {activeThreads.map((t) => {
-                  const lastMsg = t.messages[t.messages.length - 1];
-                  return (
-                    <button
-                      key={t.id}
-                      onClick={() => onNavigate("whatsapp")}
-                      className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                          <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
-                          {t.contactName}
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold ${
-                            t.status === "HUMAN_HANDOFF"
-                              ? "bg-rose-100 text-rose-700"
-                              : "bg-emerald-100 text-emerald-800"
-                          }`}
-                        >
-                          {t.status === "HUMAN_HANDOFF" ? "STAFF NEEDED" : "AI LIVE"}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-1 text-xs text-slate-600">
-                        {lastMsg?.body || "Started conversation"}
-                      </p>
-                      <div className="mt-1 flex items-center gap-1 text-[10px] text-slate-400">
-                        <Clock className="h-3 w-3" />
-                        {formatDateTime(t.lastMessageAt)}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -68,12 +68,12 @@ export default async function HomePage() {
             <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.08]">
               Clear Practice Software &{" "}
               <span className="bg-gradient-to-r from-sky-600 to-teal-600 bg-clip-text text-transparent">
-                24/7 AI WhatsApp
+                Effortless Clinic
               </span>{" "}
-              Reception.
+              Operations.
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-slate-600">
-              Every clinic receives a clean, effortless workspace and desktop app—automated WhatsApp appointment booking, doctor-scoped schedules, patient/pet CRM, and instant GST billing.
+              Every clinic receives a clean, effortless workspace and desktop app—online appointment booking, doctor-scoped schedules, patient/pet CRM, and instant GST billing.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
@@ -103,10 +103,10 @@ export default async function HomePage() {
               <Bot className="h-5 w-5" />
             </div>
             <h3 className="font-display mt-4 text-lg font-semibold text-slate-900">
-              AI WhatsApp Desk
+              Online Booking Desk
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Answers FAQs, fees, and timings automatically, books real slots, and escalates urgent cases to staff.
+              Dedicated clinic booking link with real-time doctor slot availability and instant appointment confirmation.
             </p>
           </div>
 

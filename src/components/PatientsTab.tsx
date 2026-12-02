@@ -247,7 +247,7 @@ export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">
-                    WhatsApp / Phone
+                    Phone Number
                   </label>
                   <input
                     required

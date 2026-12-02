@@ -135,7 +135,7 @@ export function LoginPortal({
             .
           </h1>
           <p className="max-w-lg text-sm leading-relaxed text-slate-600">
-            Use the email and password provided for your clinic or doctor account. Every clinic&apos;s appointments, patient records, billing, and AI WhatsApp receptionist are completely private and synced in real time.
+            Use the email and password provided for your clinic or doctor account. Every clinic&apos;s appointments, patient records, and billing are completely private and synced in real time.
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
@@ -151,10 +151,10 @@ export function LoginPortal({
             <div className="glass-card-light rounded-2xl p-4">
               <Bot className="h-5 w-5 text-emerald-600" />
               <div className="mt-2 text-xs font-bold text-slate-900">
-                AI WhatsApp Reception
+                Smart Clinical Desk
               </div>
               <div className="mt-0.5 text-[11px] text-slate-500">
-                24/7 automated slot booking & human handoff
+                Online slot booking, consultations & digital Rx
               </div>
             </div>
           </div>

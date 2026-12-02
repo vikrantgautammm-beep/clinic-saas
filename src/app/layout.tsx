@@ -13,9 +13,9 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClinicFlow OS — Practice Management & AI WhatsApp Suite",
+  title: "ClinicFlow OS — Practice Management & Clinical Suite",
   description:
-    "Clear, effortless practice software, AI WhatsApp receptionists, scheduling, and billing for doctors, clinics, dentists, and vets.",
+    "Clear, effortless practice software, scheduling, patient records, and GST billing for doctors, clinics, dentists, and vets.",
 };
 
 export default function RootLayout({
