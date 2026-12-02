@@ -21,17 +21,32 @@ export async function POST(request: Request) {
   try {
     const payload = await request.json();
     const entry = payload?.entry?.[0];
-    const change = entry?.changes?.[0]?.value;
-    const phoneNumberId = change?.metadata?.phone_number_id;
+    const change = entry?.changes?.[0]?.value ?? payload?.value;
+    const rawPhoneNumberId = change?.metadata?.phone_number_id;
+    const phoneNumberId =
+      typeof rawPhoneNumberId === "string" ? rawPhoneNumberId.trim() : undefined;
     const msg = change?.messages?.[0];
 
-    if (!msg || msg.type !== "text") {
-      return NextResponse.json({ status: "ignored" });
+    if (!msg) {
+      return NextResponse.json({ status: "ignored_no_message" });
     }
 
     const contactPhone = msg.from;
     const contactName = change?.contacts?.[0]?.profile?.name || contactPhone;
-    const messageBody = msg.text?.body || "";
+    const messageBody =
+      msg.type === "text"
+        ? msg.text?.body || ""
+        : msg.type === "button"
+          ? msg.button?.text || ""
+          : msg.type === "interactive"
+            ? msg.interactive?.button_reply?.title ||
+              msg.interactive?.list_reply?.title ||
+              ""
+            : "";
+
+    if (!messageBody.trim()) {
+      return NextResponse.json({ status: "ignored_non_text", type: msg.type });
+    }
 
     const agentConfig = phoneNumberId
       ? await prisma.whatsAppAgentConfig.findFirst({
@@ -40,7 +55,10 @@ export async function POST(request: Request) {
       : await prisma.whatsAppAgentConfig.findFirst();
 
     if (!agentConfig) {
-      return NextResponse.json({ status: "no_clinic_matched" });
+      return NextResponse.json({
+        status: "no_clinic_matched",
+        receivedPhoneNumberId: phoneNumberId || null,
+      });
     }
 
     const result = await processIncomingWhatsAppMessage({
@@ -58,23 +76,43 @@ export async function POST(request: Request) {
       agentConfig.phoneNumberId?.trim() ||
       process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
 
+    let metaSendStatus: { ok: boolean; status: number; detail?: string } | null = null;
     if (accessToken && outboundPhoneId && result.reply) {
-      await fetch(`https://graph.facebook.com/v21.0/${outboundPhoneId}/messages`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: contactPhone,
-          type: "text",
-          text: { body: result.reply },
-        }),
-      });
+      const metaRes = await fetch(
+        `https://graph.facebook.com/v21.0/${outboundPhoneId}/messages`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: contactPhone,
+            type: "text",
+            text: { body: result.reply },
+          }),
+        }
+      );
+
+      if (!metaRes.ok) {
+        const errText = await metaRes.text().catch(() => "Unknown Meta API error");
+        metaSendStatus = { ok: false, status: metaRes.status, detail: errText };
+        console.error("Meta Graph API send failed:", metaRes.status, errText);
+        await prisma.whatsAppMessage.create({
+          data: {
+            threadId: result.threadId,
+            sender: "STAFF",
+            body: `⚠️ Meta API delivery failed (${metaRes.status}): ${errText.slice(0, 260)}`,
+            intent: "META_API_ERROR",
+          },
+        });
+      } else {
+        metaSendStatus = { ok: true, status: metaRes.status };
+      }
     }
 
-    return NextResponse.json({ status: "processed", result });
+    return NextResponse.json({ status: "processed", result, metaSendStatus });
   } catch (error) {
     console.error("POST /api/whatsapp/webhook error:", error);
     return NextResponse.json({ error: "Webhook error" }, { status: 500 });
