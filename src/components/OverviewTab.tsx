@@ -85,27 +85,49 @@ export function OverviewTab({
 
   const greetingName = currentUser.name.split(" ").slice(0, 2).join(" ");
 
+  const isAgencyAdmin = currentUser.role === "AGENCY_ADMIN";
+
   return (
     <div className="space-y-6">
       {/* Daylight Clinical Hero */}
-      <div className="glass-card-light relative overflow-hidden rounded-3xl p-6 sm:p-7">
+      <div
+        className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 ${
+          isAgencyAdmin
+            ? "border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white shadow-xl"
+            : "glass-card-light"
+        }`}
+      >
         <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60" />
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-bold text-sky-800">
-              <Stethoscope className="h-3.5 w-3.5 text-sky-600" />
-              {doctorFilterId
+            <div
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold ${
+                isAgencyAdmin
+                  ? "border border-cyan-400/30 bg-cyan-500/15 text-cyan-300"
+                  : "border border-sky-200 bg-sky-50 text-sky-800"
+              }`}
+            >
+              <Stethoscope className={`h-3.5 w-3.5 ${isAgencyAdmin ? "text-cyan-300" : "text-sky-600"}`} />
+              {isAgencyAdmin
+                ? `Agency Admin Inspection · ${clinic.planTier} Plan`
+                : doctorFilterId
                 ? `Doctor Workspace · ${currentUser.doctor?.specialty || template.practitionerLabel}`
                 : `${template.label} Operations`}
             </div>
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-              Good {new Date().getHours() < 12 ? "Morning" : new Date().getHours() < 17 ? "Afternoon" : "Evening"}, {greetingName}
+            <h2
+              className={`font-display text-2xl font-semibold tracking-tight sm:text-3xl ${
+                isAgencyAdmin ? "text-white" : "text-slate-900"
+              }`}
+            >
+              {isAgencyAdmin
+                ? `Admin Console — ${clinic.name}`
+                : `Good ${new Date().getHours() < 12 ? "Morning" : new Date().getHours() < 17 ? "Afternoon" : "Evening"}, ${greetingName}`}
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className={`text-xs ${isAgencyAdmin ? "text-slate-300" : "text-slate-600"}`}>
               {scopedAppointments.filter((a) => a.status === "SCHEDULED" || a.status === "CHECKED_IN").length}{" "}
               active visits in queue ·{" "}
-              <span className="font-bold text-sky-700">
+              <span className={`font-bold ${isAgencyAdmin ? "text-cyan-300" : "text-sky-700"}`}>
                 {clinic.doctors.length} active {template.practitionerLabel.toLowerCase()}(s)
               </span>
             </p>

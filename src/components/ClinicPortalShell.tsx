@@ -221,17 +221,20 @@ export function ClinicPortalShell({
 
       <div className="flex flex-1 flex-col min-w-0">
         {currentUser.role === "AGENCY_ADMIN" && (
-          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 bg-sky-50 px-4 py-2 text-xs text-sky-900 sm:px-6">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/30 bg-slate-900 px-4 py-2.5 text-xs text-white sm:px-6">
             <span className="flex items-center gap-2 font-bold">
-              <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
-              Agency Admin Preview — {clinicDetail.name}
+              <ShieldCheck className="h-4 w-4 text-cyan-400" />
+              <span className="rounded-md bg-cyan-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">
+                Agency Admin Mode
+              </span>
+              <span className="text-slate-200">Inspecting {clinicDetail.name}</span>
             </span>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-bold text-sky-800 hover:bg-sky-100"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1 text-[11px] font-extrabold text-slate-950 hover:brightness-110"
             >
               <ArrowLeft className="h-3 w-3" />
-              Back to Agency Admin
+              Back to Agency Master (/admin)
             </Link>
           </div>
         )}
