@@ -174,23 +174,63 @@ export function BillingTab({
     await onRefresh();
   }
 
-  function handlePrintInvoice(inv: Invoice) {
+  function handlePrintInvoice(inv: Invoice, includeRx = true) {
     const items = parseItems(inv.itemsJson);
     const locationLine = [clinic.address, clinic.city].filter(Boolean).join(", ");
     const contactLine = [clinic.phone, clinic.email].filter(Boolean).join(" · ");
+
+    const matchedAppt =
+      (inv.appointmentId
+        ? clinic.appointments.find((a) => a.id === inv.appointmentId)
+        : undefined) ||
+      clinic.appointments.find((a) => a.patientId === inv.patientId);
+    const doctor = matchedAppt?.doctor || clinic.doctors[0] || null;
+    let vitalsList: string[] = [];
+    if (matchedAppt?.vitalsJson) {
+      try {
+        const v = JSON.parse(matchedAppt.vitalsJson);
+        vitalsList = [
+          v.bp ? `BP: ${v.bp}` : "",
+          v.temp ? `Temp: ${v.temp}` : "",
+          v.spo2 ? `SpO2: ${v.spo2}` : "",
+          v.weight ? `Weight: ${v.weight}` : "",
+        ].filter(Boolean);
+      } catch {
+        vitalsList = [];
+      }
+    }
+    const rxNotes = matchedAppt?.clinicalNotes?.trim() || "";
+    const rxText = matchedAppt?.prescription?.trim() || "";
 
     const rowsHtml = items
       .map(
         (item, idx) => `
         <tr>
-          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;">${idx + 1}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${item.name}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${item.qty}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatCurrency(item.unitPrice, clinic.currency)}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;">${formatCurrency(item.total, clinic.currency)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#64748b;">${idx + 1}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${item.name}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${item.qty}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatCurrency(item.unitPrice, clinic.currency)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;">${formatCurrency(item.total, clinic.currency)}</td>
         </tr>`
       )
       .join("");
+
+    const rxSectionHtml = includeRx
+      ? `
+      <div style="border:1px solid #cbd5e1;border-radius:6px;padding:12px 14px;margin-bottom:16px;background:#ffffff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px dashed #cbd5e1;padding-bottom:6px;">
+          <span style="font-size:15px;font-weight:800;color:#0369a1;">℞ Prescription &amp; Clinical Notes</span>
+          ${doctor ? `<span style="font-size:11px;font-weight:700;color:#334155;">${doctor.name}${doctor.qualification ? ` (${doctor.qualification})` : ""}</span>` : ""}
+        </div>
+        ${vitalsList.length > 0 ? `<div style="font-size:11px;font-weight:600;color:#334155;margin-bottom:8px;background:#f8fafc;padding:5px 8px;border-radius:4px;">${vitalsList.join(" · ")}</div>` : ""}
+        ${rxNotes ? `<div style="font-size:12px;color:#1e293b;margin-bottom:8px;white-space:pre-wrap;"><strong>Findings:</strong> ${rxNotes}</div>` : ""}
+        ${
+          rxText
+            ? `<div style="font-size:12.5px;line-height:1.65;color:#0f172a;white-space:pre-wrap;border-left:3px solid #0284c7;padding-left:10px;">${rxText}</div>`
+            : `<div style="min-height:110px;border-left:2px solid #cbd5e1;padding-left:10px;background:repeating-linear-gradient(transparent,transparent 25px,#e2e8f0 26px);"></div>`
+        }
+      </div>`
+      : "";
 
     const html = `<!doctype html>
 <html>
@@ -303,6 +343,8 @@ export function BillingTab({
       </div>
     </div>
 
+    ${rxSectionHtml}
+
     <table>
       <thead>
         <tr>
@@ -318,7 +360,7 @@ export function BillingTab({
       </tbody>
     </table>
 
-    <div class="totals-wrap">
+    <div class="totals-wrap" style="margin-bottom:20px;">
       <div class="totals">
         <div class="tot-row"><span>Subtotal</span><strong>${formatCurrency(inv.subtotal, clinic.currency)}</strong></div>
         ${inv.discount > 0 ? `<div class="tot-row" style="color:#047857;"><span>Discount</span><span>-${formatCurrency(inv.discount, clinic.currency)}</span></div>` : ""}
@@ -327,12 +369,12 @@ export function BillingTab({
       </div>
     </div>
 
-    <div class="footer">
+    <div class="footer" style="margin-top:20px;padding-top:14px;">
       <div>
         <div style="font-weight:700;color:#334155;">Thank you for visiting ${clinic.name}.</div>
-        <div>This is a computer-generated invoice.</div>
+        <div>This is a computer-generated ${includeRx ? "prescription &amp; invoice" : "invoice"}.</div>
       </div>
-      <div class="sig">Authorized Signatory</div>
+      <div class="sig" style="margin-top:26px;">${includeRx && doctor ? doctor.name : "Authorized Signatory"}</div>
     </div>
   </div>
 </body>
@@ -835,13 +877,20 @@ export function BillingTab({
               <span className="text-xs font-bold uppercase text-slate-400">
                 Print-Ready Clinic Invoice (Full Page A4)
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => handlePrintInvoice(previewInvoice)}
+                  onClick={() => handlePrintInvoice(previewInvoice, true)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
                 >
                   <Printer className="h-3.5 w-3.5" />
-                  Print / Save PDF
+                  Print Bill + Rx (1 Page)
+                </button>
+                <button
+                  onClick={() => handlePrintInvoice(previewInvoice, false)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Bill Only
                 </button>
                 <button
                   onClick={() => setPreviewInvoice(null)}
