@@ -171,6 +171,199 @@ export function BillingTab({
     await onRefresh();
   }
 
+  function handlePrintInvoice(inv: Invoice) {
+    const items = parseItems(inv.itemsJson);
+    const locationLine = [clinic.address, clinic.city].filter(Boolean).join(", ");
+    const contactLine = [clinic.phone, clinic.email].filter(Boolean).join(" · ");
+
+    const rowsHtml = items
+      .map(
+        (item, idx) => `
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;">${idx + 1}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${item.name}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${item.qty}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatCurrency(item.unitPrice, clinic.currency)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:#0f172a;">${formatCurrency(item.total, clinic.currency)}</td>
+        </tr>`
+      )
+      .join("");
+
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${inv.invoiceNumber} - ${clinic.name}</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .page { width: 100%; max-width: 100%; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .clinic-name { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; color: #0f172a; }
+    .muted { color: #475569; font-size: 12px; margin: 2px 0; }
+    .inv-meta { text-align: right; }
+    .inv-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+    .inv-no { font-size: 16px; font-weight: 800; font-family: monospace; margin: 2px 0; }
+    .bill-box {
+      display: flex;
+      justify-content: space-between;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      background: #f8fafc;
+    }
+    .box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 4px; }
+    .patient-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .status-paid { font-size: 14px; font-weight: 800; color: #047857; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+    }
+    th.num { text-align: right; }
+    .totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 40px; }
+    .totals { width: 260px; }
+    .tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; color: #475569; }
+    .tot-grand {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0 0 0;
+      margin-top: 6px;
+      border-top: 2px solid #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 20px;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .sig { border-top: 1px solid #64748b; width: 180px; text-align: center; padding-top: 6px; font-weight: 600; color: #334155; margin-top: 36px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div>
+        <h1 class="clinic-name">${clinic.name}</h1>
+        ${locationLine ? `<div class="muted">${locationLine}</div>` : ""}
+        ${contactLine ? `<div class="muted">${contactLine}</div>` : ""}
+      </div>
+      <div class="inv-meta">
+        <div class="inv-label">Tax Invoice / Receipt</div>
+        <div class="inv-no">${inv.invoiceNumber}</div>
+        <div class="muted">Date: ${formatDateTime(inv.issuedAt)}</div>
+      </div>
+    </div>
+
+    <div class="bill-box">
+      <div>
+        <div class="box-label">Billed To</div>
+        <div class="patient-name">${inv.patient.name}</div>
+        ${inv.patient.ownerName ? `<div class="muted">Owner: ${inv.patient.ownerName}</div>` : ""}
+        <div class="muted">${inv.patient.phone}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="box-label">Payment Status</div>
+        <div class="status-paid">${inv.status} (${inv.paymentMethod})</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">#</th>
+          <th>Description</th>
+          <th class="num" style="width:60px;">Qty</th>
+          <th class="num" style="width:100px;">Rate</th>
+          <th class="num" style="width:110px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+
+    <div class="totals-wrap">
+      <div class="totals">
+        <div class="tot-row"><span>Subtotal</span><strong>${formatCurrency(inv.subtotal, clinic.currency)}</strong></div>
+        ${inv.discount > 0 ? `<div class="tot-row" style="color:#047857;"><span>Discount</span><span>-${formatCurrency(inv.discount, clinic.currency)}</span></div>` : ""}
+        ${inv.taxAmount > 0 ? `<div class="tot-row"><span>Tax (${inv.taxRate}%)</span><span>${formatCurrency(inv.taxAmount, clinic.currency)}</span></div>` : ""}
+        <div class="tot-grand"><span>Grand Total</span><span>${formatCurrency(inv.totalAmount, clinic.currency)}</span></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>
+        <div style="font-weight:700;color:#334155;">Thank you for visiting ${clinic.name}.</div>
+        <div>This is a computer-generated invoice.</div>
+      </div>
+      <div class="sig">Authorized Signatory</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      window.print();
+      return;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 1000);
+    }, 150);
+  }
+
   return (
     <div className="space-y-5">
       {toast && (
@@ -579,7 +772,7 @@ export function BillingTab({
               </span>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => window.print()}
+                  onClick={() => handlePrintInvoice(previewInvoice)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
                 >
                   <Printer className="h-3.5 w-3.5" />
