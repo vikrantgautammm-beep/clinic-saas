@@ -571,11 +571,11 @@ export function BillingTab({
 
       {/* Printable Receipt Modal */}
       {previewInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-slate-900 shadow-2xl">
+        <div className="print-full-page fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
+          <div className="print-sheet w-full max-w-2xl rounded-3xl bg-white p-8 text-slate-900 shadow-2xl">
             <div className="no-print mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
               <span className="text-xs font-bold uppercase text-slate-400">
-                Print-Ready Clinic Receipt
+                Print-Ready Clinic Invoice (Full Page A4)
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -594,36 +594,38 @@ export function BillingTab({
               </div>
             </div>
 
-            <div className="space-y-5">
-              <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+            <div className="space-y-6">
+              <div className="flex items-start justify-between border-b-2 border-slate-800 pb-5">
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-2xl font-bold text-slate-900">
                     {clinic.name}
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    {clinic.address}, {clinic.city}
+                  <p className="mt-1 text-xs text-slate-600">
+                    {[clinic.address, clinic.city].filter(Boolean).join(", ")}
                   </p>
-                  <p className="text-xs text-slate-500">
-                    {clinic.phone} · {clinic.email}
+                  <p className="text-xs text-slate-600">
+                    {[clinic.phone, clinic.email].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] font-bold uppercase text-slate-400">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Tax Invoice / Receipt
                   </div>
-                  <div className="font-mono text-sm font-bold text-slate-900">
+                  <div className="font-mono text-base font-bold text-slate-900">
                     {previewInvoice.invoiceNumber}
                   </div>
-                  <div className="text-xs text-slate-500">
-                    {formatDateTime(previewInvoice.issuedAt)}
+                  <div className="text-xs text-slate-600">
+                    Date: {formatDateTime(previewInvoice.issuedAt)}
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs print:rounded-none print:bg-transparent">
                 <div>
-                  <div className="font-semibold text-slate-500">Billed To</div>
-                  <div className="text-sm font-bold text-slate-900">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Billed To
+                  </div>
+                  <div className="mt-0.5 text-sm font-bold text-slate-900">
                     {previewInvoice.patient.name}
                   </div>
                   {previewInvoice.patient.ownerName && (
@@ -634,31 +636,35 @@ export function BillingTab({
                   <div className="text-slate-600">{previewInvoice.patient.phone}</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-semibold text-slate-500">Payment</div>
-                  <div className="text-sm font-bold text-emerald-700">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Payment Status
+                  </div>
+                  <div className="mt-0.5 text-sm font-bold text-emerald-700">
                     {previewInvoice.status} ({previewInvoice.paymentMethod})
                   </div>
                 </div>
               </div>
 
-              <table className="w-full text-xs">
-                <thead className="border-y border-slate-200 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="py-2 text-left">Description</th>
-                    <th className="py-2 text-right">Qty</th>
-                    <th className="py-2 text-right">Rate</th>
-                    <th className="py-2 text-right">Amount</th>
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="border-y border-slate-300 bg-slate-100 text-slate-700 print:bg-slate-100">
+                    <th className="px-3 py-2.5 text-left font-bold">#</th>
+                    <th className="px-3 py-2.5 text-left font-bold">Description</th>
+                    <th className="px-3 py-2.5 text-right font-bold">Qty</th>
+                    <th className="px-3 py-2.5 text-right font-bold">Rate</th>
+                    <th className="px-3 py-2.5 text-right font-bold">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200 border-b border-slate-300">
                   {parseItems(previewInvoice.itemsJson).map((item, i) => (
                     <tr key={i}>
-                      <td className="py-2 font-medium text-slate-800">{item.name}</td>
-                      <td className="py-2 text-right tabular-nums">{item.qty}</td>
-                      <td className="py-2 text-right tabular-nums">
+                      <td className="px-3 py-2.5 text-slate-500 tabular-nums">{i + 1}</td>
+                      <td className="px-3 py-2.5 font-medium text-slate-900">{item.name}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">{item.qty}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums">
                         {formatCurrency(item.unitPrice, clinic.currency)}
                       </td>
-                      <td className="py-2 text-right font-bold tabular-nums">
+                      <td className="px-3 py-2.5 text-right font-bold tabular-nums">
                         {formatCurrency(item.total, clinic.currency)}
                       </td>
                     </tr>
@@ -666,27 +672,50 @@ export function BillingTab({
                 </tbody>
               </table>
 
-              <div className="border-t border-slate-200 pt-3 text-right text-xs space-y-1">
-                <div>
-                  Subtotal:{" "}
-                  <strong className="tabular-nums">
-                    {formatCurrency(previewInvoice.subtotal, clinic.currency)}
-                  </strong>
+              <div className="flex justify-end">
+                <div className="w-full max-w-xs space-y-1.5 border-t border-slate-200 pt-3 text-right text-xs">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal</span>
+                    <strong className="tabular-nums text-slate-900">
+                      {formatCurrency(previewInvoice.subtotal, clinic.currency)}
+                    </strong>
+                  </div>
+                  {previewInvoice.discount > 0 && (
+                    <div className="flex justify-between text-emerald-700">
+                      <span>Discount</span>
+                      <span className="tabular-nums">
+                        -{formatCurrency(previewInvoice.discount, clinic.currency)}
+                      </span>
+                    </div>
+                  )}
+                  {previewInvoice.taxAmount > 0 && (
+                    <div className="flex justify-between text-slate-600">
+                      <span>Tax ({previewInvoice.taxRate}%)</span>
+                      <span className="tabular-nums text-slate-900">
+                        {formatCurrency(previewInvoice.taxAmount, clinic.currency)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t border-slate-800 pt-2 text-base font-extrabold tabular-nums text-slate-900">
+                    <span>Grand Total</span>
+                    <span>
+                      {formatCurrency(previewInvoice.totalAmount, clinic.currency)}
+                    </span>
+                  </div>
                 </div>
-                {previewInvoice.discount > 0 && (
-                  <div className="text-emerald-700">
-                    Discount: -{formatCurrency(previewInvoice.discount, clinic.currency)}
-                  </div>
-                )}
-                {previewInvoice.taxAmount > 0 && (
+              </div>
+
+              <div className="hidden print-only border-t border-slate-200 pt-8 text-xs text-slate-500">
+                <div className="flex items-end justify-between">
                   <div>
-                    Tax ({previewInvoice.taxRate}%):{" "}
-                    {formatCurrency(previewInvoice.taxAmount, clinic.currency)}
+                    <p className="font-semibold text-slate-700">Thank you for visiting {clinic.name}.</p>
+                    <p>This is a computer-generated invoice.</p>
                   </div>
-                )}
-                <div className="text-base font-extrabold tabular-nums text-slate-900">
-                  Grand Total:{" "}
-                  {formatCurrency(previewInvoice.totalAmount, clinic.currency)}
+                  <div className="text-right">
+                    <div className="mt-8 w-44 border-t border-slate-400 pt-1 font-semibold text-slate-700">
+                      Authorized Signatory
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

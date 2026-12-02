@@ -106,6 +106,11 @@
   background-size: 20px 20px;
 }
 
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -113,8 +118,44 @@
   .print-only {
     display: block !important;
   }
+  html,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-full-page,
+  .print-full-page * {
+    visibility: visible !important;
+  }
+  .print-full-page .no-print,
+  .print-full-page .no-print * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .print-full-page {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    backdrop-filter: none !important;
+    width: 100% !important;
+  }
+  .print-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }
