@@ -317,7 +317,7 @@ export function AgencyAdminPortal({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-display text-base font-semibold tracking-tight text-white">
-                  ClinicFlow OS
+                  VIKRAFT
                 </span>
                 <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200">
                   AGENCY ADMIN
@@ -762,7 +762,7 @@ export function AgencyAdminPortal({
                   onClick={() => {
                     const loginEmail =
                       distributeClinic.users?.[0]?.email || distributeClinic.email;
-                    const msg = `Namaste! Your *${distributeClinic.name}* ClinicFlow Software is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your software you can:\n• Manage doctors & appointment schedules\n• Create patient/pet records & prescriptions\n• Generate instant GST bills & receipts`;
+                    const msg = `Namaste! Your *${distributeClinic.name}* VIKRAFT Software is now LIVE 🚀\n\n🔗 *Portal Link:* ${origin}/c/${distributeClinic.slug}\n📧 *Login Email:* ${loginEmail}\n\nInside your software you can:\n• Manage doctors & appointment schedules\n• Create patient/pet records & prescriptions\n• Generate instant GST bills & receipts`;
                     copyValue("wa", msg);
                   }}
                   className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
@@ -772,7 +772,7 @@ export function AgencyAdminPortal({
                 </button>
               </div>
               <pre className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/40 p-3 font-sans text-[11px] text-slate-300">
-{`Namaste! Your *${distributeClinic.name}* ClinicFlow Software is now LIVE 🚀
+{`Namaste! Your *${distributeClinic.name}* VIKRAFT Software is now LIVE 🚀
 
 🔗 Portal Link: ${origin}/c/${distributeClinic.slug}
 📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}

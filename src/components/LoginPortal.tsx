@@ -113,7 +113,7 @@ export function LoginPortal({
             </div>
             <div>
               <div className="font-display text-lg font-semibold tracking-tight text-slate-900">
-                ClinicFlow OS
+                VIKRAFT
               </div>
               <div className="text-[11px] font-semibold text-sky-700">
                 Practice Operating System
@@ -161,7 +161,7 @@ export function LoginPortal({
         </div>
 
         <div className="relative z-10 text-xs text-slate-500">
-          ClinicFlow OS · Clear Daylight Clinical Edition
+          VIKRAFT · Clear Daylight Clinical Edition
         </div>
       </div>
 

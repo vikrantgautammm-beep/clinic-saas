@@ -23,7 +23,7 @@ export default function HomePage() {
             </div>
             <div>
               <div className="font-display text-lg font-semibold tracking-tight text-slate-900">
-                ClinicFlow OS
+                VIKRAFT
               </div>
               <div className="text-[11px] font-semibold text-sky-700">
                 Practice Management &amp; Clinical Suite

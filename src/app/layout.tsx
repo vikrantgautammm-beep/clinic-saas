@@ -13,7 +13,7 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClinicFlow OS — Practice Management & Clinical Suite",
+  title: "VIKRAFT — Practice Management & Clinical Suite",
   description:
     "Clear, effortless practice software, scheduling, patient records, and GST billing for doctors, clinics, dentists, and vets.",
 };

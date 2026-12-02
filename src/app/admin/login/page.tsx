@@ -49,7 +49,7 @@ export default function AdminLoginPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display text-lg font-semibold text-white">
-                ClinicFlow OS
+                VIKRAFT
               </span>
               <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[9px] font-bold text-cyan-200">
                 FOUNDER
