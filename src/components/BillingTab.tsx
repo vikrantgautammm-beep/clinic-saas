@@ -198,18 +198,19 @@ export function BillingTab({
   <meta charset="utf-8" />
   <title>${inv.invoiceNumber} - ${clinic.name}</title>
   <style>
-    @page { size: A4; margin: 16mm; }
+    @page { size: A4 portrait; margin: 12mm; }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #0f172a;
       background: #ffffff;
       margin: 0;
       padding: 0;
+      width: 100%;
       font-size: 13px;
       line-height: 1.5;
     }
-    .page { width: 100%; max-width: 100%; }
+    .page { width: 100%; max-width: 174mm; margin: 0 auto; }
     .header {
       display: flex;
       justify-content: space-between;
@@ -235,7 +236,7 @@ export function BillingTab({
     .box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 4px; }
     .patient-name { font-size: 15px; font-weight: 700; color: #0f172a; }
     .status-paid { font-size: 14px; font-weight: 800; color: #047857; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; table-layout: fixed; word-break: break-word; }
     th {
       background: #f1f5f9;
       color: #334155;
@@ -337,7 +338,7 @@ export function BillingTab({
 </body>
 </html>`;
 
-    const printWin = window.open("", "_blank", "width=900,height=1000");
+    const printWin = window.open("", "_blank", "width=700,height=950");
     if (printWin) {
       printWin.document.open();
       printWin.document.write(html);
@@ -353,8 +354,8 @@ export function BillingTab({
     iframe.style.position = "fixed";
     iframe.style.left = "-9999px";
     iframe.style.top = "0";
-    iframe.style.width = "794px";
-    iframe.style.height = "1123px";
+    iframe.style.width = "650px";
+    iframe.style.height = "1000px";
     iframe.style.border = "0";
     document.body.appendChild(iframe);
 

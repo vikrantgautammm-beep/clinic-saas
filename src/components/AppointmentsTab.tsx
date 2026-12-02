@@ -352,9 +352,9 @@ export function AppointmentsTab({
   <meta charset="utf-8" />
   <title>Rx - ${selectedAppt.patient.name} - ${clinic.name}</title>
   <style>
-    @page { size: A4; margin: 16mm; }
+    @page { size: A4 portrait; margin: 12mm; }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; font-size: 13px; line-height: 1.55; }
+    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0 auto; padding: 0; width: 100%; max-width: 174mm; font-size: 13px; line-height: 1.55; }
     .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px; }
     .clinic-name { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; }
     .muted { color: #475569; font-size: 12px; }
@@ -411,7 +411,7 @@ export function AppointmentsTab({
 </body>
 </html>`;
 
-    const printWin = window.open("", "_blank", "width=900,height=1000");
+    const printWin = window.open("", "_blank", "width=700,height=950");
     if (printWin) {
       printWin.document.open();
       printWin.document.write(html);
@@ -425,8 +425,8 @@ export function AppointmentsTab({
     iframe.style.position = "fixed";
     iframe.style.left = "-9999px";
     iframe.style.top = "0";
-    iframe.style.width = "794px";
-    iframe.style.height = "1123px";
+    iframe.style.width = "650px";
+    iframe.style.height = "1000px";
     iframe.style.border = "0";
     document.body.appendChild(iframe);
     const doc = iframe.contentWindow?.document;
