@@ -11,21 +11,8 @@ import {
   Sparkles,
   Stethoscope,
 } from "lucide-react";
-import { getCurrentSession } from "@/lib/auth";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const session = await getCurrentSession();
-
-  const workspaceHref = session
-    ? session.role === "AGENCY_ADMIN"
-      ? "/admin"
-      : session.clinic?.slug
-      ? `/c/${session.clinic.slug}`
-      : "/login"
-    : "/login";
-
+export default function HomePage() {
   return (
     <div className="clinical-light-mesh min-h-screen text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
@@ -39,18 +26,18 @@ export default async function HomePage() {
                 ClinicFlow OS
               </div>
               <div className="text-[11px] font-semibold text-sky-700">
-                AI Reception & Practice Suite
+                Practice Management &amp; Clinical Suite
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Link
-              href={workspaceHref}
+              href="/login"
               className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              {session ? `Open ${session.name.split(" ")[0]}'s Portal` : "Clinic Sign In"}
+              Clinic Sign In
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -78,18 +65,11 @@ export default async function HomePage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href={workspaceHref}
+                href="/login"
                 className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800"
               >
                 <Stethoscope className="h-4 w-4 text-sky-400" />
-                {session ? "Go to My Workspace" : "Doctor / Clinic Sign In"}
-              </Link>
-              <Link
-                href="/login?demo=1"
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-sky-400 hover:bg-sky-50/50"
-              >
-                <Bot className="h-4 w-4 text-sky-600" />
-                Try Interactive Demo
+                Doctor / Clinic Sign In
               </Link>
             </div>
           </div>
