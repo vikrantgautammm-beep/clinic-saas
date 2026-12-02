@@ -355,6 +355,59 @@ export function AppointmentsTab({
     const activeNotes = targetAppt ? targetAppt.clinicalNotes || "" : clinicalNotes;
     const activeRx = targetAppt ? targetAppt.prescription || "" : prescription;
 
+    const matchedInv =
+      clinic.invoices.find((i) => i.appointmentId === appt.id) ||
+      clinic.invoices.find((i) => i.patientId === appt.patientId) ||
+      null;
+
+    let billHtml = "";
+    if (matchedInv) {
+      let invItems: Array<{ name: string; qty: number; unitPrice: number; total: number }> = [];
+      try {
+        invItems = JSON.parse(matchedInv.itemsJson || "[]");
+      } catch {
+        invItems = [];
+      }
+      const rows = invItems
+        .map(
+          (it, idx) => `
+          <tr>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;color:#64748b;">${idx + 1}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;font-weight:600;">${it.name}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;">${it.qty}</td>
+            <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${formatCurrency(it.total, clinic.currency)}</td>
+          </tr>`
+        )
+        .join("");
+      billHtml = `
+        <div style="margin-top:16px;border-top:2px solid #0f172a;padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+            <strong>Bill / Receipt (${matchedInv.invoiceNumber})</strong>
+            <span style="font-weight:800;color:#047857;">${matchedInv.status} (${matchedInv.paymentMethod})</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;">
+            <thead>
+              <tr style="background:#f1f5f9;border-y:1px solid #cbd5e1;">
+                <th style="width:32px;padding:6px 8px;text-align:left;">#</th>
+                <th style="padding:6px 8px;text-align:left;">Description</th>
+                <th style="width:50px;padding:6px 8px;text-align:right;">Qty</th>
+                <th style="width:95px;padding:6px 8px;text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="text-align:right;font-size:14px;font-weight:800;margin-top:8px;">
+            Grand Total: ${formatCurrency(matchedInv.totalAmount, clinic.currency)}
+          </div>
+        </div>`;
+    } else if (appt.service) {
+      billHtml = `
+        <div style="margin-top:16px;border-top:2px solid #0f172a;padding-top:10px;display:flex;justify-content:space-between;font-size:13px;">
+          <span><strong>Service:</strong> ${appt.service.name}</span>
+          <span><strong>Fee:</strong> ${formatCurrency(appt.service.price, clinic.currency)}</span>
+        </div>`;
+    }
+
     const locationLine = [clinic.address, clinic.city].filter(Boolean).join(", ");
     const contactLine = [clinic.phone, clinic.email].filter(Boolean).join(" · ");
     const vitalsList = [
@@ -420,11 +473,13 @@ export function AppointmentsTab({
   ${activeNotes.trim() ? `<div class="section-title">Clinical Findings / Diagnosis</div><div class="notes">${activeNotes}</div>` : ""}
 
   <div class="rx-symbol">℞</div>
-  <div class="rx-body">${activeRx || "Follow general care advice."}</div>
+  <div class="rx-body" style="${activeRx ? "min-height:120px;" : "min-height:120px;background:repeating-linear-gradient(transparent,transparent 25px,#e2e8f0 26px);"}">${activeRx || ""}</div>
 
-  <div class="footer">
+  ${billHtml}
+
+  <div class="footer" style="margin-top:24px;padding-top:14px;">
     <div>Get well soon · ${clinic.name}</div>
-    <div class="sig">${appt.doctor?.name || "Doctor Signature"}</div>
+    <div class="sig" style="margin-top:26px;">${appt.doctor?.name || "Doctor Signature"}</div>
   </div>
 </body>
 </html>`;
@@ -642,11 +697,11 @@ export function AppointmentsTab({
                         </button>
                         <button
                           onClick={() => handlePrintPrescription(appt)}
-                          title="Print Prescription (A4)"
+                          title="Print Rx + Bill (1 Page A4)"
                           className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                         >
                           <Printer className="h-3.5 w-3.5" />
-                          Rx
+                          Rx + Bill
                         </button>
                         <button
                           onClick={() => onQuickBillFromAppointment(appt.id)}
@@ -969,7 +1024,7 @@ export function AppointmentsTab({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
                 >
                   <Printer className="h-3.5 w-3.5" />
-                  Print Rx
+                  Print Rx + Bill
                 </button>
                 <button
                   onClick={() => setSelectedAppt(null)}
@@ -1144,7 +1199,7 @@ export function AppointmentsTab({
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
                   >
                     <Printer className="h-3.5 w-3.5" />
-                    Print Rx (A4)
+                    Print Rx + Bill (1 Page)
                   </button>
                   <button
                     type="button"
