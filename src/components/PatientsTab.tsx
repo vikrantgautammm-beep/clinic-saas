@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { PawPrint, Plus, Search, User, X } from "lucide-react";
-import type { ClinicDetail } from "@/types/clinic";
+import { Edit3, PawPrint, Plus, Search, Trash2, User, X } from "lucide-react";
+import type { ClinicDetail, Patient } from "@/types/clinic";
 import { getPracticeTemplate } from "@/lib/practice-templates";
 
 interface PatientsTabProps {
@@ -10,25 +10,27 @@ interface PatientsTabProps {
   onRefresh: () => Promise<void>;
 }
 
+const EMPTY_FORM = {
+  name: "",
+  phone: "",
+  email: "",
+  age: "",
+  gender: "Male",
+  bloodGroup: "",
+  allergies: "",
+  ownerName: "",
+  species: "Dog",
+  breed: "",
+  notes: "",
+};
+
 export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
   const template = getPracticeTemplate(clinic.practiceType);
   const [query, setQuery] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    age: "",
-    gender: "Male",
-    bloodGroup: "",
-    allergies: "",
-    ownerName: "",
-    species: "Dog",
-    breed: "",
-    notes: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const filtered = clinic.patients.filter((p) => {
     const q = query.toLowerCase();
@@ -40,35 +42,56 @@ export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
     );
   });
 
-  async function handleCreate(e: React.FormEvent) {
+  function openCreate() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setShowModal(true);
+  }
+
+  function openEdit(p: Patient) {
+    setEditingId(p.id);
+    setForm({
+      name: p.name,
+      phone: p.phone,
+      email: p.email || "",
+      age: p.age || "",
+      gender: p.gender || "Male",
+      bloodGroup: p.bloodGroup || "",
+      allergies: p.allergies || "",
+      ownerName: p.ownerName || "",
+      species: p.species || "Dog",
+      breed: p.breed || "",
+      notes: p.notes || "",
+    });
+    setShowModal(true);
+  }
+
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
       const res = await fetch(`/api/clinics/${clinic.id}/patients`, {
-        method: "POST",
+        method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
       });
       if (res.ok) {
         setShowModal(false);
-        setForm({
-          name: "",
-          phone: "",
-          email: "",
-          age: "",
-          gender: "Male",
-          bloodGroup: "",
-          allergies: "",
-          ownerName: "",
-          species: "Dog",
-          breed: "",
-          notes: "",
-        });
+        setEditingId(null);
+        setForm(EMPTY_FORM);
         await onRefresh();
       }
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleDelete(patientId: string) {
+    if (!confirm(`Delete this ${template.patientLabel.toLowerCase()} record?`)) return;
+    await fetch(`/api/clinics/${clinic.id}/patients?patientId=${patientId}`, {
+      method: "DELETE",
+    });
+    await onRefresh();
   }
 
   return (
@@ -90,7 +113,7 @@ export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
         </div>
 
         <button
-          onClick={() => setShowModal(true)}
+          onClick={openCreate}
           className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20"
         >
           <Plus className="h-4 w-4" />
@@ -106,81 +129,100 @@ export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
           return (
             <div
               key={p.id}
-              className="glass-card rounded-3xl p-5 transition hover:border-cyan-400/35"
+              className="glass-card flex flex-col justify-between rounded-3xl p-5 transition hover:border-cyan-400/35"
             >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/15 text-cyan-300">
-                    {template.isVet ? (
-                      <PawPrint className="h-5 w-5" />
-                    ) : (
-                      <User className="h-5 w-5" />
-                    )}
+              <div>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/15 text-cyan-300">
+                      {template.isVet ? (
+                        <PawPrint className="h-5 w-5" />
+                      ) : (
+                        <User className="h-5 w-5" />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="font-display text-base font-semibold text-white">
+                        {p.name}
+                      </h3>
+                      <p className="font-mono text-xs text-slate-400">{p.phone}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-display text-base font-semibold text-white">
-                      {p.name}
-                    </h3>
-                    <p className="font-mono text-xs text-slate-400">{p.phone}</p>
-                  </div>
+                  <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-cyan-200 tabular-nums">
+                    {visitCount} visit{visitCount === 1 ? "" : "s"}
+                  </span>
                 </div>
-                <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-cyan-200 tabular-nums">
-                  {visitCount} visit{visitCount === 1 ? "" : "s"}
-                </span>
+
+                <div className="mt-4 space-y-1.5 text-xs text-slate-300">
+                  {template.isVet ? (
+                    <>
+                      <div>
+                        <span className="font-bold text-slate-400">Owner:</span>{" "}
+                        {p.ownerName || "—"}
+                      </div>
+                      <div>
+                        <span className="font-bold text-slate-400">Species / Breed:</span>{" "}
+                        {p.species || "—"} {p.breed ? `(${p.breed})` : ""}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex gap-4">
+                      <span>
+                        <strong className="text-slate-400">Age:</strong> {p.age || "—"}
+                      </span>
+                      <span>
+                        <strong className="text-slate-400">Gender:</strong> {p.gender || "—"}
+                      </span>
+                      {p.bloodGroup && (
+                        <span>
+                          <strong className="text-slate-400">Blood:</strong>{" "}
+                          <span className="text-cyan-300 font-bold">{p.bloodGroup}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {p.allergies && (
+                    <div className="text-rose-300">
+                      <strong>Allergies:</strong> {p.allergies}
+                    </div>
+                  )}
+                  {p.notes && (
+                    <p className="line-clamp-2 rounded-2xl border border-white/[0.06] bg-black/25 p-2.5 text-slate-300">
+                      {p.notes}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-4 space-y-1.5 text-xs text-slate-300">
-                {template.isVet ? (
-                  <>
-                    <div>
-                      <span className="font-bold text-slate-400">Owner:</span>{" "}
-                      {p.ownerName || "—"}
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-400">Species / Breed:</span>{" "}
-                      {p.species || "—"} {p.breed ? `(${p.breed})` : ""}
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex gap-4">
-                    <span>
-                      <strong className="text-slate-400">Age:</strong> {p.age || "—"}
-                    </span>
-                    <span>
-                      <strong className="text-slate-400">Gender:</strong> {p.gender || "—"}
-                    </span>
-                    {p.bloodGroup && (
-                      <span>
-                        <strong className="text-slate-400">Blood:</strong>{" "}
-                        <span className="text-cyan-300 font-bold">{p.bloodGroup}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {p.allergies && (
-                  <div className="text-rose-300">
-                    <strong>Allergies:</strong> {p.allergies}
-                  </div>
-                )}
-                {p.notes && (
-                  <p className="line-clamp-2 rounded-2xl border border-white/[0.06] bg-black/25 p-2.5 text-slate-300">
-                    {p.notes}
-                  </p>
-                )}
+              <div className="mt-4 flex items-center justify-end gap-1.5 border-t border-white/[0.06] pt-3">
+                <button
+                  onClick={() => openEdit(p)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-cyan-400/40"
+                >
+                  <Edit3 className="h-3 w-3" />
+                  Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(p.id)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/15"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Delete
+                </button>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Add Patient / Pet Modal */}
+      {/* Create / Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
           <div className="glass-card w-full max-w-lg rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-display text-xl font-semibold">
-                Add New {template.patientLabel}
+                {editingId ? `Edit ${template.patientLabel}` : `Add New ${template.patientLabel}`}
               </h3>
               <button
                 onClick={() => setShowModal(false)}
@@ -190,7 +232,7 @@ export function PatientsTab({ clinic, onRefresh }: PatientsTabProps) {
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="space-y-3">
+            <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-300">

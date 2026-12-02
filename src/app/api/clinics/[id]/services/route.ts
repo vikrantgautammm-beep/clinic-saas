@@ -33,3 +33,43 @@ export async function POST(
     return NextResponse.json({ error: "Failed to create service" }, { status: 500 });
   }
 }
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    if (!body.id) {
+      return NextResponse.json({ error: "Service id required" }, { status: 400 });
+    }
+    const service = await prisma.service.update({
+      where: { id: body.id },
+      data: {
+        ...(body.name !== undefined ? { name: body.name } : {}),
+        ...(body.category !== undefined ? { category: body.category } : {}),
+        ...(body.price !== undefined ? { price: Number(body.price) } : {}),
+        ...(body.durationMin !== undefined
+          ? { durationMin: Number(body.durationMin) }
+          : {}),
+        ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
+      },
+    });
+    return NextResponse.json({ service });
+  } catch (error) {
+    console.error("PATCH /api/clinics/[id]/services error:", error);
+    return NextResponse.json({ error: "Failed to update service" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const serviceId = searchParams.get("serviceId");
+    if (!serviceId) {
+      return NextResponse.json({ error: "serviceId required" }, { status: 400 });
+    }
+    await prisma.service.delete({ where: { id: serviceId } });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/clinics/[id]/services error:", error);
+    return NextResponse.json({ error: "Failed to delete service" }, { status: 500 });
+  }
+}

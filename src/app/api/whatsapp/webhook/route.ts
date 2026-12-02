@@ -50,9 +50,14 @@ export async function POST(request: Request) {
       messageBody,
     });
 
-    // If Cloud API token is configured, send reply back via Meta Graph API
-    const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
-    const outboundPhoneId = phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+    const accessToken =
+      agentConfig.whatsappAccessToken?.trim() ||
+      process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+    const outboundPhoneId =
+      phoneNumberId ||
+      agentConfig.phoneNumberId?.trim() ||
+      process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+
     if (accessToken && outboundPhoneId && result.reply) {
       await fetch(`https://graph.facebook.com/v21.0/${outboundPhoneId}/messages`, {
         method: "POST",

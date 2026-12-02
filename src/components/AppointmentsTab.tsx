@@ -1,19 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Calendar,
   CheckCircle2,
   FileText,
   Plus,
   Receipt,
+  Send,
   Sparkles,
   Stethoscope,
+  Trash2,
   X,
 } from "lucide-react";
 import type { Appointment, ClinicDetail } from "@/types/clinic";
 import { getPracticeTemplate } from "@/lib/practice-templates";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
+import type { TimeSlotInfo } from "@/lib/slots";
 
 interface AppointmentsTabProps {
   clinic: ClinicDetail;
@@ -35,40 +38,76 @@ export function AppointmentsTab({
   );
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedAppt, setSelectedAppt] = useState<Appointment | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
+  // Create modal & smart slot state
   const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
   const [doctorId, setDoctorId] = useState(
     doctorFilterId || clinic.doctors[0]?.id || ""
   );
   const [serviceId, setServiceId] = useState(clinic.services[0]?.id || "");
-  const [scheduledAt, setScheduledAt] = useState(() => {
-    const d = new Date();
-    d.setMinutes(0, 0, 0);
-    d.setHours(d.getHours() + 1);
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16);
-  });
+  const [dateStr, setDateStr] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [slots, setSlots] = useState<TimeSlotInfo[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedSlotIso, setSelectedSlotIso] = useState("");
+  const [forceOverride, setForceOverride] = useState(false);
   const [reason, setReason] = useState("");
+  const [bookingError, setBookingError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Clinical consultation sheet state
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [prescription, setPrescription] = useState("");
   const [drawerStatus, setDrawerStatus] = useState("SCHEDULED");
   const [vitals, setVitals] = useState({ bp: "", temp: "", spo2: "", weight: "" });
+  const [sendingWa, setSendingWa] = useState(false);
+
+  useEffect(() => {
+    if (!showCreateModal) return;
+    let active = true;
+    setLoadingSlots(true);
+    const srv = clinic.services.find((s) => s.id === serviceId);
+    const dur = srv?.durationMin || 30;
+    fetch(
+      `/api/clinics/${clinic.id}/slots?date=${dateStr}&doctorId=${doctorId || ""}&durationMin=${dur}`
+    )
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        const list: TimeSlotInfo[] = data.slots || [];
+        setSlots(list);
+        const firstFree = list.find((s) => s.available);
+        setSelectedSlotIso(firstFree?.iso || list[0]?.iso || "");
+      })
+      .finally(() => {
+        if (active) setLoadingSlots(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showCreateModal, clinic.id, clinic.services, dateStr, doctorId, serviceId]);
 
   const filtered = clinic.appointments.filter((a) => {
     const matchStatus = statusFilter === "ALL" ? true : a.status === statusFilter;
     const activeDoc =
-      doctorFilterId || (selectedDoctorFilter === "ALL" ? null : selectedDoctorFilter);
+      doctorFilterId ||
+      (selectedDoctorFilter === "ALL" ? null : selectedDoctorFilter);
     const matchDoctor = activeDoc ? a.doctorId === activeDoc : true;
     return matchStatus && matchDoctor;
   });
 
+  function showToastMsg(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  }
+
   async function handleCreateAppointment(e: React.FormEvent) {
     e.preventDefault();
-    if (!patientId) return;
+    if (!patientId || !selectedSlotIso) return;
     setSaving(true);
+    setBookingError("");
     try {
       const selectedService = clinic.services.find((s) => s.id === serviceId);
       const res = await fetch(`/api/clinics/${clinic.id}/appointments`, {
@@ -78,17 +117,22 @@ export function AppointmentsTab({
           patientId,
           doctorId: doctorId || null,
           serviceId: serviceId || null,
-          scheduledAt,
+          scheduledAt: selectedSlotIso,
           durationMin: selectedService?.durationMin || 20,
           source: "WALK_IN",
           reason,
+          forceOverride,
         }),
       });
-      if (res.ok) {
-        setShowCreateModal(false);
-        setReason("");
-        await onRefresh();
+      const data = await res.json();
+      if (!res.ok) {
+        setBookingError(data.error || "Could not book slot");
+        return;
       }
+      setShowCreateModal(false);
+      setReason("");
+      setForceOverride(false);
+      await onRefresh();
     } finally {
       setSaving(false);
     }
@@ -146,8 +190,77 @@ export function AppointmentsTab({
     await onRefresh();
   }
 
+  async function handleDeleteAppointment(id: string) {
+    if (!confirm("Delete this appointment permanently?")) return;
+    await fetch(`/api/clinics/${clinic.id}/appointments?appointmentId=${id}`, {
+      method: "DELETE",
+    });
+    await onRefresh();
+  }
+
+  async function handleSendWhatsAppReminder(appt: Appointment) {
+    setSendingWa(true);
+    try {
+      const msg = `Namaste ${appt.patient.name}! Reminder for your upcoming visit at *${clinic.name}*:\n📅 ${formatDateTime(appt.scheduledAt)}\n👨‍⚕️ ${appt.doctor?.name || template.practitionerLabel}\n📍 ${clinic.address}, ${clinic.city}`;
+      const res = await fetch("/api/whatsapp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clinicId: clinic.id,
+          toPhone: appt.patient.phone,
+          toName: appt.patient.name,
+          body: msg,
+          intent: "APPOINTMENT_REMINDER",
+        }),
+      });
+      const data = await res.json();
+      if (data.sentVia === "CLOUD_API") {
+        showToastMsg(`WhatsApp reminder sent to ${appt.patient.name} via Cloud API!`);
+      } else if (data.waMeUrl) {
+        window.open(data.waMeUrl, "_blank");
+        showToastMsg(`Opened WhatsApp reminder for ${appt.patient.name}`);
+      }
+    } finally {
+      setSendingWa(false);
+    }
+  }
+
+  async function handleSendPrescriptionWA() {
+    if (!selectedAppt) return;
+    setSendingWa(true);
+    try {
+      const msg = `*${clinic.name} — Digital Prescription (Rx)*\nPatient: ${selectedAppt.patient.name}\nDate: ${formatDateTime(selectedAppt.scheduledAt)}\n${selectedAppt.doctor?.name ? `Doctor: ${selectedAppt.doctor.name}\n` : ""}\n*Notes:* ${clinicalNotes || "—"}\n\n*Rx:*\n${prescription || "Follow general care advice"}`;
+      const res = await fetch("/api/whatsapp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clinicId: clinic.id,
+          toPhone: selectedAppt.patient.phone,
+          toName: selectedAppt.patient.name,
+          body: msg,
+          intent: "PRESCRIPTION",
+        }),
+      });
+      const data = await res.json();
+      if (data.sentVia === "CLOUD_API") {
+        showToastMsg("Prescription sent via WhatsApp Cloud API!");
+      } else if (data.waMeUrl) {
+        window.open(data.waMeUrl, "_blank");
+        showToastMsg("Opened WhatsApp with formatted Prescription!");
+      }
+    } finally {
+      setSendingWa(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
+      {toast && (
+        <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/15 px-4 py-2.5 text-xs font-bold text-cyan-200">
+          ✓ {toast}
+        </div>
+      )}
+
       <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center gap-2">
           {["ALL", "SCHEDULED", "CHECKED_IN", "COMPLETED", "CANCELLED"].map(
@@ -187,6 +300,7 @@ export function AppointmentsTab({
             if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
             if (!doctorId && clinic.doctors[0]) setDoctorId(clinic.doctors[0].id);
             if (!serviceId && clinic.services[0]) setServiceId(clinic.services[0].id);
+            setBookingError("");
             setShowCreateModal(true);
           }}
           className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20"
@@ -196,7 +310,7 @@ export function AppointmentsTab({
         </button>
       </div>
 
-      {/* Glass Appointments Table */}
+      {/* Appointments Table */}
       <div className="glass-card overflow-hidden rounded-3xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -208,7 +322,7 @@ export function AppointmentsTab({
                 <th className="px-5 py-3.5">Service</th>
                 <th className="px-5 py-3.5">Channel</th>
                 <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Consult & Bill</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
@@ -287,18 +401,33 @@ export function AppointmentsTab({
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
+                          onClick={() => handleSendWhatsAppReminder(appt)}
+                          disabled={sendingWa}
+                          title="Send WhatsApp Reminder"
+                          className="rounded-xl border border-white/15 bg-white/[0.05] p-1.5 text-emerald-300 hover:border-emerald-400/40"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                        </button>
+                        <button
                           onClick={() => openDrawer(appt)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-cyan-400/40"
+                          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:border-cyan-400/40"
                         >
                           <FileText className="h-3.5 w-3.5" />
-                          Consult Sheet
+                          Consult
                         </button>
                         <button
                           onClick={() => onQuickBillFromAppointment(appt.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-3 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
+                          className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
                         >
                           <Receipt className="h-3.5 w-3.5" />
                           Bill
+                        </button>
+                        <button
+                          onClick={() => handleDeleteAppointment(appt.id)}
+                          title="Delete Appointment"
+                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
@@ -310,14 +439,19 @@ export function AppointmentsTab({
         </div>
       </div>
 
-      {/* Create Appointment Modal */}
+      {/* Create Appointment Modal with Live Free Slot Picker */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card w-full max-w-lg rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
+          <div className="glass-card max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-xl font-semibold">
-                Schedule New Appointment
-              </h3>
+              <div>
+                <h3 className="font-display text-xl font-semibold">
+                  Schedule Appointment (Smart Slot Check)
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Prevents double-booking for the selected {template.practitionerLabel.toLowerCase()}
+                </p>
+              </div>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
@@ -332,6 +466,12 @@ export function AppointmentsTab({
               </p>
             ) : (
               <form onSubmit={handleCreateAppointment} className="space-y-4">
+                {bookingError && (
+                  <div className="rounded-2xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+                    {bookingError}
+                  </div>
+                )}
+
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-300">
                     {template.patientLabel}
@@ -350,7 +490,7 @@ export function AppointmentsTab({
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-300">
                       {template.practitionerLabel}
@@ -358,7 +498,7 @@ export function AppointmentsTab({
                     <select
                       value={doctorId}
                       onChange={(e) => setDoctorId(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
                     >
                       {clinic.doctors.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -375,7 +515,7 @@ export function AppointmentsTab({
                     <select
                       value={serviceId}
                       onChange={(e) => setServiceId(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
                     >
                       {clinic.services.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -384,19 +524,65 @@ export function AppointmentsTab({
                       ))}
                     </select>
                   </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      value={dateStr}
+                      onChange={(e) => setDateStr(e.target.value)}
+                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      required
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-300">
-                    Date & Time
+                {/* Live Available Slot Grid */}
+                <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-cyan-300">
+                      Available Time Slots
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      {loadingSlots ? "Checking..." : "Booked slots disabled"}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 max-h-44 overflow-y-auto">
+                    {slots.map((slot) => {
+                      const isPicked = selectedSlotIso === slot.iso;
+                      const disabled = !slot.available && !forceOverride;
+                      return (
+                        <button
+                          key={slot.iso}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => setSelectedSlotIso(slot.iso)}
+                          className={`rounded-xl border px-2 py-1.5 font-mono text-[11px] font-bold transition ${
+                            isPicked
+                              ? "border-cyan-400 bg-cyan-400 text-slate-950"
+                              : slot.available
+                              ? "border-white/15 bg-white/[0.04] text-slate-200 hover:border-cyan-400/50"
+                              : "border-white/5 bg-white/[0.01] text-slate-600 line-through cursor-not-allowed"
+                          }`}
+                        >
+                          {slot.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <label className="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={forceOverride}
+                      onChange={(e) => setForceOverride(e.target.checked)}
+                      className="accent-cyan-400"
+                    />
+                    Walk-In Emergency Override (allow double-booking)
                   </label>
-                  <input
-                    type="datetime-local"
-                    value={scheduledAt}
-                    onChange={(e) => setScheduledAt(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm"
-                    required
-                  />
                 </div>
 
                 <div>
@@ -422,10 +608,10 @@ export function AppointmentsTab({
                   </button>
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                    disabled={saving || !selectedSlotIso}
+                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50"
                   >
-                    {saving ? "Booking..." : "Confirm Appointment"}
+                    {saving ? "Booking..." : "Confirm Slot"}
                   </button>
                 </div>
               </form>
@@ -578,19 +764,30 @@ export function AppointmentsTab({
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const id = selectedAppt.id;
-                    setSelectedAppt(null);
-                    onQuickBillFromAppointment(id);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
-                >
-                  <Receipt className="h-3.5 w-3.5" />
-                  Generate Bill
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = selectedAppt.id;
+                      setSelectedAppt(null);
+                      onQuickBillFromAppointment(id);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
+                  >
+                    <Receipt className="h-3.5 w-3.5" />
+                    Bill
+                  </button>
+                  <button
+                    type="button"
+                    disabled={sendingWa}
+                    onClick={handleSendPrescriptionWA}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-400/25"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Send Rx on WA
+                  </button>
+                </div>
 
                 <div className="flex gap-2">
                   <button
@@ -606,7 +803,7 @@ export function AppointmentsTab({
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    {saving ? "Saving..." : "Save Visit Sheet"}
+                    {saving ? "Saving..." : "Save Sheet"}
                   </button>
                 </div>
               </div>

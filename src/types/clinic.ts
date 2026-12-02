@@ -57,6 +57,8 @@ export interface WhatsAppAgentConfig {
   isEnabled: boolean;
   whatsappNumber: string;
   phoneNumberId: string;
+  whatsappAccessToken?: string;
+  geminiApiKey?: string;
   providerMode: string;
   tone: string;
   welcomeMessage: string;

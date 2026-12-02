@@ -230,53 +230,55 @@ export function LoginPortal({
             </form>
           </div>
 
-          {/* Collapsible Demo Sandbox Switcher (Clinic/Doctor roles only) */}
-          <div className="glass-card rounded-3xl p-4">
-            <button
-              type="button"
-              onClick={() => setShowDemo(!showDemo)}
-              className="flex w-full items-center justify-between text-left"
-            >
-              <span className="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
-                <Stethoscope className="h-3.5 w-3.5" />
-                Explore Demo Clinic Accounts
-              </span>
-              {showDemo ? (
-                <ChevronUp className="h-4 w-4 text-slate-400" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-slate-400" />
-              )}
-            </button>
+          {/* Demo Sandbox Switcher — ONLY rendered when ?demo=1 */}
+          {initialShowDemo && (
+            <div className="glass-card rounded-3xl p-4">
+              <button
+                type="button"
+                onClick={() => setShowDemo(!showDemo)}
+                className="flex w-full items-center justify-between text-left"
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
+                  <Stethoscope className="h-3.5 w-3.5" />
+                  Explore Demo Clinic Accounts
+                </span>
+                {showDemo ? (
+                  <ChevronUp className="h-4 w-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                )}
+              </button>
 
-            {showDemo && (
-              <div className="mt-3 space-y-2">
-                {DEMO_CLINIC_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    disabled={loading}
-                    onClick={() => doLogin(acc.email, acc.password)}
-                    className="flex w-full items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left transition hover:border-cyan-400/45 hover:bg-cyan-400/10"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white truncate">
-                          {acc.label}
-                        </span>
-                        <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-cyan-200">
-                          {acc.roleBadge}
-                        </span>
+              {showDemo && (
+                <div className="mt-3 space-y-2">
+                  {DEMO_CLINIC_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => doLogin(acc.email, acc.password)}
+                      className="flex w-full items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left transition hover:border-cyan-400/45 hover:bg-cyan-400/10"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white truncate">
+                            {acc.label}
+                          </span>
+                          <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-cyan-200">
+                            {acc.roleBadge}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                          {acc.sublabel}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-400 truncate">
-                        {acc.sublabel}
-                      </div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300/80" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300/80" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

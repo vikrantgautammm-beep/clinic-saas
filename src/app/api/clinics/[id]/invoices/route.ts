@@ -100,3 +100,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Failed to update invoice" }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const invoiceId = searchParams.get("invoiceId");
+    if (!invoiceId) {
+      return NextResponse.json({ error: "invoiceId required" }, { status: 400 });
+    }
+    await prisma.invoice.delete({ where: { id: invoiceId } });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/clinics/[id]/invoices error:", error);
+    return NextResponse.json({ error: "Failed to delete invoice" }, { status: 500 });
+  }
+}

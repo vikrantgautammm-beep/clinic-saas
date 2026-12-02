@@ -30,6 +30,7 @@ export function BillingTab({
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
@@ -79,6 +80,19 @@ export function BillingTab({
 
   const selectedPatient = clinic.patients.find((p) => p.id === patientId);
 
+  function parseItems(jsonStr: string): InvoiceItem[] {
+    try {
+      return JSON.parse(jsonStr || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function showToastMsg(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  }
+
   async function handleCreateInvoice(e: React.FormEvent) {
     e.preventDefault();
     if (!patientId || items.length === 0) return;
@@ -122,24 +136,49 @@ export function BillingTab({
   }
 
   async function handleSendWhatsApp(inv: Invoice) {
-    await fetch(`/api/clinics/${clinic.id}/invoices`, {
-      method: "PATCH",
+    const lineList = parseItems(inv.itemsJson)
+      .map((i) => `• ${i.name} × ${i.qty}: ${formatCurrency(i.total, clinic.currency)}`)
+      .join("\n");
+    const msg = `*${clinic.name} — Invoice ${inv.invoiceNumber}*\nHello ${inv.patient.name},\n\n${lineList}\n\n*Total:* ${formatCurrency(inv.totalAmount, clinic.currency)} (${inv.status} · ${inv.paymentMethod})\nThank you for visiting ${clinic.name}!`;
+
+    const res = await fetch("/api/whatsapp/send", {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: inv.id, sentOnWhatsapp: true }),
+      body: JSON.stringify({
+        clinicId: clinic.id,
+        toPhone: inv.patient.phone,
+        toName: inv.patient.name,
+        body: msg,
+        intent: "INVOICE_RECEIPT",
+        invoiceId: inv.id,
+      }),
+    });
+    const data = await res.json();
+    await onRefresh();
+    if (data.sentVia === "CLOUD_API") {
+      showToastMsg(`Receipt ${inv.invoiceNumber} sent via Meta WhatsApp API!`);
+    } else if (data.waMeUrl) {
+      window.open(data.waMeUrl, "_blank");
+      showToastMsg(`Opened WhatsApp with receipt ${inv.invoiceNumber}`);
+    }
+  }
+
+  async function handleDeleteInvoice(id: string) {
+    if (!confirm("Delete this invoice permanently?")) return;
+    await fetch(`/api/clinics/${clinic.id}/invoices?invoiceId=${id}`, {
+      method: "DELETE",
     });
     await onRefresh();
   }
 
-  function parseItems(jsonStr: string): InvoiceItem[] {
-    try {
-      return JSON.parse(jsonStr || "[]");
-    } catch {
-      return [];
-    }
-  }
-
   return (
     <div className="space-y-5">
+      {toast && (
+        <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/15 px-4 py-2.5 text-xs font-bold text-cyan-200">
+          ✓ {toast}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="glass-card rounded-3xl p-5">
           <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -231,7 +270,7 @@ export function BillingTab({
                             className="inline-flex items-center gap-1 rounded-xl bg-cyan-400 px-2.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            Mark Paid
+                            Paid
                           </button>
                         )}
                         <button
@@ -251,6 +290,13 @@ export function BillingTab({
                         >
                           <Printer className="h-3.5 w-3.5" />
                           Receipt
+                        </button>
+                        <button
+                          onClick={() => handleDeleteInvoice(inv.id)}
+                          title="Delete Invoice"
+                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
@@ -543,6 +589,13 @@ export function BillingTab({
                 Print-Ready Clinic Receipt
               </span>
               <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleSendWhatsApp(previewInvoice)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  Send WA
+                </button>
                 <button
                   onClick={() => window.print()}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"

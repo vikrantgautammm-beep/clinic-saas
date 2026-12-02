@@ -46,3 +46,41 @@ export async function POST(
     );
   }
 }
+
+export async function PATCH(request: Request) {
+  try {
+    const body = await request.json();
+    if (!body.id || !body.newPassword) {
+      return NextResponse.json(
+        { error: "User id and newPassword are required" },
+        { status: 400 }
+      );
+    }
+    await prisma.user.update({
+      where: { id: body.id },
+      data: { passwordHash: hashPassword(String(body.newPassword)) },
+    });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("PATCH /api/clinics/[id]/users error:", error);
+    return NextResponse.json(
+      { error: "Failed to reset password" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const userId = searchParams.get("userId");
+    if (!userId) {
+      return NextResponse.json({ error: "userId required" }, { status: 400 });
+    }
+    await prisma.user.delete({ where: { id: userId } });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("DELETE /api/clinics/[id]/users error:", error);
+    return NextResponse.json({ error: "Failed to delete user" }, { status: 500 });
+  }
+}

@@ -8,6 +8,7 @@ import {
   Check,
   CheckCheck,
   Copy,
+  KeyRound,
   MessageSquare,
   Plus,
   Power,
@@ -50,6 +51,10 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
     cfg?.whatsappNumber || clinic.phone
   );
   const [phoneNumberId, setPhoneNumberId] = useState(cfg?.phoneNumberId || "");
+  const [whatsappAccessToken, setWhatsappAccessToken] = useState(
+    cfg?.whatsappAccessToken || ""
+  );
+  const [geminiApiKey, setGeminiApiKey] = useState(cfg?.geminiApiKey || "");
   const [tone, setTone] = useState(cfg?.tone || "WARM_PROFESSIONAL");
   const [autoBook, setAutoBook] = useState(cfg?.autoBookAppointments ?? true);
   const [welcomeMessage, setWelcomeMessage] = useState(cfg?.welcomeMessage || "");
@@ -73,6 +78,8 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
     setAgentName(cfg?.agentName || "AI Receptionist");
     setWhatsappNumber(cfg?.whatsappNumber || clinic.phone);
     setPhoneNumberId(cfg?.phoneNumberId || "");
+    setWhatsappAccessToken(cfg?.whatsappAccessToken || "");
+    setGeminiApiKey(cfg?.geminiApiKey || "");
     setTone(cfg?.tone || "WARM_PROFESSIONAL");
     setAutoBook(cfg?.autoBookAppointments ?? true);
     setWelcomeMessage(cfg?.welcomeMessage || "");
@@ -173,6 +180,8 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           agentName,
           whatsappNumber,
           phoneNumberId,
+          whatsappAccessToken,
+          geminiApiKey,
           tone,
           autoBookAppointments: autoBook,
           welcomeMessage,
@@ -270,7 +279,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   {activeThread
                     ? activeThread.status === "HUMAN_HANDOFF"
                       ? "Human staff joined chat"
-                      : `${agentName} · online`
+                      : `${agentName} · ${geminiApiKey ? "Gemini AI" : "Smart Engine"}`
                     : `${agentName} · Simulator Mode`}
                 </div>
               </div>
@@ -325,7 +334,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
           <div className="bg-whatsapp-chat flex-1 space-y-2.5 overflow-y-auto p-3.5 min-h-[370px] max-h-[410px]">
             <div className="mx-auto w-fit rounded-lg border border-white/10 bg-black/40 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">
-              TODAY · END-TO-END AI SANDBOX
+              TODAY · {geminiApiKey ? "GEMINI AI CONNECTED" : "SMART AI SANDBOX"}
             </div>
 
             {!activeThread ? (
@@ -334,13 +343,13 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   Test {clinic.name}&apos;s WhatsApp AI
                 </p>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Tap a quick prompt to test live replies & appointment booking:
+                  Tap a quick prompt to test live slots & auto-booking:
                 </p>
                 <div className="mt-3 flex flex-col gap-1.5">
                   {[
                     "Book an appointment tomorrow 5 pm",
+                    "Available slots today?",
                     "What is the consultation fee?",
-                    "Clinic timings & location?",
                     "Severe pain emergency please help",
                   ].map((prompt) => (
                     <button
@@ -401,7 +410,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
           <div className="border-t border-white/10 bg-[#111c24] p-2.5 space-y-2">
             <div className="flex flex-wrap gap-1">
-              {["Book slot today 6 pm", "Fees kitni hai?", "Human staff"].map(
+              {["Available slots?", "Book slot today 6 pm", "Fees kitni hai?"].map(
                 (chip) => (
                   <button
                     key={chip}
@@ -467,7 +476,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   AI Receptionist Studio
                 </h2>
                 <p className="text-[11px] text-slate-400">
-                  Manage bot personality, FAQs & auto-booking
+                  Manage bot personality, FAQs & Cloud API
                 </p>
               </div>
             </div>
@@ -489,7 +498,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
             {[
               { id: "behavior", label: "Behavior" },
               { id: "faqs", label: `FAQs (${faqs.length})` },
-              { id: "api", label: "Cloud API" },
+              { id: "api", label: "Gemini & Meta" },
             ].map((t) => (
               <button
                 key={t.id}
@@ -537,7 +546,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
               <label className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs">
                 <span className="font-bold text-slate-200">
-                  Auto-book confirmed slots into calendar
+                  Auto-book free slots into calendar
                 </span>
                 <input
                   type="checkbox"
@@ -643,31 +652,60 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           )}
 
           {configTab === "api" && (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">
-                  WhatsApp Business Number
+                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-cyan-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Gemini API Key (Per-Clinic or leave blank for global)
                 </label>
                 <input
-                  value={whatsappNumber}
-                  onChange={(e) => setWhatsappNumber(e.target.value)}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">
-                  Meta Phone Number ID
-                </label>
-                <input
-                  value={phoneNumberId}
-                  onChange={(e) => setPhoneNumberId(e.target.value)}
-                  placeholder="Provided by Agency during Meta setup"
+                  type="password"
+                  value={geminiApiKey}
+                  onChange={(e) => setGeminiApiKey(e.target.value)}
+                  placeholder="AIza..."
                   className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
                 />
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black/50 p-4 text-[11px] text-slate-300">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    WhatsApp Number
+                  </label>
+                  <input
+                    value={whatsappNumber}
+                    onChange={(e) => setWhatsappNumber(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                    Meta Phone Number ID
+                  </label>
+                  <input
+                    value={phoneNumberId}
+                    onChange={(e) => setPhoneNumberId(e.target.value)}
+                    placeholder="From Meta App Dashboard"
+                    className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-slate-300">
+                  <KeyRound className="h-3.5 w-3.5 text-cyan-400" />
+                  Meta Cloud API Access Token
+                </label>
+                <input
+                  type="password"
+                  value={whatsappAccessToken}
+                  onChange={(e) => setWhatsappAccessToken(e.target.value)}
+                  placeholder="EAAG..."
+                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-black/50 p-3.5 text-[11px] text-slate-300">
                 <div className="flex items-center justify-between font-bold text-white">
                   <span>Meta Cloud API Webhook URL</span>
                   <button
@@ -687,12 +725,12 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                     {copiedWebhook ? "Copied" : "Copy"}
                   </button>
                 </div>
-                <code className="mt-1.5 block truncate text-cyan-300">
+                <code className="mt-1 block truncate text-cyan-300">
                   {webhookUrl}
                 </code>
-                <div className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-400">
+                <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-slate-400">
                   <AlertTriangle className="h-3 w-3 text-amber-400" />
-                  Verify token configured in .env (`WHATSAPP_VERIFY_TOKEN`)
+                  Verify token: `clinicflow_verify_2026`
                 </div>
               </div>
             </div>

@@ -89,6 +89,8 @@ model WhatsAppAgentConfig {
   isEnabled            Boolean  @default(true)
   whatsappNumber       String   @default("")
   phoneNumberId        String   @default("")
+  whatsappAccessToken  String   @default("")
+  geminiApiKey         String   @default("")
   providerMode         String   @default("SIMULATOR")
   tone                 String   @default("WARM_PROFESSIONAL")
   welcomeMessage       String   @default("Namaste! Welcome to our clinic. How can I help you book an appointment or answer a question today?")

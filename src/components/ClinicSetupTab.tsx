@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { KeyRound, Plus, Stethoscope, Wrench } from "lucide-react";
+import { KeyRound, Lock, Plus, Stethoscope, Trash2, Wrench } from "lucide-react";
 import type { ClinicDetail } from "@/types/clinic";
 import { getPracticeTemplate } from "@/lib/practice-templates";
 import { formatCurrency } from "@/lib/utils";
@@ -35,6 +35,11 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
   const [phone, setPhone] = useState(clinic.phone);
   const [savedProfile, setSavedProfile] = useState(false);
 
+  // Change own password
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [pwdStatus, setPwdStatus] = useState<string | null>(null);
+
   async function handleAddDoctor(e: React.FormEvent) {
     e.preventDefault();
     if (!docName.trim()) return;
@@ -52,6 +57,14 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
     await onRefresh();
   }
 
+  async function handleDeleteDoctor(doctorId: string) {
+    if (!confirm(`Remove this ${template.practitionerLabel.toLowerCase()}?`)) return;
+    await fetch(`/api/clinics/${clinic.id}/doctors?doctorId=${doctorId}`, {
+      method: "DELETE",
+    });
+    await onRefresh();
+  }
+
   async function handleAddService(e: React.FormEvent) {
     e.preventDefault();
     if (!srvName.trim()) return;
@@ -66,6 +79,14 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       }),
     });
     setSrvName("");
+    await onRefresh();
+  }
+
+  async function handleDeleteService(serviceId: string) {
+    if (!confirm("Delete this service?")) return;
+    await fetch(`/api/clinics/${clinic.id}/services?serviceId=${serviceId}`, {
+      method: "DELETE",
+    });
     await onRefresh();
   }
 
@@ -93,6 +114,25 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
     await onRefresh();
   }
 
+  async function handleResetUserPassword(userId: string, email: string) {
+    const nextPwd = prompt(`Enter new password for ${email}:`, "doctor123");
+    if (!nextPwd || nextPwd.length < 6) return;
+    await fetch(`/api/clinics/${clinic.id}/users`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: userId, newPassword: nextPwd }),
+    });
+    alert(`Password updated for ${email}`);
+  }
+
+  async function handleDeleteUser(userId: string) {
+    if (!confirm("Remove this login account?")) return;
+    await fetch(`/api/clinics/${clinic.id}/users?userId=${userId}`, {
+      method: "DELETE",
+    });
+    await onRefresh();
+  }
+
   async function handleSaveClinicInfo(e: React.FormEvent) {
     e.preventDefault();
     await fetch(`/api/clinics/${clinic.id}`, {
@@ -107,6 +147,24 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
     setSavedProfile(true);
     setTimeout(() => setSavedProfile(false), 2000);
     await onRefresh();
+  }
+
+  async function handleChangeMyPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwdStatus(null);
+    const res = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setPwdStatus(`Error: ${data.error}`);
+      return;
+    }
+    setCurrentPassword("");
+    setNewPassword("");
+    setPwdStatus("Password updated successfully!");
   }
 
   return (
@@ -129,9 +187,17 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
                   {d.specialty} {d.qualification ? `· ${d.qualification}` : ""}
                 </div>
               </div>
-              <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
-                {formatCurrency(d.consultationFee, clinic.currency)}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
+                  {formatCurrency(d.consultationFee, clinic.currency)}
+                </span>
+                <button
+                  onClick={() => handleDeleteDoctor(d.id)}
+                  className="rounded-lg p-1 text-slate-500 hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -185,9 +251,17 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
                   {s.category} · {s.durationMin} mins
                 </div>
               </div>
-              <span className="rounded-xl border border-cyan-400/25 bg-cyan-400/15 px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
-                {formatCurrency(s.price, clinic.currency)}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded-xl border border-cyan-400/25 bg-cyan-400/15 px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
+                  {formatCurrency(s.price, clinic.currency)}
+                </span>
+                <button
+                  onClick={() => handleDeleteService(s.id)}
+                  className="rounded-lg p-1 text-slate-500 hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -239,7 +313,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
               Individual {template.practitionerLabel} & Staff Portal Logins
             </h2>
             <p className="text-xs text-slate-400">
-              Create separate accounts so each doctor sees their own schedule & patients
+              Create separate accounts, reset passwords, or revoke access
             </p>
           </div>
         </div>
@@ -248,7 +322,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
           {(clinic.users || []).map((u) => (
             <div
               key={u.id}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs"
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs space-y-2"
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-white">{u.name}</span>
@@ -256,7 +330,21 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
                   {u.role}
                 </span>
               </div>
-              <div className="mt-1 font-mono text-[11px] text-slate-400">{u.email}</div>
+              <div className="font-mono text-[11px] text-slate-400">{u.email}</div>
+              <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/[0.06]">
+                <button
+                  onClick={() => handleResetUserPassword(u.id, u.email)}
+                  className="text-[11px] font-bold text-cyan-300 hover:underline"
+                >
+                  Reset Password
+                </button>
+                <button
+                  onClick={() => handleDeleteUser(u.id)}
+                  className="text-[11px] font-bold text-rose-300 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -325,12 +413,12 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       {/* Clinic Profile & Tax */}
       <form
         onSubmit={handleSaveClinicInfo}
-        className="glass-card lg:col-span-2 rounded-3xl p-6 space-y-4"
+        className="glass-card rounded-3xl p-6 space-y-4"
       >
         <h2 className="font-display text-lg font-semibold text-white">
           Clinic Profile & Tax Settings
         </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="space-y-3">
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-300">
               Clinic Phone
@@ -375,6 +463,66 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             className="rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
           >
             Save Clinic Profile
+          </button>
+        </div>
+      </form>
+
+      {/* Change My Password */}
+      <form
+        onSubmit={handleChangeMyPassword}
+        className="glass-card rounded-3xl p-6 space-y-4"
+      >
+        <div className="flex items-center gap-2">
+          <Lock className="h-5 w-5 text-cyan-400" />
+          <h2 className="font-display text-lg font-semibold text-white">
+            Account Security
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-300">
+              Current Password
+            </label>
+            <input
+              type="password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-300">
+              New Password (min 6 chars)
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        {pwdStatus && (
+          <div
+            className={`text-xs font-bold ${
+              pwdStatus.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+            }`}
+          >
+            {pwdStatus}
+          </div>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            className="rounded-2xl border border-white/15 bg-white/10 px-5 py-2 text-xs font-bold text-white hover:bg-cyan-400 hover:text-slate-950"
+          >
+            Update My Password
           </button>
         </div>
       </form>

@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Monitor,
+  Radio,
   Receipt,
   Settings,
   ShieldCheck,
@@ -60,20 +61,33 @@ export function ClinicPortalShell({
     }
   }, []);
 
-  const refreshActiveClinic = useCallback(async () => {
-    setLoadingClinic(true);
-    try {
-      const res = await fetch(`/api/clinics/${clinicDetail.id}`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setClinicDetail(data.clinic);
+  const refreshActiveClinic = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoadingClinic(true);
+      try {
+        const res = await fetch(`/api/clinics/${clinicDetail.id}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setClinicDetail(data.clinic);
+        }
+      } finally {
+        if (!silent) setLoadingClinic(false);
       }
-    } finally {
-      setLoadingClinic(false);
-    }
-  }, [clinicDetail.id]);
+    },
+    [clinicDetail.id]
+  );
+
+  // Live Auto-Sync polling every 8 seconds when tab is visible
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        refreshActiveClinic(true);
+      }
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [refreshActiveClinic]);
 
   async function handleUpdateAppointmentStatus(
     appointmentId: string,
@@ -118,7 +132,6 @@ export function ClinicPortalShell({
 
   const SidebarContent = (
     <div className="glass-rail flex h-full flex-col text-slate-200">
-      {/* Slim Practice Brand */}
       <div className="border-b border-white/[0.08] px-4 py-5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/20">
@@ -155,7 +168,6 @@ export function ClinicPortalShell({
         </div>
       </div>
 
-      {/* Slim Glass Nav */}
       <nav className="flex-1 space-y-1.5 p-3 overflow-y-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -186,7 +198,6 @@ export function ClinicPortalShell({
         })}
       </nav>
 
-      {/* User Card */}
       <div className="border-t border-white/[0.08] p-4 space-y-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-[11px] font-bold text-cyan-200">
@@ -223,12 +234,10 @@ export function ClinicPortalShell({
 
   return (
     <div className="obsidian-mesh flex min-h-screen text-slate-100">
-      {/* Slim Frosted Sidebar */}
       <aside className="no-print hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div className="w-60">{SidebarContent}</div>
@@ -239,7 +248,6 @@ export function ClinicPortalShell({
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0">
         {currentUser.role === "AGENCY_ADMIN" && (
           <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-xs text-cyan-100 backdrop-blur-md sm:px-6">
@@ -257,7 +265,6 @@ export function ClinicPortalShell({
           </div>
         )}
 
-        {/* Frosted Top Bar */}
         <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#050811]/65 px-4 py-3.5 backdrop-blur-2xl sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -278,9 +285,10 @@ export function ClinicPortalShell({
           </div>
 
           <div className="flex items-center gap-2">
-            {loadingClinic && (
-              <span className="text-xs font-medium text-cyan-300">Syncing...</span>
-            )}
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-300">
+              <Radio className="h-3 w-3 text-cyan-400 animate-pulse" />
+              {loadingClinic ? "Syncing..." : "Live Auto-Sync"}
+            </span>
 
             {currentUser.doctorId && (
               <button
@@ -324,13 +332,16 @@ export function ClinicPortalShell({
             <AppointmentsTab
               clinic={clinicDetail}
               doctorFilterId={doctorFilterId}
-              onRefresh={refreshActiveClinic}
+              onRefresh={() => refreshActiveClinic()}
               onQuickBillFromAppointment={handleQuickBillFromAppointment}
             />
           )}
 
           {activeTab === "patients" && (
-            <PatientsTab clinic={clinicDetail} onRefresh={refreshActiveClinic} />
+            <PatientsTab
+              clinic={clinicDetail}
+              onRefresh={() => refreshActiveClinic()}
+            />
           )}
 
           {activeTab === "billing" && (
@@ -338,21 +349,21 @@ export function ClinicPortalShell({
               clinic={clinicDetail}
               prefillAppointmentId={prefillAppointmentId}
               onClearPrefill={() => setPrefillAppointmentId(null)}
-              onRefresh={refreshActiveClinic}
+              onRefresh={() => refreshActiveClinic()}
             />
           )}
 
           {activeTab === "whatsapp" && !isDoctorOnly && (
             <WhatsAppStudioTab
               clinic={clinicDetail}
-              onRefresh={refreshActiveClinic}
+              onRefresh={() => refreshActiveClinic()}
             />
           )}
 
           {activeTab === "setup" && !isDoctorOnly && (
             <ClinicSetupTab
               clinic={clinicDetail}
-              onRefresh={refreshActiveClinic}
+              onRefresh={() => refreshActiveClinic()}
             />
           )}
         </main>

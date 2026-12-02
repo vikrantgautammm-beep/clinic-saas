@@ -14,6 +14,8 @@ export async function PATCH(
       "isEnabled",
       "whatsappNumber",
       "phoneNumberId",
+      "whatsappAccessToken",
+      "geminiApiKey",
       "providerMode",
       "tone",
       "welcomeMessage",

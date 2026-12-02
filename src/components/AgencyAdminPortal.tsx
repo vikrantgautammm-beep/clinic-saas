@@ -12,13 +12,16 @@ import {
   Copy,
   IndianRupee,
   KeyRound,
+  Lock,
   LogOut,
   MessageSquare,
   Monitor,
   PackageCheck,
   Plus,
+  Settings2,
   ShieldCheck,
   Sparkles,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
@@ -52,12 +55,16 @@ export function AgencyAdminPortal({
   const [distributeClinic, setDistributeClinic] = useState<ClinicSummary | null>(
     null
   );
+  const [manageClinic, setManageClinic] = useState<ClinicSummary | null>(null);
+  const [showAdminPwdModal, setShowAdminPwdModal] = useState(false);
+
   const [provisioned, setProvisioned] = useState<ProvisionedResult | null>(null);
   const [creating, setCreating] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string>("ALL");
 
+  // Onboarding form
   const [name, setName] = useState("");
   const [practiceType, setPracticeType] = useState<PracticeType>("GENERAL_CLINIC");
   const [city, setCity] = useState("");
@@ -69,6 +76,19 @@ export function AgencyAdminPortal({
   const [monthlyFee, setMonthlyFee] = useState("4999");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("doctor123");
+
+  // Manage clinic API/Plan/Reset state
+  const [editPlan, setEditPlan] = useState("PRO");
+  const [editFee, setEditFee] = useState("4999");
+  const [editPhoneId, setEditPhoneId] = useState("");
+  const [editWaToken, setEditWaToken] = useState("");
+  const [editGeminiKey, setEditGeminiKey] = useState("");
+  const [savingManage, setSavingManage] = useState(false);
+
+  // Admin password change
+  const [curPwd, setCurPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [pwdMsg, setPwdMsg] = useState("");
 
   async function refreshClinics() {
     const res = await fetch("/api/clinics", { cache: "no-store" });
@@ -85,6 +105,69 @@ export function AgencyAdminPortal({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isEnabled: nextState }),
     });
+    await refreshClinics();
+  }
+
+  function openManageModal(c: ClinicSummary) {
+    setManageClinic(c);
+    setEditPlan(c.planTier || "PRO");
+    setEditFee(String(c.monthlyFee || 4999));
+    setEditPhoneId(c.agentConfig?.phoneNumberId || "");
+    setEditWaToken(c.agentConfig?.whatsappAccessToken || "");
+    setEditGeminiKey(c.agentConfig?.geminiApiKey || "");
+  }
+
+  async function handleSaveManage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!manageClinic) return;
+    setSavingManage(true);
+    try {
+      await fetch(`/api/clinics/${manageClinic.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planTier: editPlan,
+          monthlyFee: Number(editFee) || 4999,
+        }),
+      });
+      await fetch(`/api/clinics/${manageClinic.id}/agent`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phoneNumberId: editPhoneId,
+          whatsappAccessToken: editWaToken,
+          geminiApiKey: editGeminiKey,
+        }),
+      });
+      setManageClinic(null);
+      await refreshClinics();
+    } finally {
+      setSavingManage(false);
+    }
+  }
+
+  async function handleResetClinicPassword(c: ClinicSummary) {
+    const primaryUser = c.users?.[0];
+    if (!primaryUser) {
+      alert("No login user found for this clinic.");
+      return;
+    }
+    const next = prompt(`Enter new password for ${primaryUser.email}:`, "doctor123");
+    if (!next || next.length < 6) return;
+    await fetch(`/api/clinics/${c.id}/users`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: primaryUser.id, newPassword: next }),
+    });
+    alert(`Password updated for ${primaryUser.email}!`);
+  }
+
+  async function handleDeleteClinic(c: ClinicSummary) {
+    if (!confirm(`Permanently delete ${c.name} and ALL its patients, bookings & bills?`)) {
+      return;
+    }
+    await fetch(`/api/clinics/${c.id}`, { method: "DELETE" });
+    setManageClinic(null);
     await refreshClinics();
   }
 
@@ -133,6 +216,24 @@ export function AgencyAdminPortal({
     }
   }
 
+  async function handleChangeAdminPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwdMsg("");
+    const res = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword: curPwd, newPassword: newPwd }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setPwdMsg(`Error: ${data.error}`);
+      return;
+    }
+    setCurPwd("");
+    setNewPwd("");
+    setPwdMsg("Password updated!");
+  }
+
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/admin/login");
@@ -164,7 +265,6 @@ export function AgencyAdminPortal({
 
   return (
     <div className="obsidian-mesh min-h-screen text-slate-100">
-      {/* Frosted Top Header */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#050811]/75 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
@@ -181,16 +281,26 @@ export function AgencyAdminPortal({
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Master Control Panel · Client Portals, Distribution & AI Bots
+                Master Control Panel · Client Portals, AI APIs & Subscriptions
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
+          <div className="flex items-center gap-2.5">
+            <div className="hidden text-right sm:block mr-1">
               <div className="text-xs font-bold text-white">{currentUser.name}</div>
               <div className="text-[10px] text-slate-400">{currentUser.email}</div>
             </div>
+            <button
+              onClick={() => {
+                setPwdMsg("");
+                setShowAdminPwdModal(true);
+              }}
+              title="Change Admin Password"
+              className="rounded-2xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+            >
+              <Lock className="h-4 w-4" />
+            </button>
             <button
               onClick={() => setShowOnboardModal(true)}
               className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110"
@@ -210,7 +320,6 @@ export function AgencyAdminPortal({
       </header>
 
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8">
-        {/* KPI Glass Row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-card rounded-3xl p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
@@ -265,7 +374,6 @@ export function AgencyAdminPortal({
           </div>
         </div>
 
-        {/* Provisioned Credentials Banner */}
         {provisioned && (
           <div className="glass-card rounded-3xl border-cyan-400/40 bg-cyan-500/10 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -308,14 +416,13 @@ export function AgencyAdminPortal({
           </div>
         )}
 
-        {/* Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold text-white">
               Client Portals & Software Distribution
             </h2>
             <p className="text-xs text-slate-400">
-              Click &ldquo;Distribute Kit&rdquo; on any clinic to copy WhatsApp handover message or download their Windows Desktop App launcher
+              Manage client subscriptions, AI/Meta API keys, and software handover
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -337,7 +444,6 @@ export function AgencyAdminPortal({
           </div>
         </div>
 
-        {/* Client Glass Cards */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {visibleClinics.map((c) => {
             const tpl = getPracticeTemplate(c.practiceType);
@@ -369,7 +475,6 @@ export function AgencyAdminPortal({
                     </span>
                   </div>
 
-                  {/* Stats */}
                   <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.06] bg-black/30 p-3 text-center">
                     <div>
                       <div className="text-sm font-bold tabular-nums text-white">
@@ -395,7 +500,6 @@ export function AgencyAdminPortal({
                     </div>
                   </div>
 
-                  {/* Credentials */}
                   <div className="mt-4 space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400">Portal URL</span>
@@ -427,7 +531,6 @@ export function AgencyAdminPortal({
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
                   <button
                     onClick={() => handleToggleBot(c)}
@@ -443,15 +546,22 @@ export function AgencyAdminPortal({
 
                   <div className="flex items-center gap-1.5">
                     <button
+                      onClick={() => openManageModal(c)}
+                      title="Configure APIs, Plan & Reset Password"
+                      className="rounded-xl border border-white/15 bg-white/[0.06] p-1.5 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200"
+                    >
+                      <Settings2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
                       onClick={() => setDistributeClinic(c)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-400/15"
+                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-400/15"
                     >
                       <PackageCheck className="h-3.5 w-3.5" />
-                      Distribute Kit
+                      Distribute
                     </button>
                     <Link
                       href={`/c/${c.slug}`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-300"
+                      className="inline-flex items-center gap-1 rounded-xl bg-white/95 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-300"
                     >
                       Enter
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -463,6 +573,127 @@ export function AgencyAdminPortal({
           })}
         </div>
       </main>
+
+      {/* Manage Clinic APIs / Plan / Password / Delete Modal */}
+      {manageClinic && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-card max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="font-display text-xl font-semibold">
+                  Manage {manageClinic.name}
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Subscription, per-clinic Gemini & Meta WhatsApp API keys
+                </p>
+              </div>
+              <button
+                onClick={() => setManageClinic(null)}
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveManage} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-300">
+                    Plan Tier
+                  </label>
+                  <select
+                    value={editPlan}
+                    onChange={(e) => setEditPlan(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  >
+                    <option value="STARTER">Starter</option>
+                    <option value="PRO">Pro</option>
+                    <option value="ENTERPRISE">Enterprise</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-300">
+                    Monthly Fee (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={editFee}
+                    onChange={(e) => setEditFee(e.target.value)}
+                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-cyan-300">
+                  Gemini API Key (Clinic-Specific)
+                </label>
+                <input
+                  type="password"
+                  value={editGeminiKey}
+                  onChange={(e) => setEditGeminiKey(e.target.value)}
+                  placeholder="AIza... (optional if set in global .env)"
+                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-300">
+                  Meta WhatsApp Phone Number ID
+                </label>
+                <input
+                  value={editPhoneId}
+                  onChange={(e) => setEditPhoneId(e.target.value)}
+                  placeholder="From Meta Developer App"
+                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-300">
+                  Meta WhatsApp Permanent Access Token
+                </label>
+                <input
+                  type="password"
+                  value={editWaToken}
+                  onChange={(e) => setEditWaToken(e.target.value)}
+                  placeholder="EAAG..."
+                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleResetClinicPassword(manageClinic)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-white/10"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    Reset Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteClinic(manageClinic)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingManage}
+                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                >
+                  {savingManage ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Distribute Software Kit Modal */}
       {distributeClinic && (
@@ -485,7 +716,6 @@ export function AgencyAdminPortal({
               </button>
             </div>
 
-            {/* 1. Web SaaS Portal Link */}
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
               <div className="text-xs font-bold text-white">
                 1. Dedicated Web SaaS Portal URL
@@ -504,29 +734,21 @@ export function AgencyAdminPortal({
                   {copiedKey === "url" ? "Copied" : "Copy URL"}
                 </button>
               </div>
-              <p className="text-[11px] text-slate-400">
-                Doctor can also click &ldquo;Install App&rdquo; in Chrome/Edge on this URL to pin it as a standalone app.
-              </p>
             </div>
 
-            {/* 2. Windows Desktop Software (.exe) */}
             <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-200">
                 <Monitor className="h-4 w-4" />
                 2. Windows Desktop Software (.exe Installer)
               </div>
               <p className="text-xs text-slate-300">
-                Give doctors the real Windows <code className="text-cyan-200">ClinicFlow OS Setup 1.0.0.exe</code> installer (built in <code className="text-cyan-200">dist-desktop/</code>), or package a clinic-branded `.exe` that opens straight into {distributeClinic.name}:
+                Give doctors <code className="text-cyan-200">ClinicFlow OS Setup 1.0.0.exe</code> (in <code className="text-cyan-200">dist-desktop/</code>), or build a dedicated `.exe` locked straight to {distributeClinic.name}:
               </p>
               <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
                 node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
               </code>
-              <p className="text-[11px] text-slate-400">
-                Or open the Portal URL above in Chrome/Edge and click <strong className="text-white">&ldquo;Install {distributeClinic.name}&rdquo;</strong> in the address bar for instant desktop app installation.
-              </p>
             </div>
 
-            {/* 3. WhatsApp Handover Message */}
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -553,6 +775,68 @@ export function AgencyAdminPortal({
 📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}
               </pre>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Change Admin Password Modal */}
+      {showAdminPwdModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-card w-full max-w-md rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-lg font-semibold">
+                Change Agency Admin Password
+              </h3>
+              <button
+                onClick={() => setShowAdminPwdModal(false)}
+                className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleChangeAdminPassword} className="space-y-3">
+              <input
+                type="password"
+                required
+                value={curPwd}
+                onChange={(e) => setCurPwd(e.target.value)}
+                placeholder="Current Password"
+                className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+                placeholder="New Password (min 6 chars)"
+                className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              />
+              {pwdMsg && (
+                <div
+                  className={`text-xs font-bold ${
+                    pwdMsg.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+                  }`}
+                >
+                  {pwdMsg}
+                </div>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPwdModal(false)}
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                >
+                  Update Password
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
