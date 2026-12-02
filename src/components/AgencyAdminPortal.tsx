@@ -14,6 +14,7 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  Megaphone,
   MessageSquare,
   Monitor,
   PackageCheck,
@@ -35,6 +36,11 @@ import {
 } from "@/lib/practice-templates";
 import { formatCurrency } from "@/lib/utils";
 import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
+import {
+  getRenewalDaysRemaining,
+  mergeClinicMeta,
+  parseClinicMeta,
+} from "@/lib/clinic-meta";
 
 interface AgencyAdminPortalProps {
   initialClinics: ClinicSummary[];
@@ -93,11 +99,39 @@ export function AgencyAdminPortal({
   const [newPwd, setNewPwd] = useState("");
   const [pwdMsg, setPwdMsg] = useState("");
 
+  // Broadcast notice to all clinics
+  const [showBroadcastModal, setShowBroadcastModal] = useState(false);
+  const [broadcastText, setBroadcastText] = useState("");
+  const [broadcasting, setBroadcasting] = useState(false);
+
   async function refreshClinics() {
     const res = await fetch("/api/clinics", { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       setClinics(data.clinics || []);
+    }
+  }
+
+  async function handleBroadcastNotice(text: string) {
+    setBroadcasting(true);
+    try {
+      await Promise.all(
+        clinics.map((c) =>
+          fetch(`/api/clinics/${c.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              workingHoursJson: mergeClinicMeta(c.workingHoursJson, {
+                adminNotice: text,
+              }),
+            }),
+          })
+        )
+      );
+      await refreshClinics();
+      setShowBroadcastModal(false);
+    } finally {
+      setBroadcasting(false);
     }
   }
 
@@ -295,6 +329,14 @@ export function AgencyAdminPortal({
               <div className="text-xs font-bold text-white">{currentUser.name}</div>
               <div className="text-[10px] text-slate-400">{currentUser.email}</div>
             </div>
+            <button
+              onClick={() => setShowBroadcastModal(true)}
+              title="Broadcast Notice to All Clinics"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20"
+            >
+              <Megaphone className="h-3.5 w-3.5 text-amber-300" />
+              <span className="hidden sm:inline">Broadcast Notice</span>
+            </button>
             <button
               onClick={() => {
                 setPwdMsg("");
@@ -540,6 +582,41 @@ export function AgencyAdminPortal({
                         {primaryLogin}
                       </span>
                     </div>
+                    {(() => {
+                      const meta = parseClinicMeta(c.workingHoursJson);
+                      const days = getRenewalDaysRemaining(meta.renewalDate);
+                      if (!meta.renewalDate && !meta.adminNotice) return null;
+                      return (
+                        <div className="mt-1.5 space-y-1 border-t border-white/[0.06] pt-2">
+                          {meta.renewalDate && (
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-slate-400">Next Due</span>
+                              <span
+                                className={`font-bold ${
+                                  days !== null && days <= 3
+                                    ? "text-amber-300"
+                                    : "text-emerald-300"
+                                }`}
+                              >
+                                {meta.renewalDate}
+                                {days !== null && days <= 3
+                                  ? days < 0
+                                    ? ` (${Math.abs(days)}d overdue)`
+                                    : days === 0
+                                    ? " (Due today)"
+                                    : ` (${days}d left)`
+                                  : ""}
+                              </span>
+                            </div>
+                          )}
+                          {meta.adminNotice && (
+                            <div className="truncate text-[10px] text-cyan-200">
+                              📢 {meta.adminNotice}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -689,6 +766,54 @@ export function AgencyAdminPortal({
 🔗 Portal Link: ${origin}/c/${distributeClinic.slug}
 📧 Login Email: ${distributeClinic.users?.[0]?.email || distributeClinic.email}`}
               </pre>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Broadcast Notice Modal */}
+      {showBroadcastModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="glass-card w-full max-w-md rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
+                <Megaphone className="h-4 w-4 text-amber-300" />
+                Broadcast Notice to All Clinics
+              </h3>
+              <button
+                onClick={() => setShowBroadcastModal(false)}
+                className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">
+              This message appears as a clean announcement strip at the top of every clinic&apos;s portal.
+            </p>
+            <textarea
+              rows={3}
+              value={broadcastText}
+              onChange={(e) => setBroadcastText(e.target.value)}
+              placeholder="e.g. New Rx + Bill 1-page print is now live! / Maintenance tonight at 11 PM."
+              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+            />
+            <div className="flex flex-wrap justify-between gap-2">
+              <button
+                type="button"
+                disabled={broadcasting}
+                onClick={() => handleBroadcastNotice("")}
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+              >
+                Clear All Notices
+              </button>
+              <button
+                type="button"
+                disabled={broadcasting || !broadcastText.trim()}
+                onClick={() => handleBroadcastNotice(broadcastText)}
+                className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50"
+              >
+                {broadcasting ? "Sending..." : "Send to All Clinics"}
+              </button>
             </div>
           </div>
         </div>

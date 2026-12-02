@@ -19,6 +19,7 @@ import {
 import type { ClinicDetail, ClinicSummary } from "@/types/clinic";
 import { PRACTICE_TEMPLATES, type PracticeType } from "@/lib/practice-templates";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { mergeClinicMeta, parseClinicMeta } from "@/lib/clinic-meta";
 
 interface AdminClinicControlModalProps {
   clinicSummary: ClinicSummary;
@@ -54,6 +55,8 @@ export function AdminClinicControlModal({
   const [planTier, setPlanTier] = useState(clinicSummary.planTier || "PRO");
   const [monthlyFee, setMonthlyFee] = useState(String(clinicSummary.monthlyFee || 4999));
   const [setupStatus, setSetupStatus] = useState("ACTIVE");
+  const [renewalDate, setRenewalDate] = useState("");
+  const [adminNotice, setAdminNotice] = useState("");
   const [geminiApiKey, setGeminiApiKey] = useState(
     clinicSummary.agentConfig?.geminiApiKey || ""
   );
@@ -109,6 +112,9 @@ export function AdminClinicControlModal({
         setPlanTier(c.planTier || "PRO");
         setMonthlyFee(String(c.monthlyFee || 4999));
         setSetupStatus(c.setupStatus || "ACTIVE");
+        const meta = parseClinicMeta(c.workingHoursJson);
+        setRenewalDate(meta.renewalDate || "");
+        setAdminNotice(meta.adminNotice || "");
         setGeminiApiKey(c.agentConfig?.geminiApiKey || "");
       }
     } finally {
@@ -138,6 +144,10 @@ export function AdminClinicControlModal({
           planTier,
           monthlyFee: Number(monthlyFee) || 0,
           setupStatus,
+          workingHoursJson: mergeClinicMeta(detail?.workingHoursJson, {
+            renewalDate,
+            adminNotice,
+          }),
         }),
       });
       await fetch(`/api/clinics/${clinicSummary.id}/agent`, {
@@ -529,6 +539,32 @@ export function AdminClinicControlModal({
                         value={brandColor}
                         onChange={(e) => setBrandColor(e.target.value)}
                         className="glass-input h-10 w-full cursor-pointer rounded-xl px-2 py-1"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 rounded-2xl border border-amber-400/20 bg-amber-500/5 p-3.5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-amber-300">
+                        Subscription Due Date (3-day warning)
+                      </label>
+                      <input
+                        type="date"
+                        value={renewalDate}
+                        onChange={(e) => setRenewalDate(e.target.value)}
+                        className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-cyan-300">
+                        Admin Notice Banner (Clinic Portal)
+                      </label>
+                      <input
+                        type="text"
+                        value={adminNotice}
+                        onChange={(e) => setAdminNotice(e.target.value)}
+                        placeholder="e.g. Fees due on 5th, or Maintenance notice"
+                        className="glass-input w-full rounded-xl px-3 py-2 text-xs"
                       />
                     </div>
                   </div>

@@ -10,6 +10,7 @@ import {
   Calendar,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Monitor,
   Radio,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import type { ClinicDetail, SessionUser } from "@/types/clinic";
 import { getPracticeTemplate } from "@/lib/practice-templates";
+import { getRenewalDaysRemaining, parseClinicMeta } from "@/lib/clinic-meta";
 import { OverviewTab } from "@/components/OverviewTab";
 import { AppointmentsTab } from "@/components/AppointmentsTab";
 import { PatientsTab } from "@/components/PatientsTab";
@@ -254,6 +256,9 @@ export function ClinicPortalShell({
     );
   }
 
+  const clinicMeta = parseClinicMeta(clinicDetail.workingHoursJson);
+  const daysUntilDue = getRenewalDaysRemaining(clinicMeta.renewalDate);
+
   return (
     <div className="clinical-light-mesh flex min-h-screen text-slate-900">
       <aside className="no-print hidden w-60 shrink-0 lg:block">
@@ -292,6 +297,36 @@ export function ClinicPortalShell({
               <ArrowLeft className="h-3 w-3" />
               Back to Agency Master (/admin)
             </Link>
+          </div>
+        )}
+
+        {clinicMeta.adminNotice && (
+          <div className="no-print flex items-center gap-2 border-b border-sky-200 bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-900 sm:px-6">
+            <Megaphone className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+            <span>{clinicMeta.adminNotice}</span>
+          </div>
+        )}
+
+        {daysUntilDue !== null && daysUntilDue <= 3 && (
+          <div
+            className={`no-print flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs font-bold sm:px-6 ${
+              daysUntilDue < 0
+                ? "border-rose-200 bg-rose-50 text-rose-800"
+                : "border-amber-200 bg-amber-50 text-amber-900"
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <AlertTriangle
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  daysUntilDue < 0 ? "text-rose-600" : "text-amber-600"
+                }`}
+              />
+              {daysUntilDue < 0
+                ? `Subscription overdue by ${Math.abs(daysUntilDue)} day(s) (Due: ${clinicMeta.renewalDate}). Please clear payment to avoid account pause.`
+                : daysUntilDue === 0
+                ? `Subscription renewal is due today (${clinicMeta.renewalDate}). Please renew to keep uninterrupted access.`
+                : `Subscription renewal due in ${daysUntilDue} day(s) (${clinicMeta.renewalDate}).`}
+            </span>
           </div>
         )}
 
