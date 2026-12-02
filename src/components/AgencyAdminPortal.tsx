@@ -17,6 +17,8 @@ import {
   MessageSquare,
   Monitor,
   PackageCheck,
+  PauseCircle,
+  PlayCircle,
   Plus,
   Settings2,
   ShieldCheck,
@@ -99,12 +101,13 @@ export function AgencyAdminPortal({
     }
   }
 
-  async function handleToggleBot(clinic: ClinicSummary) {
-    const nextState = !(clinic.agentConfig?.isEnabled ?? true);
-    await fetch(`/api/clinics/${clinic.id}/agent`, {
+  async function handleToggleClinicStatus(clinic: ClinicSummary) {
+    const isSuspended = clinic.setupStatus === "SUSPENDED";
+    const nextStatus = isSuspended ? "ACTIVE" : "SUSPENDED";
+    await fetch(`/api/clinics/${clinic.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isEnabled: nextState }),
+      body: JSON.stringify({ setupStatus: nextStatus }),
     });
     await refreshClinics();
   }
@@ -472,9 +475,16 @@ export function AgencyAdminPortal({
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-cyan-200 tabular-nums">
-                      {c.planTier} · {formatCurrency(c.monthlyFee || 4999)}/mo
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-cyan-200 tabular-nums">
+                        {c.planTier} · {formatCurrency(c.monthlyFee || 4999)}/mo
+                      </span>
+                      {c.setupStatus === "SUSPENDED" && (
+                        <span className="rounded-lg border border-rose-500/30 bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">
+                          PAUSED / SUSPENDED
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.06] bg-black/30 p-3 text-center">
@@ -535,15 +545,29 @@ export function AgencyAdminPortal({
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
                   <button
-                    onClick={() => handleToggleBot(c)}
+                    onClick={() => handleToggleClinicStatus(c)}
+                    title={
+                      c.setupStatus === "SUSPENDED"
+                        ? "Reactivate clinic access"
+                        : "Temporarily pause/suspend clinic (e.g. pending fees)"
+                    }
                     className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
-                      c.agentConfig?.isEnabled
-                        ? "border border-cyan-400/30 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400/25"
-                        : "border border-white/10 bg-white/5 text-slate-400 hover:bg-white/10"
+                      c.setupStatus === "SUSPENDED"
+                        ? "border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
+                        : "border border-amber-400/30 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
                     }`}
                   >
-                    <Bot className="h-3.5 w-3.5" />
-                    {c.agentConfig?.isEnabled ? "AI Live" : "Paused"}
+                    {c.setupStatus === "SUSPENDED" ? (
+                      <>
+                        <PlayCircle className="h-3.5 w-3.5" />
+                        Reactivate
+                      </>
+                    ) : (
+                      <>
+                        <PauseCircle className="h-3.5 w-3.5" />
+                        Pause / Suspend
+                      </>
+                    )}
                   </button>
 
                   <div className="flex items-center gap-1.5">

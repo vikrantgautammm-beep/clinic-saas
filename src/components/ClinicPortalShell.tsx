@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  AlertTriangle,
   ArrowLeft,
   Calendar,
   LayoutDashboard,
@@ -83,7 +84,7 @@ export function ClinicPortalShell({
         refreshActiveClinic(true);
       }
     }, 8000);
-    return () => clearInterval(interval);
+  return () => clearInterval(interval);
   }, [refreshActiveClinic]);
 
   async function handleUpdateAppointmentStatus(
@@ -150,7 +151,7 @@ export function ClinicPortalShell({
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
-          return (
+  return (
             <button
               key={item.id}
               onClick={() => {
@@ -204,6 +205,55 @@ export function ClinicPortalShell({
     </div>
   );
 
+  if (clinicDetail.setupStatus === "SUSPENDED" && currentUser.role !== "AGENCY_ADMIN") {
+    return (
+      <div className="clinical-light-mesh flex min-h-screen items-center justify-center p-6 text-slate-900">
+        <div className="glass-card-light w-full max-w-lg rounded-3xl p-8 text-center shadow-xl space-y-5">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600">
+            <AlertTriangle className="h-7 w-7" />
+          </div>
+
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-rose-700">
+              Account Temporarily Paused
+            </div>
+            <h1 className="font-display text-2xl font-semibold text-slate-900">
+              {clinicDetail.name}
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Your clinic workspace is temporarily paused due to pending subscription renewal
+              ({clinicDetail.planTier} Plan). All your patient records, appointments, and billing
+              history remain <strong>100% safe</strong>.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            Please contact your software administrator to clear the pending fee and reactivate
+            immediate access for your doctors and staff.
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => refreshActiveClinic()}
+              className="rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-600/20 hover:brightness-105"
+            >
+              {loadingClinic ? "Checking..." : "Check Status Again"}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="clinical-light-mesh flex min-h-screen text-slate-900">
       <aside className="no-print hidden w-60 shrink-0 lg:block">
@@ -229,6 +279,11 @@ export function ClinicPortalShell({
                 Agency Admin Mode
               </span>
               <span className="text-slate-200">Inspecting {clinicDetail.name}</span>
+              {clinicDetail.setupStatus === "SUSPENDED" && (
+                <span className="rounded-md border border-rose-400/40 bg-rose-500/25 px-2 py-0.5 text-[10px] font-extrabold text-rose-200">
+                  PAUSED FOR CLINIC USERS
+                </span>
+              )}
             </span>
             <Link
               href="/admin"
