@@ -334,12 +334,24 @@ export function BillingTab({
 </body>
 </html>`;
 
+    const printWin = window.open("", "_blank", "width=900,height=1000");
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => {
+        printWin.print();
+      }, 250);
+      return;
+    }
+
     const iframe = document.createElement("iframe");
     iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
+    iframe.style.left = "-9999px";
+    iframe.style.top = "0";
+    iframe.style.width = "794px";
+    iframe.style.height = "1123px";
     iframe.style.border = "0";
     document.body.appendChild(iframe);
 
@@ -360,8 +372,8 @@ export function BillingTab({
         if (document.body.contains(iframe)) {
           document.body.removeChild(iframe);
         }
-      }, 1000);
-    }, 150);
+      }, 1500);
+    }, 250);
   }
 
   return (
