@@ -76,8 +76,9 @@ export function LoginPortal({
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: targetEmail, password: targetPassword }),
+        body: JSON.stringify({ email: targetEmail.trim(), password: targetPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -86,8 +87,7 @@ export function LoginPortal({
       }
       const dest =
         nextPath && nextPath.startsWith("/") ? nextPath : data.redirectTo || "/";
-      router.push(dest);
-      router.refresh();
+      window.location.assign(dest);
     } catch {
       setError("Network error while signing in");
     } finally {
@@ -194,6 +194,9 @@ export function LoginPortal({
                   <input
                     type="email"
                     required
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="doctor@yourclinic.in"
