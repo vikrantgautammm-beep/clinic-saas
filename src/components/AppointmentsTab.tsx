@@ -45,13 +45,14 @@ export function AppointmentsTab({
     doctorFilterId || clinic.doctors[0]?.id || ""
   );
   const [serviceId, setServiceId] = useState(clinic.services[0]?.id || "");
-  const [dateStr, setDateStr] = useState(() =>
-    new Date().toISOString().slice(0, 10)
-  );
+  const [dateStr, setDateStr] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
   const [slots, setSlots] = useState<TimeSlotInfo[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedSlotIso, setSelectedSlotIso] = useState("");
-  const [forceOverride, setForceOverride] = useState(false);
+  const [forceOverride, setForceOverride] = useState(true);
   const [reason, setReason] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -68,8 +69,9 @@ export function AppointmentsTab({
     setLoadingSlots(true);
     const srv = clinic.services.find((s) => s.id === serviceId);
     const dur = srv?.durationMin || 30;
+    const tzOffset = new Date().getTimezoneOffset();
     fetch(
-      `/api/clinics/${clinic.id}/slots?date=${dateStr}&doctorId=${doctorId || ""}&durationMin=${dur}`
+      `/api/clinics/${clinic.id}/slots?date=${dateStr}&doctorId=${doctorId || ""}&durationMin=${dur}&tzOffset=${tzOffset}`
     )
       .then((r) => r.json())
       .then((data) => {
@@ -129,7 +131,6 @@ export function AppointmentsTab({
       }
       setShowCreateModal(false);
       setReason("");
-      setForceOverride(false);
       await onRefresh();
     } finally {
       setSaving(false);
@@ -530,14 +531,19 @@ export function AppointmentsTab({
                       Available Time Slots
                     </span>
                     <span className="text-[10px] text-slate-500">
-                      {loadingSlots ? "Checking..." : "Booked slots disabled"}
+                      {loadingSlots
+                        ? "Checking..."
+                        : forceOverride
+                        ? "Multiple bookings per slot ON"
+                        : "Booked slots disabled"}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 max-h-44 overflow-y-auto">
                     {slots.map((slot) => {
                       const isPicked = selectedSlotIso === slot.iso;
-                      const disabled = !slot.available && !forceOverride;
+                      const isPast = slot.reason === "PAST";
+                      const disabled = isPast || (!slot.available && !forceOverride);
                       return (
                         <button
                           key={slot.iso}
@@ -547,25 +553,40 @@ export function AppointmentsTab({
                           className={`rounded-xl border px-2 py-1.5 font-mono text-[11px] font-bold transition ${
                             isPicked
                               ? "border-sky-600 bg-sky-600 text-white shadow-sm"
+                              : isPast
+                              ? "border-slate-100 bg-slate-100 text-slate-400 line-through cursor-not-allowed"
+                              : slot.bookedCount > 0 && forceOverride
+                              ? "border-amber-300 bg-amber-50 text-amber-900 hover:border-sky-400"
                               : slot.available
                               ? "border-slate-200 bg-white text-slate-800 hover:border-sky-400"
                               : "border-slate-100 bg-slate-100 text-slate-400 line-through cursor-not-allowed"
                           }`}
                         >
-                          {slot.label}
+                          <span>{slot.label}</span>
+                          {slot.bookedCount > 0 && (
+                            <span
+                              className={`ml-1 rounded px-1 text-[9px] ${
+                                isPicked
+                                  ? "bg-white/20 text-white"
+                                  : "bg-amber-200/80 text-amber-950"
+                              }`}
+                            >
+                              {slot.bookedCount}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
 
-                  <label className="flex items-center gap-2 pt-1 text-[11px] text-slate-600">
+                  <label className="flex items-center gap-2 pt-1 text-[11px] font-medium text-slate-700">
                     <input
                       type="checkbox"
                       checked={forceOverride}
                       onChange={(e) => setForceOverride(e.target.checked)}
                       className="accent-sky-600"
                     />
-                    Walk-In Emergency Override (allow double-booking)
+                    Allow multiple bookings at the same time slot
                   </label>
                 </div>
 

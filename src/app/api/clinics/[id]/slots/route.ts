@@ -12,12 +12,15 @@ export async function GET(
       searchParams.get("date") || new Date().toISOString().slice(0, 10);
     const doctorId = searchParams.get("doctorId");
     const durationMin = Number(searchParams.get("durationMin") || "30");
+    const tzParam = searchParams.get("tzOffset");
+    const tzOffsetMin = tzParam !== null ? Number(tzParam) : -330;
 
     const slots = await getAvailableSlotsForDate({
       clinicId,
       dateStr,
       doctorId: doctorId || null,
       durationMin,
+      tzOffsetMin,
     });
 
     return NextResponse.json({ slots, date: dateStr });

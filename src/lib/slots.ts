@@ -4,7 +4,14 @@ export interface TimeSlotInfo {
   iso: string;
   label: string;
   available: boolean;
+  bookedCount: number;
   reason?: "BOOKED" | "PAST";
+}
+
+function formatSlotLabel(hour24: number, minute: number): string {
+  const period = hour24 >= 12 ? "pm" : "am";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${String(hour12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
 export async function getAvailableSlotsForDate(params: {
@@ -12,12 +19,19 @@ export async function getAvailableSlotsForDate(params: {
   dateStr: string; // YYYY-MM-DD
   doctorId?: string | null;
   durationMin?: number;
+  tzOffsetMin?: number; // JS getTimezoneOffset(), e.g. -330 for IST (+05:30)
 }): Promise<TimeSlotInfo[]> {
   const [year, month, day] = params.dateStr.split("-").map(Number);
   if (!year || !month || !day) return [];
 
-  const dayStart = new Date(year, month - 1, day, 0, 0, 0, 0);
-  const dayEnd = new Date(year, month - 1, day, 23, 59, 59, 999);
+  // Default to IST (-330) so Vercel UTC servers match Indian clinic hours
+  const offsetMin =
+    typeof params.tzOffsetMin === "number" && Number.isFinite(params.tzOffsetMin)
+      ? params.tzOffsetMin
+      : -330;
+
+  const dayStart = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0) + offsetMin * 60 * 1000);
+  const dayEnd = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999) + offsetMin * 60 * 1000);
 
   const existing = await prisma.appointment.findMany({
     where: {
@@ -33,41 +47,38 @@ export async function getAvailableSlotsForDate(params: {
   const slots: TimeSlotInfo[] = [];
   const now = Date.now();
 
-  // Clinic hours 09:30 to 20:00 in 30-min steps
+  // Clinic hours 09:30 to 20:00 in 30-min steps in clinic's local timezone
   for (let mins = 9 * 60 + 30; mins <= 19 * 60 + 30; mins += 30) {
     const h = Math.floor(mins / 60);
     const m = mins % 60;
-    const slotDate = new Date(year, month - 1, day, h, m, 0, 0);
-    const slotStart = slotDate.getTime();
+    const slotStart = Date.UTC(year, month - 1, day, h, m, 0, 0) + offsetMin * 60 * 1000;
     const slotEnd = slotStart + duration * 60 * 1000;
+    const slotDate = new Date(slotStart);
+    const label = formatSlotLabel(h, m);
 
-    const label = slotDate.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
+    const bookedCount = existing.filter((appt) => {
+      const aStart = new Date(appt.scheduledAt).getTime();
+      const aEnd = aStart + (appt.durationMin || 20) * 60 * 1000;
+      return slotStart < aEnd && slotEnd > aStart;
+    }).length;
 
     if (slotStart < now - 5 * 60 * 1000) {
       slots.push({
         iso: slotDate.toISOString(),
         label,
         available: false,
+        bookedCount,
         reason: "PAST",
       });
       continue;
     }
 
-    const overlaps = existing.some((appt) => {
-      const aStart = new Date(appt.scheduledAt).getTime();
-      const aEnd = aStart + (appt.durationMin || 20) * 60 * 1000;
-      return slotStart < aEnd && slotEnd > aStart;
-    });
-
     slots.push({
       iso: slotDate.toISOString(),
       label,
-      available: !overlaps,
-      reason: overlaps ? "BOOKED" : undefined,
+      available: bookedCount === 0,
+      bookedCount,
+      reason: bookedCount > 0 ? "BOOKED" : undefined,
     });
   }
 
