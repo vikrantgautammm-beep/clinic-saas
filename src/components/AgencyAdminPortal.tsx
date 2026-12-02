@@ -626,7 +626,7 @@ export function AgencyAdminPortal({
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {c.setupStatus === "PAUSED" || c.setupStatus === "SUSPENDED" ? (
+                    {(c.setupStatus === "PAUSED" || c.setupStatus === "SUSPENDED") && (
                       <button
                         onClick={() => handleSetClinicStatus(c, "ACTIVE")}
                         title="Reactivate clinic access"
@@ -635,25 +635,26 @@ export function AgencyAdminPortal({
                         <PlayCircle className="h-3.5 w-3.5" />
                         Reactivate
                       </button>
-                    ) : (
-                      <>
-                        <button
-                          onClick={() => handleSetClinicStatus(c, "PAUSED")}
-                          title="Temporarily pause clinic (e.g. pending fees)"
-                          className="inline-flex items-center gap-1 rounded-xl border border-amber-400/30 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
-                        >
-                          <PauseCircle className="h-3.5 w-3.5" />
-                          Pause
-                        </button>
-                        <button
-                          onClick={() => handleSetClinicStatus(c, "SUSPENDED")}
-                          title="Suspend clinic account"
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/25"
-                        >
-                          <ShieldAlert className="h-3.5 w-3.5" />
-                          Suspend
-                        </button>
-                      </>
+                    )}
+                    {c.setupStatus !== "PAUSED" && (
+                      <button
+                        onClick={() => handleSetClinicStatus(c, "PAUSED")}
+                        title="Temporarily pause clinic (e.g. pending fees)"
+                        className="inline-flex items-center gap-1 rounded-xl border border-amber-400/30 bg-amber-500/15 px-2.5 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                      >
+                        <PauseCircle className="h-3.5 w-3.5" />
+                        Pause
+                      </button>
+                    )}
+                    {c.setupStatus !== "SUSPENDED" && (
+                      <button
+                        onClick={() => handleSetClinicStatus(c, "SUSPENDED")}
+                        title="Suspend clinic account"
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/25"
+                      >
+                        <ShieldAlert className="h-3.5 w-3.5" />
+                        Suspend
+                      </button>
                     )}
                   </div>
 
