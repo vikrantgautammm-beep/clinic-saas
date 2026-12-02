@@ -40,7 +40,6 @@ export function AppointmentsTab({
   const [selectedAppt, setSelectedAppt] = useState<Appointment | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Create modal & smart slot state
   const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
   const [doctorId, setDoctorId] = useState(
     doctorFilterId || clinic.doctors[0]?.id || ""
@@ -57,7 +56,6 @@ export function AppointmentsTab({
   const [bookingError, setBookingError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Clinical consultation sheet state
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [prescription, setPrescription] = useState("");
   const [drawerStatus, setDrawerStatus] = useState("SCHEDULED");
@@ -256,12 +254,12 @@ export function AppointmentsTab({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/15 px-4 py-2.5 text-xs font-bold text-cyan-200">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
           ✓ {toast}
         </div>
       )}
 
-      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
+      <div className="glass-card-light flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center gap-2">
           {["ALL", "SCHEDULED", "CHECKED_IN", "COMPLETED", "CANCELLED"].map(
             (st) => (
@@ -270,8 +268,8 @@ export function AppointmentsTab({
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
                   statusFilter === st
-                    ? "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950"
-                    : "border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.09]"
+                    ? "bg-slate-900 text-white"
+                    : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 {st.replace("_", " ")}
@@ -283,7 +281,7 @@ export function AppointmentsTab({
             <select
               value={selectedDoctorFilter}
               onChange={(e) => setSelectedDoctorFilter(e.target.value)}
-              className="glass-input rounded-2xl px-3 py-1.5 text-xs font-semibold"
+              className="glass-input-light rounded-2xl px-3 py-1.5 text-xs font-semibold"
             >
               <option value="ALL">All {template.practitionerLabel}s</option>
               {clinic.doctors.map((d) => (
@@ -303,7 +301,7 @@ export function AppointmentsTab({
             setBookingError("");
             setShowCreateModal(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20"
+          className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-sky-600/20"
         >
           <Plus className="h-4 w-4" />
           New Appointment
@@ -311,10 +309,10 @@ export function AppointmentsTab({
       </div>
 
       {/* Appointments Table */}
-      <div className="glass-card overflow-hidden rounded-3xl">
+      <div className="glass-card-light overflow-hidden rounded-3xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-5 py-3.5">Slot & Duration</th>
                 <th className="px-5 py-3.5">{template.patientLabel}</th>
@@ -325,61 +323,61 @@ export function AppointmentsTab({
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-400">
+                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-500">
                     No appointments match this filter.
                   </td>
                 </tr>
               ) : (
                 filtered.map((appt) => (
-                  <tr key={appt.id} className="transition hover:bg-white/[0.03]">
+                  <tr key={appt.id} className="transition hover:bg-sky-50/40">
                     <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2 text-white">
-                        <Calendar className="h-4 w-4 text-cyan-400" />
+                      <div className="flex items-center gap-2 text-slate-900">
+                        <Calendar className="h-4 w-4 text-sky-600" />
                         <span className="tabular-nums text-xs font-bold">
                           {formatDateTime(appt.scheduledAt)}
                         </span>
                       </div>
-                      <span className="ml-6 text-[11px] text-slate-400">
+                      <span className="ml-6 text-[11px] text-slate-500">
                         {appt.durationMin} mins
                       </span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="font-bold text-white">{appt.patient.name}</div>
-                      <div className="text-xs text-slate-400">
+                      <div className="font-bold text-slate-900">{appt.patient.name}</div>
+                      <div className="text-xs text-slate-500">
                         {template.isVet && appt.patient.ownerName
                           ? `${appt.patient.species} · Owner: ${appt.patient.ownerName}`
                           : appt.patient.phone}
                       </div>
                       {appt.reason && (
-                        <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                        <div className="mt-0.5 text-[11px] text-slate-400 line-clamp-1">
                           {appt.reason}
                         </div>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-300">
+                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-700">
                       {appt.doctor?.name || "Unassigned"}
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="text-xs font-bold text-slate-200">
+                      <div className="text-xs font-bold text-slate-900">
                         {appt.service?.name || "Consultation"}
                       </div>
                       {appt.service && (
-                        <div className="tabular-nums text-[11px] text-cyan-300">
+                        <div className="tabular-nums text-[11px] font-semibold text-sky-700">
                           {formatCurrency(appt.service.price, clinic.currency)}
                         </div>
                       )}
                     </td>
                     <td className="px-5 py-3.5">
                       {appt.source === "WHATSAPP_AI" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-400/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
                           <Sparkles className="h-3 w-3" />
                           WhatsApp AI
                         </span>
                       ) : (
-                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300">
+                        <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                           {appt.source.replace("_", " ")}
                         </span>
                       )}
@@ -388,7 +386,7 @@ export function AppointmentsTab({
                       <select
                         value={appt.status}
                         onChange={(e) => handleQuickStatus(appt.id, e.target.value)}
-                        className="glass-input rounded-xl px-2.5 py-1 text-xs font-bold"
+                        className="glass-input-light rounded-xl px-2.5 py-1 text-xs font-bold"
                       >
                         <option value="SCHEDULED">Scheduled</option>
                         <option value="CHECKED_IN">Checked In</option>
@@ -404,20 +402,20 @@ export function AppointmentsTab({
                           onClick={() => handleSendWhatsAppReminder(appt)}
                           disabled={sendingWa}
                           title="Send WhatsApp Reminder"
-                          className="rounded-xl border border-white/15 bg-white/[0.05] p-1.5 text-emerald-300 hover:border-emerald-400/40"
+                          className="rounded-xl border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-700 hover:bg-emerald-100"
                         >
                           <Send className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => openDrawer(appt)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:border-cyan-400/40"
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
                           <FileText className="h-3.5 w-3.5" />
                           Consult
                         </button>
                         <button
                           onClick={() => onQuickBillFromAppointment(appt.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
+                          className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100"
                         >
                           <Receipt className="h-3.5 w-3.5" />
                           Bill
@@ -425,7 +423,7 @@ export function AppointmentsTab({
                         <button
                           onClick={() => handleDeleteAppointment(appt.id)}
                           title="Delete Appointment"
-                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -439,47 +437,47 @@ export function AppointmentsTab({
         </div>
       </div>
 
-      {/* Create Appointment Modal with Live Free Slot Picker */}
+      {/* Create Appointment Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="font-display text-xl font-semibold">
                   Schedule Appointment (Smart Slot Check)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Prevents double-booking for the selected {template.practitionerLabel.toLowerCase()}
                 </p>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-xl p-1 text-slate-400 hover:bg-white/10"
+                className="rounded-xl p-1 text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {clinic.patients.length === 0 ? (
-              <p className="text-sm text-rose-300">
+              <p className="text-sm text-rose-600">
                 Please add a {template.patientLabel.toLowerCase()} first.
               </p>
             ) : (
               <form onSubmit={handleCreateAppointment} className="space-y-4">
                 {bookingError && (
-                  <div className="rounded-2xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
                     {bookingError}
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     {template.patientLabel}
                   </label>
                   <select
                     value={patientId}
                     onChange={(e) => setPatientId(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
                     required
                   >
                     {clinic.patients.map((p) => (
@@ -492,13 +490,13 @@ export function AppointmentsTab({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       {template.practitionerLabel}
                     </label>
                     <select
                       value={doctorId}
                       onChange={(e) => setDoctorId(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                     >
                       {clinic.doctors.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -509,13 +507,13 @@ export function AppointmentsTab({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Service
                     </label>
                     <select
                       value={serviceId}
                       onChange={(e) => setServiceId(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                     >
                       {clinic.services.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -526,26 +524,25 @@ export function AppointmentsTab({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Date
                     </label>
                     <input
                       type="date"
                       value={dateStr}
                       onChange={(e) => setDateStr(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Live Available Slot Grid */}
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5 space-y-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-cyan-300">
+                    <span className="font-bold text-sky-800">
                       Available Time Slots
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-slate-500">
                       {loadingSlots ? "Checking..." : "Booked slots disabled"}
                     </span>
                   </div>
@@ -562,10 +559,10 @@ export function AppointmentsTab({
                           onClick={() => setSelectedSlotIso(slot.iso)}
                           className={`rounded-xl border px-2 py-1.5 font-mono text-[11px] font-bold transition ${
                             isPicked
-                              ? "border-cyan-400 bg-cyan-400 text-slate-950"
+                              ? "border-sky-600 bg-sky-600 text-white shadow-sm"
                               : slot.available
-                              ? "border-white/15 bg-white/[0.04] text-slate-200 hover:border-cyan-400/50"
-                              : "border-white/5 bg-white/[0.01] text-slate-600 line-through cursor-not-allowed"
+                              ? "border-slate-200 bg-white text-slate-800 hover:border-sky-400"
+                              : "border-slate-100 bg-slate-100 text-slate-400 line-through cursor-not-allowed"
                           }`}
                         >
                           {slot.label}
@@ -574,19 +571,19 @@ export function AppointmentsTab({
                     })}
                   </div>
 
-                  <label className="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
+                  <label className="flex items-center gap-2 pt-1 text-[11px] text-slate-600">
                     <input
                       type="checkbox"
                       checked={forceOverride}
                       onChange={(e) => setForceOverride(e.target.checked)}
-                      className="accent-cyan-400"
+                      className="accent-sky-600"
                     />
                     Walk-In Emergency Override (allow double-booking)
                   </label>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Chief Complaint / Reason
                   </label>
                   <input
@@ -594,7 +591,7 @@ export function AppointmentsTab({
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="Reason for visit..."
-                    className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
                   />
                 </div>
 
@@ -602,14 +599,14 @@ export function AppointmentsTab({
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving || !selectedSlotIso}
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950 disabled:opacity-50"
+                    className="rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
                   >
                     {saving ? "Booking..." : "Confirm Slot"}
                   </button>
@@ -622,86 +619,86 @@ export function AppointmentsTab({
 
       {/* Slide-over Consultation Sheet */}
       {selectedAppt && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-md">
-          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-white/10 bg-[#090f1e]/95 p-6 text-white shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-sm">
+          <div className="h-full w-full max-w-xl overflow-y-auto border-l border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 text-slate-950">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-600 text-white">
                   <Stethoscope className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-display text-lg font-semibold">
+                  <h3 className="font-display text-lg font-semibold text-slate-900">
                     {template.visitNoteTitle}
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     {selectedAppt.patient.name} · {formatDateTime(selectedAppt.scheduledAt)}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedAppt(null)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <form onSubmit={handleSaveNotes} className="space-y-5">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-sky-800">
                   {template.isVet ? "Pet Vitals & Weight" : "Patient Vitals"}
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-500">
                       {template.isVet ? "Heart Rate" : "BP (mmHg)"}
                     </label>
                     <input
                       value={vitals.bp}
                       onChange={(e) => setVitals({ ...vitals, bp: e.target.value })}
                       placeholder={template.isVet ? "110 bpm" : "120/80"}
-                      className="glass-input mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
+                      className="glass-input-light mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-500">
                       Temp (°F)
                     </label>
                     <input
                       value={vitals.temp}
                       onChange={(e) => setVitals({ ...vitals, temp: e.target.value })}
                       placeholder="98.6°F"
-                      className="glass-input mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
+                      className="glass-input-light mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-500">
                       SpO2 (%)
                     </label>
                     <input
                       value={vitals.spo2}
                       onChange={(e) => setVitals({ ...vitals, spo2: e.target.value })}
                       placeholder="99%"
-                      className="glass-input mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
+                      className="glass-input-light mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400">
+                    <label className="text-[10px] font-bold text-slate-500">
                       Weight (kg)
                     </label>
                     <input
                       value={vitals.weight}
                       onChange={(e) => setVitals({ ...vitals, weight: e.target.value })}
                       placeholder={template.isVet ? "28 kg" : "68 kg"}
-                      className="glass-input mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
+                      className="glass-input-light mt-1 w-full rounded-xl px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                 </div>
               </div>
 
               {template.isDental && (
-                <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-3">
-                  <div className="mb-1.5 text-[11px] font-bold text-cyan-200">
+                <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3">
+                  <div className="mb-1.5 text-[11px] font-bold text-sky-900">
                     Quick FDI Tooth Reference (click to insert)
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -712,7 +709,7 @@ export function AppointmentsTab({
                         onClick={() =>
                           setClinicalNotes((prev) => `${prev ? prev + " " : ""}Tooth ${t}: `)
                         }
-                        className="rounded-lg border border-cyan-400/30 bg-black/30 px-2 py-0.5 font-mono text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/20"
+                        className="rounded-lg border border-sky-200 bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-sky-800 hover:bg-sky-100"
                       >
                         {t}
                       </button>
@@ -722,13 +719,13 @@ export function AppointmentsTab({
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-300">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
                   Visit Status
                 </label>
                 <select
                   value={drawerStatus}
                   onChange={(e) => setDrawerStatus(e.target.value)}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-sm font-semibold"
+                  className="glass-input-light w-full rounded-xl px-3 py-2 text-sm font-semibold"
                 >
                   <option value="SCHEDULED">Scheduled</option>
                   <option value="CHECKED_IN">Checked In</option>
@@ -739,7 +736,7 @@ export function AppointmentsTab({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-300">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
                   Clinical Findings & Diagnosis
                 </label>
                 <textarea
@@ -747,12 +744,12 @@ export function AppointmentsTab({
                   value={clinicalNotes}
                   onChange={(e) => setClinicalNotes(e.target.value)}
                   placeholder={template.visitNotePlaceholder}
-                  className="glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
+                  className="glass-input-light w-full rounded-2xl px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-300">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
                   Digital Prescription (Rx)
                 </label>
                 <textarea
@@ -760,11 +757,11 @@ export function AppointmentsTab({
                   value={prescription}
                   onChange={(e) => setPrescription(e.target.value)}
                   placeholder="1. Tab / Syrup / Dosage&#10;2. Post-visit instructions..."
-                  className="glass-input w-full rounded-2xl px-3 py-2.5 font-mono text-xs"
+                  className="glass-input-light w-full rounded-2xl px-3 py-2.5 font-mono text-xs"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -773,7 +770,7 @@ export function AppointmentsTab({
                       setSelectedAppt(null);
                       onQuickBillFromAppointment(id);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/25"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 hover:bg-sky-100"
                   >
                     <Receipt className="h-3.5 w-3.5" />
                     Bill
@@ -782,7 +779,7 @@ export function AppointmentsTab({
                     type="button"
                     disabled={sendingWa}
                     onClick={handleSendPrescriptionWA}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-400/25"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send Rx on WA
@@ -793,14 +790,14 @@ export function AppointmentsTab({
                   <button
                     type="button"
                     onClick={() => setSelectedAppt(null)}
-                    className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2 text-xs font-bold text-white"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {saving ? "Saving..." : "Save Sheet"}

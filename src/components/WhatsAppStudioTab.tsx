@@ -207,16 +207,16 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-      {/* LEFT: Inbox + Dark Obsidian WhatsApp Device Mockup (7 cols) */}
+      {/* LEFT: Inbox + Crisp Daylight WhatsApp Business Frame */}
       <div className="xl:col-span-7 grid grid-cols-1 gap-4 md:grid-cols-12">
-        <div className="glass-card md:col-span-4 flex flex-col rounded-3xl p-3">
+        <div className="glass-card-light md:col-span-4 flex flex-col rounded-3xl p-3">
           <div className="mb-2.5 flex items-center justify-between px-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Chats ({clinic.threads.length})
             </span>
             <button
               onClick={() => setSelectedThreadId("__NEW__")}
-              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950"
+              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700"
             >
               <Plus className="h-3 w-3" />
               Test New
@@ -233,28 +233,28 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   onClick={() => setSelectedThreadId(t.id)}
                   className={`w-full rounded-2xl p-3 text-left transition ${
                     isSelected
-                      ? "border border-cyan-400/40 bg-cyan-400/15 text-white"
-                      : "border border-white/[0.05] bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]"
+                      ? "border border-emerald-300 bg-emerald-50 text-slate-900 shadow-sm"
+                      : "border border-slate-100 bg-slate-50/70 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-bold text-white truncate">
+                    <span className="text-xs font-bold text-slate-900 truncate">
                       {t.contactName}
                     </span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
                         t.status === "HUMAN_HANDOFF"
-                          ? "bg-rose-500/25 text-rose-300"
-                          : "bg-cyan-400/20 text-cyan-200"
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
                       {t.status === "HUMAN_HANDOFF" ? "STAFF" : "AI"}
                     </span>
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                  <div className="mt-0.5 font-mono text-[10px] text-slate-500">
                     {t.contactPhone}
                   </div>
-                  <p className="mt-1 line-clamp-1 text-[11px] text-slate-400">
+                  <p className="mt-1 line-clamp-1 text-[11px] text-slate-600">
                     {last?.body}
                   </p>
                 </button>
@@ -263,19 +263,19 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           </div>
         </div>
 
-        {/* Obsidian WhatsApp Phone Frame */}
-        <div className="md:col-span-8 flex flex-col overflow-hidden rounded-[2.2rem] border border-white/15 bg-[#0b141a] shadow-[0_20px_60px_rgba(0,0,0,0.75)]">
-          <div className="flex items-center justify-between border-b border-white/10 bg-[#111c24] px-4 py-3.5 text-white">
+        {/* Classic Daylight WhatsApp Phone Frame */}
+        <div className="md:col-span-8 flex flex-col overflow-hidden rounded-[2rem] border-4 border-slate-800 bg-white shadow-xl">
+          <div className="flex items-center justify-between bg-[#075e54] px-4 py-3.5 text-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 text-xs font-extrabold text-slate-950">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-400 text-xs font-extrabold text-slate-950">
                 {clinic.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1 text-xs font-bold truncate">
                   {activeThread ? activeThread.contactName : clinic.name}
-                  <BadgeCheck className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                  <BadgeCheck className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
                 </div>
-                <div className="text-[10px] text-cyan-300/80">
+                <div className="text-[10px] text-emerald-100">
                   {activeThread
                     ? activeThread.status === "HUMAN_HANDOFF"
                       ? "Human staff joined chat"
@@ -290,7 +290,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                 {activeThread.status === "HUMAN_HANDOFF" ? (
                   <button
                     onClick={() => handleToggleThreadStatus("AI_ACTIVE")}
-                    className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950"
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-1 text-[10px] font-extrabold text-slate-950"
                   >
                     <Bot className="h-3 w-3" />
                     Resume AI
@@ -298,7 +298,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                 ) : (
                   <button
                     onClick={() => handleToggleThreadStatus("HUMAN_HANDOFF")}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-white/20"
+                    className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-white/25"
                   >
                     <UserCog className="h-3 w-3" />
                     Take Over
@@ -309,40 +309,40 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           </div>
 
           {!activeThread && (
-            <div className="flex gap-2 border-b border-white/10 bg-[#0e171f] px-3 py-2">
+            <div className="flex gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
               <input
                 value={simName}
                 onChange={(e) => setSimName(e.target.value)}
                 placeholder="Patient Name"
-                className="glass-input flex-1 rounded-xl px-2.5 py-1 text-xs"
+                className="glass-input-light flex-1 rounded-xl px-2.5 py-1 text-xs"
               />
               <input
                 value={simPhone}
                 onChange={(e) => setSimPhone(e.target.value)}
                 placeholder="+91 Phone"
-                className="glass-input w-32 rounded-xl px-2.5 py-1 text-xs"
+                className="glass-input-light w-32 rounded-xl px-2.5 py-1 text-xs"
               />
             </div>
           )}
 
           {lastBookingToast && (
-            <div className="bg-cyan-500/20 border-b border-cyan-400/30 px-3 py-1.5 text-center text-[11px] font-bold text-cyan-200">
+            <div className="bg-emerald-600 px-3 py-1.5 text-center text-[11px] font-bold text-white">
               <Sparkles className="mr-1 inline h-3.5 w-3.5" />
               {lastBookingToast}
             </div>
           )}
 
-          <div className="bg-whatsapp-chat flex-1 space-y-2.5 overflow-y-auto p-3.5 min-h-[370px] max-h-[410px]">
-            <div className="mx-auto w-fit rounded-lg border border-white/10 bg-black/40 px-2.5 py-0.5 text-[10px] font-semibold text-slate-400">
+          <div className="bg-whatsapp-light flex-1 space-y-2.5 overflow-y-auto p-3.5 min-h-[370px] max-h-[410px]">
+            <div className="mx-auto w-fit rounded-lg bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm">
               TODAY · {geminiApiKey ? "GEMINI AI CONNECTED" : "SMART AI SANDBOX"}
             </div>
 
             {!activeThread ? (
-              <div className="glass-card mx-auto max-w-xs rounded-2xl p-4 text-xs text-slate-200">
-                <p className="font-display text-sm font-semibold text-white">
+              <div className="mx-auto max-w-xs rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-700 shadow-sm">
+                <p className="font-display text-sm font-semibold text-slate-900">
                   Test {clinic.name}&apos;s WhatsApp AI
                 </p>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[11px] text-slate-500">
                   Tap a quick prompt to test live slots & auto-booking:
                 </p>
                 <div className="mt-3 flex flex-col gap-1.5">
@@ -356,7 +356,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                       key={prompt}
                       type="button"
                       onClick={() => setSimMessage(prompt)}
-                      className="rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-left text-[11px] font-semibold text-cyan-200 hover:bg-cyan-400/20"
+                      className="rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-left text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100"
                     >
                       &ldquo;{prompt}&rdquo;
                     </button>
@@ -372,21 +372,21 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                     className={`flex ${isPatient ? "justify-start" : "justify-end"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs shadow ${
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${
                         isPatient
-                          ? "rounded-tl-sm border border-white/10 bg-[#1a2630] text-slate-100"
+                          ? "rounded-tl-sm bg-white text-slate-900"
                           : m.sender === "HUMAN_STAFF"
-                          ? "rounded-tr-sm border border-sky-400/30 bg-sky-900/60 text-sky-50"
-                          : "rounded-tr-sm border border-cyan-400/30 bg-[#0b3d4a] text-cyan-50"
+                          ? "rounded-tr-sm bg-sky-100 text-slate-900"
+                          : "rounded-tr-sm bg-[#d9fdd3] text-slate-900"
                       }`}
                     >
                       {!isPatient && (
-                        <div className="mb-0.5 flex items-center justify-between gap-2 text-[9px] font-bold text-cyan-300">
+                        <div className="mb-0.5 flex items-center justify-between gap-2 text-[9px] font-bold text-emerald-800">
                           <span>
                             {m.sender === "HUMAN_STAFF" ? "Clinic Desk" : agentName}
                           </span>
                           {m.intent && (
-                            <span className="rounded bg-black/30 px-1 py-0.5 font-mono text-[8px] text-cyan-200">
+                            <span className="rounded bg-black/5 px-1 py-0.5 font-mono text-[8px] text-slate-600">
                               {m.intent}
                             </span>
                           )}
@@ -395,10 +395,10 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                       <div className="whitespace-pre-wrap leading-relaxed">
                         {m.body}
                       </div>
-                      <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-400">
+                      <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-500">
                         <span>{formatTime(m.createdAt)}</span>
                         {!isPatient && (
-                          <CheckCheck className="h-3 w-3 text-cyan-300" />
+                          <CheckCheck className="h-3 w-3 text-sky-600" />
                         )}
                       </div>
                     </div>
@@ -408,7 +408,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
             )}
           </div>
 
-          <div className="border-t border-white/10 bg-[#111c24] p-2.5 space-y-2">
+          <div className="border-t border-slate-200 bg-[#f0f2f5] p-2.5 space-y-2">
             <div className="flex flex-wrap gap-1">
               {["Available slots?", "Book slot today 6 pm", "Fees kitni hai?"].map(
                 (chip) => (
@@ -416,7 +416,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                     key={chip}
                     type="button"
                     onClick={() => setSimMessage(chip)}
-                    className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-cyan-400/40"
+                    className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-emerald-50"
                   >
                     {chip}
                   </button>
@@ -429,12 +429,12 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                 value={simMessage}
                 onChange={(e) => setSimMessage(e.target.value)}
                 placeholder="Type as patient on WhatsApp..."
-                className="glass-input flex-1 rounded-full px-3.5 py-2 text-xs"
+                className="glass-input-light flex-1 rounded-full px-3.5 py-2 text-xs"
               />
               <button
                 type="submit"
                 disabled={sendingMsg}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow disabled:opacity-60"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white shadow hover:bg-[#008f6f] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -446,11 +446,11 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   value={staffReply}
                   onChange={(e) => setStaffReply(e.target.value)}
                   placeholder="Reply manually as Reception Staff..."
-                  className="glass-input flex-1 rounded-full px-3 py-1.5 text-[11px]"
+                  className="glass-input-light flex-1 rounded-full px-3 py-1.5 text-[11px]"
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-sky-500 px-3 py-1.5 text-[11px] font-bold text-slate-950 hover:bg-sky-400"
+                  className="rounded-full bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-sky-700"
                 >
                   Staff Reply
                 </button>
@@ -460,22 +460,22 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
         </div>
       </div>
 
-      {/* RIGHT: Glass AI Agent Brain (5 cols) */}
+      {/* RIGHT: Light Glass AI Agent Brain */}
       <form
         onSubmit={handleSaveConfig}
-        className="glass-card xl:col-span-5 flex flex-col justify-between rounded-3xl p-6 space-y-5"
+        className="glass-card-light xl:col-span-5 flex flex-col justify-between rounded-3xl p-6 space-y-5"
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/15 text-cyan-300">
+              <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700">
                 <MessageSquare className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="font-display text-base font-semibold text-white">
+                <h2 className="font-display text-base font-semibold text-slate-900">
                   AI Receptionist Studio
                 </h2>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500">
                   Manage bot personality, FAQs & Cloud API
                 </p>
               </div>
@@ -485,8 +485,8 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
               onClick={() => setIsEnabled(!isEnabled)}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
                 isEnabled
-                  ? "border border-cyan-400/40 bg-cyan-400/20 text-cyan-200"
-                  : "border border-white/10 bg-white/5 text-slate-400"
+                  ? "border border-emerald-200 bg-emerald-100 text-emerald-800"
+                  : "border border-slate-200 bg-slate-100 text-slate-500"
               }`}
             >
               <Power className="h-3.5 w-3.5" />
@@ -494,7 +494,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
             </button>
           </div>
 
-          <div className="grid grid-cols-3 rounded-2xl border border-white/10 bg-black/30 p-1 text-xs font-bold">
+          <div className="grid grid-cols-3 rounded-2xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold">
             {[
               { id: "behavior", label: "Behavior" },
               { id: "faqs", label: `FAQs (${faqs.length})` },
@@ -506,8 +506,8 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                 onClick={() => setConfigTab(t.id as "behavior" | "faqs" | "api")}
                 className={`rounded-xl py-1.5 transition ${
                   configTab === t.id
-                    ? "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 {t.label}
@@ -519,23 +519,23 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Bot Name
                   </label>
                   <input
                     value={agentName}
                     onChange={(e) => setAgentName(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Voice & Tone
                   </label>
                   <select
                     value={tone}
                     onChange={(e) => setTone(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                   >
                     <option value="WARM_PROFESSIONAL">Warm Professional</option>
                     <option value="FRIENDLY_HINGLISH">Friendly Hinglish</option>
@@ -544,39 +544,39 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                 </div>
               </div>
 
-              <label className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-slate-200">
+              <label className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <span className="font-bold text-slate-800">
                   Auto-book free slots into calendar
                 </span>
                 <input
                   type="checkbox"
                   checked={autoBook}
                   onChange={(e) => setAutoBook(e.target.checked)}
-                  className="h-4 w-4 accent-cyan-400"
+                  className="h-4 w-4 accent-sky-600"
                 />
               </label>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
                   First Greeting Message
                 </label>
                 <textarea
                   rows={2}
                   value={welcomeMessage}
                   onChange={(e) => setWelcomeMessage(e.target.value)}
-                  className="glass-input w-full rounded-2xl px-3 py-2 text-xs"
+                  className="glass-input-light w-full rounded-2xl px-3 py-2 text-xs"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
                   AI System Instructions
                 </label>
                 <textarea
                   rows={3}
                   value={systemPrompt}
                   onChange={(e) => setSystemPrompt(e.target.value)}
-                  className="glass-input w-full rounded-2xl px-3 py-2 text-xs"
+                  className="glass-input-light w-full rounded-2xl px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -585,26 +585,26 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           {configTab === "faqs" && (
             <div className="space-y-3.5">
               <div>
-                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-300">
+                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-700">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   Emergency / Handoff Keywords
                 </label>
                 <input
                   value={handoffKeywords}
                   onChange={(e) => setHandoffKeywords(e.target.value)}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
 
-              <div className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-3">
+              <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-200">
+                  <span className="text-xs font-bold text-slate-800">
                     Trained Clinic FAQs
                   </span>
                   <button
                     type="button"
                     onClick={() => setFaqs([...faqs, { q: "", a: "" }])}
-                    className="text-xs font-bold text-cyan-300 hover:underline"
+                    className="text-xs font-bold text-sky-700 hover:underline"
                   >
                     + Add Q&A
                   </button>
@@ -613,7 +613,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   {faqs.map((faq, idx) => (
                     <div
                       key={idx}
-                      className="space-y-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2.5"
+                      className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-2.5"
                     >
                       <div className="flex gap-1.5">
                         <input
@@ -624,12 +624,12 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                             setFaqs(next);
                           }}
                           placeholder="Patient Question..."
-                          className="glass-input flex-1 rounded-lg px-2 py-1 text-[11px]"
+                          className="glass-input-light flex-1 rounded-lg px-2 py-1 text-[11px]"
                         />
                         <button
                           type="button"
                           onClick={() => setFaqs(faqs.filter((_, i) => i !== idx))}
-                          className="text-slate-400 hover:text-rose-400"
+                          className="text-slate-400 hover:text-rose-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -642,7 +642,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                           setFaqs(next);
                         }}
                         placeholder="Bot Answer..."
-                        className="glass-input w-full rounded-lg px-2 py-1 text-[11px]"
+                        className="glass-input-light w-full rounded-lg px-2 py-1 text-[11px]"
                       />
                     </div>
                   ))}
@@ -654,8 +654,8 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           {configTab === "api" && (
             <div className="space-y-3">
               <div>
-                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-cyan-300">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-sky-800">
+                  <Sparkles className="h-3.5 w-3.5 text-sky-600" />
                   Gemini API Key (Per-Clinic or leave blank for global)
                 </label>
                 <input
@@ -663,37 +663,37 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   value={geminiApiKey}
                   onChange={(e) => setGeminiApiKey(e.target.value)}
                   placeholder="AIza..."
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                  className="glass-input-light w-full rounded-xl px-3 py-2 font-mono text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     WhatsApp Number
                   </label>
                   <input
                     value={whatsappNumber}
                     onChange={(e) => setWhatsappNumber(e.target.value)}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
                     Meta Phone Number ID
                   </label>
                   <input
                     value={phoneNumberId}
                     onChange={(e) => setPhoneNumberId(e.target.value)}
                     placeholder="From Meta App Dashboard"
-                    className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                    className="glass-input-light w-full rounded-xl px-3 py-2 font-mono text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-slate-300">
-                  <KeyRound className="h-3.5 w-3.5 text-cyan-400" />
+                <label className="mb-1 flex items-center gap-1 text-xs font-bold text-slate-700">
+                  <KeyRound className="h-3.5 w-3.5 text-sky-600" />
                   Meta Cloud API Access Token
                 </label>
                 <input
@@ -701,11 +701,11 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   value={whatsappAccessToken}
                   onChange={(e) => setWhatsappAccessToken(e.target.value)}
                   placeholder="EAAG..."
-                  className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                  className="glass-input-light w-full rounded-xl px-3 py-2 font-mono text-xs"
                 />
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black/50 p-3.5 text-[11px] text-slate-300">
+              <div className="rounded-2xl border border-slate-200 bg-slate-900 p-3.5 text-[11px] text-slate-300">
                 <div className="flex items-center justify-between font-bold text-white">
                   <span>Meta Cloud API Webhook URL</span>
                   <button
@@ -737,20 +737,20 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+        <div className="flex items-center justify-between border-t border-slate-200 pt-4">
           {savedNotice ? (
-            <span className="text-xs font-bold text-cyan-300">
+            <span className="text-xs font-bold text-emerald-700">
               ✓ Saved to {clinic.name}
             </span>
           ) : (
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               Changes apply instantly to WhatsApp AI
             </span>
           )}
           <button
             type="submit"
             disabled={savingConfig}
-            className="rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-xs font-extrabold text-slate-950"
+            className="rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-sky-600/20"
           >
             {savingConfig ? "Saving..." : "Save Agent Config"}
           </button>

@@ -35,7 +35,6 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
   const [phone, setPhone] = useState(clinic.phone);
   const [savedProfile, setSavedProfile] = useState(false);
 
-  // Change own password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [pwdStatus, setPwdStatus] = useState<string | null>(null);
@@ -170,30 +169,30 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Practitioners */}
-      <div className="glass-card rounded-3xl p-6 space-y-4">
+      <div className="glass-card-light rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Stethoscope className="h-5 w-5 text-cyan-400" />
-          <h2 className="font-display text-lg font-semibold text-white">
+          <Stethoscope className="h-5 w-5 text-sky-600" />
+          <h2 className="font-display text-lg font-semibold text-slate-900">
             {template.practitionerLabel}s & Specialists
           </h2>
         </div>
 
-        <div className="divide-y divide-white/[0.07]">
+        <div className="divide-y divide-slate-100">
           {clinic.doctors.map((d) => (
             <div key={d.id} className="flex items-center justify-between py-2.5">
               <div>
-                <div className="text-sm font-bold text-white">{d.name}</div>
-                <div className="text-xs text-slate-400">
+                <div className="text-sm font-bold text-slate-900">{d.name}</div>
+                <div className="text-xs text-slate-500">
                   {d.specialty} {d.qualification ? `· ${d.qualification}` : ""}
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
+                <span className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold tabular-nums text-slate-800">
                   {formatCurrency(d.consultationFee, clinic.currency)}
                 </span>
                 <button
                   onClick={() => handleDeleteDoctor(d.id)}
-                  className="rounded-lg p-1 text-slate-500 hover:text-rose-400"
+                  className="rounded-lg p-1 text-slate-400 hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -207,25 +206,25 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             value={docName}
             onChange={(e) => setDocName(e.target.value)}
             placeholder={`Add ${template.practitionerLabel} Name`}
-            className="glass-input col-span-5 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-5 rounded-xl px-3 py-2 text-xs"
             required
           />
           <input
             value={docSpec}
             onChange={(e) => setDocSpec(e.target.value)}
             placeholder="Specialty"
-            className="glass-input col-span-4 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-4 rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="number"
             value={docFee}
             onChange={(e) => setDocFee(e.target.value)}
             placeholder="Fee"
-            className="glass-input col-span-3 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-3 rounded-xl px-3 py-2 text-xs"
           />
           <button
             type="submit"
-            className="col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-cyan-400 hover:text-slate-950"
+            className="col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800"
           >
             <Plus className="h-3.5 w-3.5" />
             Add {template.practitionerLabel}
@@ -234,30 +233,30 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       </div>
 
       {/* Services & Pricing */}
-      <div className="glass-card rounded-3xl p-6 space-y-4">
+      <div className="glass-card-light rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Wrench className="h-5 w-5 text-cyan-400" />
-          <h2 className="font-display text-lg font-semibold text-white">
+          <Wrench className="h-5 w-5 text-sky-600" />
+          <h2 className="font-display text-lg font-semibold text-slate-900">
             Services & Billing Catalog
           </h2>
         </div>
 
-        <div className="divide-y divide-white/[0.07] max-h-64 overflow-y-auto">
+        <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
           {clinic.services.map((s) => (
             <div key={s.id} className="flex items-center justify-between py-2.5">
               <div>
-                <div className="text-sm font-bold text-white">{s.name}</div>
-                <div className="text-xs text-slate-400">
+                <div className="text-sm font-bold text-slate-900">{s.name}</div>
+                <div className="text-xs text-slate-500">
                   {s.category} · {s.durationMin} mins
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded-xl border border-cyan-400/25 bg-cyan-400/15 px-2.5 py-1 text-xs font-bold tabular-nums text-cyan-200">
+                <span className="rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-bold tabular-nums text-sky-800">
                   {formatCurrency(s.price, clinic.currency)}
                 </span>
                 <button
                   onClick={() => handleDeleteService(s.id)}
-                  className="rounded-lg p-1 text-slate-500 hover:text-rose-400"
+                  className="rounded-lg p-1 text-slate-400 hover:text-rose-600"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -271,32 +270,32 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             value={srvName}
             onChange={(e) => setSrvName(e.target.value)}
             placeholder="Service / Procedure name"
-            className="glass-input col-span-5 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-5 rounded-xl px-3 py-2 text-xs"
             required
           />
           <input
             value={srvCat}
             onChange={(e) => setSrvCat(e.target.value)}
             placeholder="Category"
-            className="glass-input col-span-3 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-3 rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="number"
             value={srvPrice}
             onChange={(e) => setSrvPrice(e.target.value)}
             placeholder="Price"
-            className="glass-input col-span-2 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-2 rounded-xl px-3 py-2 text-xs"
           />
           <input
             type="number"
             value={srvDur}
             onChange={(e) => setSrvDur(e.target.value)}
             placeholder="Min"
-            className="glass-input col-span-2 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light col-span-2 rounded-xl px-3 py-2 text-xs"
           />
           <button
             type="submit"
-            className="col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 py-2 text-xs font-extrabold text-slate-950"
+            className="col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 py-2 text-xs font-bold text-white"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Service to Catalog
@@ -305,14 +304,14 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       </div>
 
       {/* Individual Doctor & Staff Portal Logins */}
-      <div className="glass-card lg:col-span-2 rounded-3xl p-6 space-y-4">
+      <div className="glass-card-light lg:col-span-2 rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-cyan-400" />
+          <KeyRound className="h-5 w-5 text-sky-600" />
           <div>
-            <h2 className="font-display text-lg font-semibold text-white">
+            <h2 className="font-display text-lg font-semibold text-slate-900">
               Individual {template.practitionerLabel} & Staff Portal Logins
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Create separate accounts, reset passwords, or revoke access
             </p>
           </div>
@@ -322,25 +321,25 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
           {(clinic.users || []).map((u) => (
             <div
               key={u.id}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs space-y-2"
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white">{u.name}</span>
-                <span className="rounded-lg border border-cyan-400/25 bg-cyan-400/15 px-2 py-0.5 text-[9px] font-bold text-cyan-200">
+                <span className="font-bold text-slate-900">{u.name}</span>
+                <span className="rounded-lg border border-sky-200 bg-sky-100 px-2 py-0.5 text-[9px] font-bold text-sky-800">
                   {u.role}
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-slate-400">{u.email}</div>
-              <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/[0.06]">
+              <div className="font-mono text-[11px] text-slate-600">{u.email}</div>
+              <div className="flex items-center justify-end gap-3 pt-1 border-t border-slate-200">
                 <button
                   onClick={() => handleResetUserPassword(u.id, u.email)}
-                  className="text-[11px] font-bold text-cyan-300 hover:underline"
+                  className="text-[11px] font-bold text-sky-700 hover:underline"
                 >
                   Reset Password
                 </button>
                 <button
                   onClick={() => handleDeleteUser(u.id)}
-                  className="text-[11px] font-bold text-rose-300 hover:underline"
+                  className="text-[11px] font-bold text-rose-600 hover:underline"
                 >
                   Remove
                 </button>
@@ -350,7 +349,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
         </div>
 
         {userError && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
             {userError}
           </div>
         )}
@@ -361,7 +360,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
             placeholder="Full Name"
-            className="glass-input sm:col-span-3 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light sm:col-span-3 rounded-xl px-3 py-2 text-xs"
           />
           <input
             required
@@ -369,19 +368,19 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             value={userEmail}
             onChange={(e) => setUserEmail(e.target.value)}
             placeholder="Login Email"
-            className="glass-input sm:col-span-3 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light sm:col-span-3 rounded-xl px-3 py-2 text-xs"
           />
           <input
             required
             value={userPassword}
             onChange={(e) => setUserPassword(e.target.value)}
             placeholder="Password"
-            className="glass-input sm:col-span-2 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light sm:col-span-2 rounded-xl px-3 py-2 text-xs"
           />
           <select
             value={userRole}
             onChange={(e) => setUserRole(e.target.value)}
-            className="glass-input sm:col-span-2 rounded-xl px-3 py-2 text-xs"
+            className="glass-input-light sm:col-span-2 rounded-xl px-3 py-2 text-xs"
           >
             <option value="DOCTOR">Doctor View</option>
             <option value="RECEPTIONIST">Receptionist</option>
@@ -391,7 +390,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
             <select
               value={userDoctorId}
               onChange={(e) => setUserDoctorId(e.target.value)}
-              className="glass-input sm:col-span-2 rounded-xl px-3 py-2 text-xs"
+              className="glass-input-light sm:col-span-2 rounded-xl px-3 py-2 text-xs"
             >
               {clinic.doctors.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -402,7 +401,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
           )}
           <button
             type="submit"
-            className="sm:col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 py-2 text-xs font-extrabold text-slate-950"
+            className="sm:col-span-12 inline-flex items-center justify-center gap-1 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 py-2 text-xs font-bold text-white"
           >
             <Plus className="h-3.5 w-3.5" />
             Create Staff / Doctor Login Account
@@ -413,34 +412,34 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       {/* Clinic Profile & Tax */}
       <form
         onSubmit={handleSaveClinicInfo}
-        className="glass-card rounded-3xl p-6 space-y-4"
+        className="glass-card-light rounded-3xl p-6 space-y-4"
       >
-        <h2 className="font-display text-lg font-semibold text-white">
+        <h2 className="font-display text-lg font-semibold text-slate-900">
           Clinic Profile & Tax Settings
         </h2>
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-300">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               Clinic Phone
             </label>
             <input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-300">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               Clinic Address
             </label>
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-300">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               Default GST / Tax (%)
             </label>
             <input
@@ -448,19 +447,19 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
               step="0.5"
               value={taxRate}
               onChange={(e) => setTaxRate(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
         </div>
         <div className="flex items-center justify-end gap-3">
           {savedProfile && (
-            <span className="text-xs font-bold text-cyan-300">
+            <span className="text-xs font-bold text-emerald-700">
               ✓ Clinic settings updated!
             </span>
           )}
           <button
             type="submit"
-            className="rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+            className="rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2 text-xs font-bold text-white"
           >
             Save Clinic Profile
           </button>
@@ -470,18 +469,18 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
       {/* Change My Password */}
       <form
         onSubmit={handleChangeMyPassword}
-        className="glass-card rounded-3xl p-6 space-y-4"
+        className="glass-card-light rounded-3xl p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
-          <Lock className="h-5 w-5 text-cyan-400" />
-          <h2 className="font-display text-lg font-semibold text-white">
+          <Lock className="h-5 w-5 text-sky-600" />
+          <h2 className="font-display text-lg font-semibold text-slate-900">
             Account Security
           </h2>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-300">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               Current Password
             </label>
             <input
@@ -489,11 +488,11 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-300">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               New Password (min 6 chars)
             </label>
             <input
@@ -502,7 +501,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
               minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+              className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -510,7 +509,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
         {pwdStatus && (
           <div
             className={`text-xs font-bold ${
-              pwdStatus.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+              pwdStatus.startsWith("Error") ? "text-rose-600" : "text-emerald-700"
             }`}
           >
             {pwdStatus}
@@ -520,7 +519,7 @@ export function ClinicSetupTab({ clinic, onRefresh }: ClinicSetupTabProps) {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="rounded-2xl border border-white/15 bg-white/10 px-5 py-2 text-xs font-bold text-white hover:bg-cyan-400 hover:text-slate-950"
+            className="rounded-2xl bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-slate-800"
           >
             Update My Password
           </button>

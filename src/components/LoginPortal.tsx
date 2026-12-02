@@ -101,21 +101,21 @@ export function LoginPortal({
   }
 
   return (
-    <div className="obsidian-mesh min-h-screen grid grid-cols-1 lg:grid-cols-12 text-slate-100">
-      {/* Left Brand Showcase */}
-      <div className="relative flex flex-col justify-between p-8 lg:col-span-6 lg:p-14 overflow-hidden border-b border-white/[0.06] lg:border-b-0 lg:border-r">
-        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-25" />
+    <div className="clinical-light-mesh min-h-screen grid grid-cols-1 lg:grid-cols-12 text-slate-900">
+      {/* Left Daylight Editorial Showcase */}
+      <div className="relative flex flex-col justify-between p-8 lg:col-span-6 lg:p-14 overflow-hidden border-b border-slate-200/80 lg:border-b-0 lg:border-r bg-white/60 backdrop-blur-xl">
+        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60" />
 
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/25">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-600/20">
               <Activity className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-display text-lg font-semibold tracking-tight text-white">
+              <div className="font-display text-lg font-semibold tracking-tight text-slate-900">
                 ClinicFlow OS
               </div>
-              <div className="text-[11px] font-medium text-cyan-300/90">
+              <div className="text-[11px] font-semibold text-sky-700">
                 Practice Operating System
               </div>
             </div>
@@ -123,37 +123,37 @@ export function LoginPortal({
         </div>
 
         <div className="relative z-10 my-12 space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-semibold text-cyan-200">
-            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-bold text-sky-800">
+            <Sparkles className="h-3.5 w-3.5 text-sky-600" />
             Private Workspace for Your Clinic & Doctors
           </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl leading-[1.08] text-white">
+          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl leading-[1.08] text-slate-900">
             Sign in to Your{" "}
-            <span className="bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-600 to-teal-600 bg-clip-text text-transparent">
               Clinic Portal
             </span>
             .
           </h1>
-          <p className="max-w-lg text-sm leading-relaxed text-slate-300">
-            Use the login credentials provided for your clinic or doctor account. Your workspace, appointments, billing, and AI WhatsApp receptionist are completely isolated and encrypted.
+          <p className="max-w-lg text-sm leading-relaxed text-slate-600">
+            Use the email and password provided for your clinic or doctor account. Every clinic&apos;s appointments, patient records, billing, and AI WhatsApp receptionist are completely private and synced in real time.
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
-            <div className="glass-card rounded-2xl p-4">
-              <Building2 className="h-5 w-5 text-sky-400" />
-              <div className="mt-2 text-xs font-bold text-white">
+            <div className="glass-card-light rounded-2xl p-4">
+              <Building2 className="h-5 w-5 text-sky-600" />
+              <div className="mt-2 text-xs font-bold text-slate-900">
                 Dedicated Practice Portal
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
+              <div className="mt-0.5 text-[11px] text-slate-500">
                 Custom schedules, patients/pets & GST billing
               </div>
             </div>
-            <div className="glass-card rounded-2xl p-4">
-              <Bot className="h-5 w-5 text-cyan-400" />
-              <div className="mt-2 text-xs font-bold text-white">
+            <div className="glass-card-light rounded-2xl p-4">
+              <Bot className="h-5 w-5 text-emerald-600" />
+              <div className="mt-2 text-xs font-bold text-slate-900">
                 AI WhatsApp Reception
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
+              <div className="mt-0.5 text-[11px] text-slate-500">
                 24/7 automated slot booking & human handoff
               </div>
             </div>
@@ -161,32 +161,32 @@ export function LoginPortal({
         </div>
 
         <div className="relative z-10 text-xs text-slate-500">
-          ClinicFlow OS · Dedicated Practice Software
+          ClinicFlow OS · Clear Daylight Clinical Edition
         </div>
       </div>
 
-      {/* Right Glass Sign-In */}
+      {/* Right Light Glass Sign-In */}
       <div className="flex items-center justify-center p-6 sm:p-10 lg:col-span-6">
         <div className="w-full max-w-md space-y-4">
-          <div className="glass-card rounded-3xl p-7">
+          <div className="glass-card-light rounded-3xl p-8">
             <div className="mb-6">
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
                 Clinic & Doctor Login
               </h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Enter your clinic or practitioner credentials
               </p>
             </div>
 
             {error && (
-              <div className="mb-4 rounded-2xl border border-rose-500/30 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200">
+              <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-bold text-slate-700">
                   Work Email
                 </label>
                 <div className="relative">
@@ -197,13 +197,13 @@ export function LoginPortal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="doctor@yourclinic.in"
-                    className="glass-input w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
+                    className="glass-input-light w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-bold text-slate-700">
                   Password
                 </label>
                 <div className="relative">
@@ -214,7 +214,7 @@ export function LoginPortal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="glass-input w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
+                    className="glass-input-light w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
                   />
                 </div>
               </div>
@@ -222,23 +222,22 @@ export function LoginPortal({
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 py-3 text-sm font-bold text-white shadow-md shadow-sky-600/20 transition hover:brightness-105 disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" />
-                {loading ? "Authenticating..." : "Sign In"}
+                {loading ? "Signing in..." : "Sign In"}
               </button>
             </form>
           </div>
 
-          {/* Demo Sandbox Switcher — ONLY rendered when ?demo=1 */}
           {initialShowDemo && (
-            <div className="glass-card rounded-3xl p-4">
+            <div className="glass-card-light rounded-3xl p-4">
               <button
                 type="button"
                 onClick={() => setShowDemo(!showDemo)}
                 className="flex w-full items-center justify-between text-left"
               >
-                <span className="flex items-center gap-1.5 text-xs font-bold text-cyan-300">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-sky-700">
                   <Stethoscope className="h-3.5 w-3.5" />
                   Explore Demo Clinic Accounts
                 </span>
@@ -257,22 +256,22 @@ export function LoginPortal({
                       type="button"
                       disabled={loading}
                       onClick={() => doLogin(acc.email, acc.password)}
-                      className="flex w-full items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-left transition hover:border-cyan-400/45 hover:bg-cyan-400/10"
+                      className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left transition hover:border-sky-300 hover:bg-sky-50"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-white truncate">
+                          <span className="text-xs font-bold text-slate-900 truncate">
                             {acc.label}
                           </span>
-                          <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-cyan-200">
+                          <span className="rounded-md border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-sky-800">
                             {acc.roleBadge}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                        <div className="mt-0.5 text-[11px] text-slate-500 truncate">
                           {acc.sublabel}
                         </div>
                       </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300/80" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-sky-600" />
                     </button>
                   ))}
                 </div>

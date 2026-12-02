@@ -174,35 +174,35 @@ export function BillingTab({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="rounded-2xl border border-cyan-400/40 bg-cyan-400/15 px-4 py-2.5 text-xs font-bold text-cyan-200">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-800">
           ✓ {toast}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="glass-card rounded-3xl p-5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="glass-card-light rounded-3xl p-5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Collected Revenue
           </div>
-          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-cyan-300">
+          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-emerald-700">
             {formatCurrency(paidTotal, clinic.currency)}
           </div>
         </div>
-        <div className="glass-card rounded-3xl p-5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="glass-card-light rounded-3xl p-5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Pending Dues
           </div>
-          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-amber-300">
+          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-amber-600">
             {formatCurrency(pendingTotal, clinic.currency)}
           </div>
         </div>
-        <div className="glass-card flex items-center justify-end rounded-3xl p-5">
+        <div className="glass-card-light flex items-center justify-end rounded-3xl p-5">
           <button
             onClick={() => {
               if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
               setShowCreateModal(true);
             }}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-600/20"
           >
             <Plus className="h-4 w-4" />
             Generate New Bill
@@ -211,10 +211,10 @@ export function BillingTab({
       </div>
 
       {/* Invoices Table */}
-      <div className="glass-card overflow-hidden rounded-3xl">
+      <div className="glass-card-light overflow-hidden rounded-3xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/[0.08] bg-white/[0.03] text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-5 py-3.5">Invoice #</th>
                 <th className="px-5 py-3.5">{template.patientLabel}</th>
@@ -225,38 +225,38 @@ export function BillingTab({
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-100">
               {clinic.invoices.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-400">
+                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-500">
                     No invoices generated yet.
                   </td>
                 </tr>
               ) : (
                 clinic.invoices.map((inv) => (
-                  <tr key={inv.id} className="hover:bg-white/[0.03]">
-                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-cyan-300">
+                  <tr key={inv.id} className="hover:bg-sky-50/40">
+                    <td className="px-5 py-3.5 font-mono text-xs font-bold text-sky-700">
                       {inv.invoiceNumber}
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="font-bold text-white">{inv.patient.name}</div>
-                      <div className="text-xs text-slate-400">{inv.patient.phone}</div>
+                      <div className="font-bold text-slate-900">{inv.patient.name}</div>
+                      <div className="text-xs text-slate-500">{inv.patient.phone}</div>
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-slate-400">
+                    <td className="px-5 py-3.5 text-xs text-slate-500">
                       {formatDateTime(inv.issuedAt)}
                     </td>
-                    <td className="px-5 py-3.5 font-extrabold tabular-nums text-white">
+                    <td className="px-5 py-3.5 font-extrabold tabular-nums text-slate-900">
                       {formatCurrency(inv.totalAmount, clinic.currency)}
                     </td>
-                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-300">
+                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-600">
                       {inv.paymentMethod}
                     </td>
                     <td className="px-5 py-3.5">
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           inv.status === "PAID"
-                            ? "bg-emerald-400/15 text-emerald-300"
-                            : "bg-amber-400/15 text-amber-300"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-amber-100 text-amber-800"
                         }`}
                       >
                         {inv.status}
@@ -267,7 +267,7 @@ export function BillingTab({
                         {inv.status !== "PAID" && (
                           <button
                             onClick={() => handleMarkPaid(inv)}
-                            className="inline-flex items-center gap-1 rounded-xl bg-cyan-400 px-2.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Paid
@@ -277,8 +277,8 @@ export function BillingTab({
                           onClick={() => handleSendWhatsApp(inv)}
                           className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
                             inv.sentOnWhatsapp
-                              ? "border border-cyan-400/30 bg-cyan-400/15 text-cyan-200"
-                              : "border border-white/15 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08]"
+                              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                           }`}
                         >
                           <Send className="h-3 w-3" />
@@ -286,7 +286,7 @@ export function BillingTab({
                         </button>
                         <button
                           onClick={() => setPreviewInvoice(inv)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/[0.08]"
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
                           <Printer className="h-3.5 w-3.5" />
                           Receipt
@@ -294,7 +294,7 @@ export function BillingTab({
                         <button
                           onClick={() => handleDeleteInvoice(inv.id)}
                           title="Delete Invoice"
-                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                          className="rounded-xl p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -310,20 +310,20 @@ export function BillingTab({
 
       {/* Split-Screen Live Invoice Builder Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
-          <div className="glass-card max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h3 className="font-display text-xl font-semibold">
                   Live Bill & Receipt Builder
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Add services or medicines on the left — receipt updates live on the right
                 </p>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10"
+                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -336,13 +336,13 @@ export function BillingTab({
               <div className="lg:col-span-7 space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       {template.patientLabel}
                     </label>
                     <select
                       value={patientId}
                       onChange={(e) => setPatientId(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
                       required
                     >
                       {clinic.patients.map((p) => (
@@ -354,7 +354,7 @@ export function BillingTab({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Quick Add Clinic Service
                     </label>
                     <select
@@ -369,7 +369,7 @@ export function BillingTab({
                         }
                         e.target.value = "";
                       }}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-sm"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
                     >
                       <option value="">+ Add from catalog...</option>
                       {clinic.services.map((s) => (
@@ -381,8 +381,8 @@ export function BillingTab({
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                     <span>Line Items</span>
                     <button
                       type="button"
@@ -392,7 +392,7 @@ export function BillingTab({
                           { name: "Pharmacy / Lab Charge", qty: 1, unitPrice: 0 },
                         ])
                       }
-                      className="text-cyan-300 hover:underline"
+                      className="text-sky-700 hover:underline"
                     >
                       + Custom Item
                     </button>
@@ -407,7 +407,7 @@ export function BillingTab({
                           next[idx].name = e.target.value;
                           setItems(next);
                         }}
-                        className="glass-input col-span-6 rounded-xl px-2.5 py-1.5 text-xs"
+                        className="glass-input-light col-span-6 rounded-xl px-2.5 py-1.5 text-xs"
                         required
                       />
                       <input
@@ -419,7 +419,7 @@ export function BillingTab({
                           next[idx].qty = Number(e.target.value) || 1;
                           setItems(next);
                         }}
-                        className="glass-input col-span-2 rounded-xl px-2 py-1.5 text-xs tabular-nums"
+                        className="glass-input-light col-span-2 rounded-xl px-2 py-1.5 text-xs tabular-nums"
                       />
                       <input
                         type="number"
@@ -430,12 +430,12 @@ export function BillingTab({
                           next[idx].unitPrice = Number(e.target.value) || 0;
                           setItems(next);
                         }}
-                        className="glass-input col-span-3 rounded-xl px-2 py-1.5 text-xs tabular-nums"
+                        className="glass-input-light col-span-3 rounded-xl px-2 py-1.5 text-xs tabular-nums"
                       />
                       <button
                         type="button"
                         onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                        className="col-span-1 flex items-center justify-center text-slate-400 hover:text-rose-400"
+                        className="col-span-1 flex items-center justify-center text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -445,7 +445,7 @@ export function BillingTab({
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Discount
                     </label>
                     <input
@@ -453,11 +453,11 @@ export function BillingTab({
                       min={0}
                       value={discount}
                       onChange={(e) => setDiscount(Number(e.target.value) || 0)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs tabular-nums"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       GST (%)
                     </label>
                     <input
@@ -466,17 +466,17 @@ export function BillingTab({
                       step="0.5"
                       value={taxRate}
                       onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs tabular-nums"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Payment
                     </label>
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs font-semibold"
                     >
                       <option value="UPI">UPI</option>
                       <option value="CASH">Cash</option>
@@ -485,7 +485,7 @@ export function BillingTab({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-slate-300">
+                    <label className="mb-1 block text-xs font-bold text-slate-700">
                       Status
                     </label>
                     <select
@@ -493,7 +493,7 @@ export function BillingTab({
                       onChange={(e) =>
                         setStatus(e.target.value === "PAID" ? "PAID" : "PENDING")
                       }
-                      className="glass-input w-full rounded-xl px-3 py-2 text-xs font-semibold"
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-xs font-semibold"
                     >
                       <option value="PAID">Paid</option>
                       <option value="PENDING">Pending</option>
@@ -502,36 +502,36 @@ export function BillingTab({
                 </div>
               </div>
 
-              <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-white/10 bg-black/40 p-5">
+              <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5">
                 <div className="space-y-4">
-                  <div className="border-b border-dashed border-white/15 pb-3">
-                    <div className="font-display text-base font-semibold text-white">
+                  <div className="border-b border-dashed border-slate-300 pb-3">
+                    <div className="font-display text-base font-semibold text-slate-900">
                       {clinic.name}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-slate-500">
                       {clinic.address}, {clinic.city}
                     </div>
                   </div>
 
                   <div className="flex justify-between text-xs">
                     <div>
-                      <span className="text-slate-400">Billed To:</span>{" "}
-                      <strong className="text-white">
+                      <span className="text-slate-500">Billed To:</span>{" "}
+                      <strong className="text-slate-900">
                         {selectedPatient?.name || "—"}
                       </strong>
                     </div>
-                    <span className="font-mono font-bold text-cyan-300">
+                    <span className="font-mono font-bold text-emerald-700">
                       {status}
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 border-y border-dashed border-white/15 py-3 text-xs">
+                  <div className="space-y-1.5 border-y border-dashed border-slate-300 py-3 text-xs">
                     {items.map((it, idx) => (
                       <div key={idx} className="flex justify-between">
-                        <span className="text-slate-300">
+                        <span className="text-slate-700">
                           {it.name} × {it.qty}
                         </span>
-                        <span className="font-mono font-semibold text-white">
+                        <span className="font-mono font-semibold text-slate-900">
                           {formatCurrency(it.qty * it.unitPrice, clinic.currency)}
                         </span>
                       </div>
@@ -539,20 +539,20 @@ export function BillingTab({
                   </div>
 
                   <div className="space-y-1 text-right text-xs">
-                    <div className="text-slate-400">
+                    <div className="text-slate-500">
                       Subtotal: {formatCurrency(subtotal, clinic.currency)}
                     </div>
                     {discount > 0 && (
-                      <div className="text-emerald-300">
+                      <div className="text-emerald-700">
                         Discount: -{formatCurrency(discount, clinic.currency)}
                       </div>
                     )}
                     {taxAmount > 0 && (
-                      <div className="text-slate-400">
+                      <div className="text-slate-500">
                         Tax ({taxRate}%): {formatCurrency(taxAmount, clinic.currency)}
                       </div>
                     )}
-                    <div className="font-display pt-1 text-xl font-semibold tabular-nums text-cyan-300">
+                    <div className="font-display pt-1 text-xl font-semibold tabular-nums text-sky-700">
                       Total: {formatCurrency(totalAmount, clinic.currency)}
                     </div>
                   </div>
@@ -562,14 +562,14 @@ export function BillingTab({
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="rounded-xl border border-white/10 px-4 py-2 text-xs font-bold text-slate-300"
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                    className="rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2 text-xs font-bold text-white"
                   >
                     {saving ? "Generating..." : "Issue Invoice"}
                   </button>
@@ -580,9 +580,9 @@ export function BillingTab({
         </div>
       )}
 
-      {/* Printable White-Paper Clinic Receipt Modal */}
+      {/* Printable Receipt Modal */}
       {previewInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
           <div className="w-full max-w-xl rounded-3xl bg-white p-8 text-slate-900 shadow-2xl">
             <div className="no-print mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
               <span className="text-xs font-bold uppercase text-slate-400">
@@ -598,7 +598,7 @@ export function BillingTab({
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   Print / Save PDF

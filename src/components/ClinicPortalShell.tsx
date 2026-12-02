@@ -79,7 +79,6 @@ export function ClinicPortalShell({
     [clinicDetail.id]
   );
 
-  // Live Auto-Sync polling every 8 seconds when tab is visible
   useEffect(() => {
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
@@ -131,36 +130,39 @@ export function ClinicPortalShell({
   ];
 
   const SidebarContent = (
-    <div className="glass-rail flex h-full flex-col text-slate-200">
-      <div className="border-b border-white/[0.08] px-4 py-5">
+    <div className="glass-rail-light flex h-full flex-col text-slate-800">
+      <div className="border-b border-slate-200/80 px-4 py-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/20">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
+            style={{ backgroundColor: clinicDetail.brandColor || "#0284c7" }}
+          >
             <Activity className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <div className="font-display truncate text-sm font-semibold tracking-tight text-white">
+            <div className="font-display truncate text-sm font-semibold tracking-tight text-slate-900">
               {clinicDetail.name}
             </div>
-            <div className="text-[10px] font-semibold text-cyan-300/90">
+            <div className="text-[10px] font-bold text-sky-700">
               {template.shortLabel}
             </div>
           </div>
         </div>
 
-        <div className="mt-3.5 flex items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px]">
-          <span className="text-slate-400">WhatsApp Bot</span>
+        <div className="mt-3.5 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px]">
+          <span className="font-semibold text-slate-500">WhatsApp Bot</span>
           <span
             className={`inline-flex items-center gap-1.5 font-bold ${
               clinicDetail.agentConfig?.isEnabled
-                ? "text-cyan-300"
-                : "text-slate-400"
+                ? "text-emerald-700"
+                : "text-slate-500"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${
                 clinicDetail.agentConfig?.isEnabled
-                  ? "bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]"
-                  : "bg-slate-500"
+                  ? "bg-emerald-500 animate-pulse"
+                  : "bg-slate-400"
               }`}
             />
             {clinicDetail.agentConfig?.isEnabled ? "Live" : "Paused"}
@@ -179,13 +181,13 @@ export function ClinicPortalShell({
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition ${
+              className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
                 isActive
-                  ? "border border-cyan-400/35 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 text-cyan-200 shadow-sm"
-                  : "border border-transparent text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+                  ? "border border-sky-200 bg-gradient-to-r from-sky-50 to-cyan-50 text-sky-900 shadow-sm"
+                  : "border border-transparent text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
               }`}
             >
-              <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-cyan-300" : ""}`} />
+              <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-sky-600" : "text-slate-500"}`} />
               <span>{item.label}</span>
               {item.id === "whatsapp" &&
                 clinicDetail.threads.some((t) => t.status === "HUMAN_HANDOFF") && (
@@ -198,9 +200,9 @@ export function ClinicPortalShell({
         })}
       </nav>
 
-      <div className="border-t border-white/[0.08] p-4 space-y-3">
+      <div className="border-t border-slate-200/80 p-4 space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/15 text-[11px] font-bold text-cyan-200">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-[11px] font-extrabold text-sky-800">
             {currentUser.name
               .split(" ")
               .map((w) => w[0])
@@ -208,24 +210,24 @@ export function ClinicPortalShell({
               .slice(0, 2)}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-bold text-white">
+            <div className="truncate text-xs font-bold text-slate-900">
               {currentUser.name}
             </div>
-            <div className="truncate text-[10px] text-slate-400">
+            <div className="truncate text-[10px] font-semibold text-slate-500">
               {currentUser.role.replace("_", " ")}
             </div>
           </div>
           <button
             onClick={handleLogout}
             title="Sign Out"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
             <LogOut className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
-          <Monitor className="h-3 w-3 text-cyan-400" />
+        <div className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
+          <Monitor className="h-3 w-3 text-sky-600" />
           {isElectron ? "Windows Desktop OS" : "Cloud Practice Portal"}
         </div>
       </div>
@@ -233,7 +235,7 @@ export function ClinicPortalShell({
   );
 
   return (
-    <div className="obsidian-mesh flex min-h-screen text-slate-100">
+    <div className="clinical-light-mesh flex min-h-screen text-slate-900">
       <aside className="no-print hidden w-60 shrink-0 lg:block">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
@@ -242,7 +244,7 @@ export function ClinicPortalShell({
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div className="w-60">{SidebarContent}</div>
           <div
-            className="flex-1 bg-black/70 backdrop-blur-sm"
+            className="flex-1 bg-slate-900/35 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
@@ -250,14 +252,14 @@ export function ClinicPortalShell({
 
       <div className="flex flex-1 flex-col min-w-0">
         {currentUser.role === "AGENCY_ADMIN" && (
-          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-xs text-cyan-100 backdrop-blur-md sm:px-6">
-            <span className="flex items-center gap-2 font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
+          <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-sky-200 bg-sky-50 px-4 py-2 text-xs text-sky-900 sm:px-6">
+            <span className="flex items-center gap-2 font-bold">
+              <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
               Agency Admin Preview — {clinicDetail.name}
             </span>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/30 bg-black/30 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-black/50"
+              className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-bold text-sky-800 hover:bg-sky-100"
             >
               <ArrowLeft className="h-3 w-3" />
               Back to Agency Admin
@@ -265,19 +267,19 @@ export function ClinicPortalShell({
           </div>
         )}
 
-        <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#050811]/65 px-4 py-3.5 backdrop-blur-2xl sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white/80 px-4 py-3.5 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-200 lg:hidden"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
             <div>
-              <h1 className="font-display text-lg font-semibold tracking-tight text-white">
+              <h1 className="font-display text-lg font-semibold tracking-tight text-slate-900">
                 {clinicDetail.name}
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 {clinicDetail.tagline || template.label}
                 {clinicDetail.city ? ` · ${clinicDetail.city}` : ""}
               </p>
@@ -285,8 +287,8 @@ export function ClinicPortalShell({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-slate-300">
-              <Radio className="h-3 w-3 text-cyan-400 animate-pulse" />
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-600">
+              <Radio className="h-3 w-3 text-emerald-600 animate-pulse" />
               {loadingClinic ? "Syncing..." : "Live Auto-Sync"}
             </span>
 
@@ -295,11 +297,11 @@ export function ClinicPortalShell({
                 onClick={() => setOnlyMyPatients(!onlyMyPatients)}
                 className={`inline-flex items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-bold transition ${
                   onlyMyPatients
-                    ? "border-cyan-400/40 bg-cyan-400/15 text-cyan-200"
-                    : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
+                    ? "border-sky-300 bg-sky-50 text-sky-900"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                <Stethoscope className="h-3.5 w-3.5" />
+                <Stethoscope className="h-3.5 w-3.5 text-sky-600" />
                 {onlyMyPatients ? "My Schedule Only" : "Full Clinic View"}
               </button>
             )}
@@ -307,9 +309,9 @@ export function ClinicPortalShell({
             {!isDoctorOnly && (
               <button
                 onClick={() => setActiveTab("whatsapp")}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
               >
-                <Bot className="h-3.5 w-3.5" />
+                <Bot className="h-3.5 w-3.5 text-emerald-600" />
                 WhatsApp Studio
               </button>
             )}

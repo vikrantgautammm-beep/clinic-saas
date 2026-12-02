@@ -13,9 +13,9 @@ import "@fontsource/jetbrains-mono/600.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClinicFlow OS — AI WhatsApp Practice Management & Agency Suite",
+  title: "ClinicFlow OS — Practice Management & AI WhatsApp Suite",
   description:
-    "Obsidian-grade multi-tenant practice software, AI WhatsApp receptionists, and agency portal for doctors, dentists, and vets.",
+    "Clear, effortless practice software, AI WhatsApp receptionists, scheduling, and billing for doctors, clinics, dentists, and vets.",
 };
 
 export default function RootLayout({
@@ -24,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050811] font-sans text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+    <html lang="en">
+      <body className="min-h-screen bg-[#f5f8fc] font-sans text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950">
         {children}
       </body>
     </html>

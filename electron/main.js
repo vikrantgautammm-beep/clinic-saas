@@ -49,7 +49,7 @@ function createWindow() {
         : clinicSlug
         ? `ClinicFlow OS — ${clinicSlug}`
         : "ClinicFlow OS"),
-    backgroundColor: "#050811",
+    backgroundColor: isAdminArg || fileConfig.route === "/admin" ? "#050811" : "#f5f8fc",
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,

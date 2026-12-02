@@ -5,17 +5,75 @@
 @layer base {
   body {
     font-family: "Manrope", system-ui, -apple-system, sans-serif;
-    background-color: #050811;
-    color: #f1f5f9;
-  }
-  select option {
-    background-color: #0b1222;
-    color: #f8fafc;
+    background-color: #f5f8fc;
+    color: #0f172a;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* --- Daylight Clinical Glass System (Doctor / Clinic Portals) --- */
+.clinical-light-mesh {
+  background-color: #f5f8fc;
+  background-image:
+    radial-gradient(at 8% 6%, rgba(14, 165, 233, 0.08) 0px, transparent 42%),
+    radial-gradient(at 92% 8%, rgba(6, 182, 212, 0.07) 0px, transparent 40%),
+    radial-gradient(at 50% 95%, rgba(59, 130, 246, 0.05) 0px, transparent 45%);
+  color: #0f172a;
+}
+
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 4px 20px -6px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.glass-rail-light {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.glass-input-light {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+.glass-input-light:focus {
+  border-color: #0284c7;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+}
+.glass-input-light option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.bg-whatsapp-light {
+  background-color: #efeae2;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* --- Obsidian Dark System (Private Agency Admin Portal) --- */
+.obsidian-mesh {
+  background-color: #050811;
+  background-image:
+    radial-gradient(at 12% 10%, rgba(6, 182, 212, 0.14) 0px, transparent 42%),
+    radial-gradient(at 88% 12%, rgba(59, 130, 246, 0.13) 0px, transparent 40%),
+    radial-gradient(at 50% 95%, rgba(14, 116, 144, 0.12) 0px, transparent 45%);
+  color: #f1f5f9;
+}
+.obsidian-mesh select option {
+  background-color: #0b1222;
+  color: #f8fafc;
 }
 
 .glass-card {
@@ -32,13 +90,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.glass-rail {
-  background: rgba(11, 17, 32, 0.72);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 .glass-input {
   background: rgba(8, 13, 25, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.11);
@@ -50,23 +101,9 @@
   box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
 }
 
-.obsidian-mesh {
-  background-color: #050811;
-  background-image:
-    radial-gradient(at 12% 10%, rgba(6, 182, 212, 0.14) 0px, transparent 42%),
-    radial-gradient(at 88% 12%, rgba(59, 130, 246, 0.13) 0px, transparent 40%),
-    radial-gradient(at 50% 95%, rgba(14, 116, 144, 0.12) 0px, transparent 45%);
-}
-
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
   background-size: 20px 20px;
-}
-
-.bg-whatsapp-chat {
-  background-color: #0b141a;
-  background-image: radial-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px);
-  background-size: 22px 22px;
 }
 
 @media print {
