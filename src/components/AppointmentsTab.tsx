@@ -6,11 +6,12 @@ import {
   CheckCircle2,
   FileText,
   Plus,
+  Printer,
   Receipt,
-  Send,
-  Sparkles,
+  Search,
   Stethoscope,
   Trash2,
+  UserPlus,
   X,
 } from "lucide-react";
 import type { Appointment, ClinicDetail } from "@/types/clinic";
@@ -32,6 +33,7 @@ export function AppointmentsTab({
   onQuickBillFromAppointment,
 }: AppointmentsTabProps) {
   const template = getPracticeTemplate(clinic.practiceType);
+  const [dateScope, setDateScope] = useState<"TODAY" | "UPCOMING" | "ALL">("TODAY");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedDoctorFilter, setSelectedDoctorFilter] = useState<string>(
     doctorFilterId || "ALL"
@@ -39,6 +41,14 @@ export function AppointmentsTab({
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedAppt, setSelectedAppt] = useState<Appointment | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const [walkInMode, setWalkInMode] = useState<"existing" | "new">(
+    clinic.patients.length > 0 ? "existing" : "new"
+  );
+  const [patientSearch, setPatientSearch] = useState("");
+  const [newPatName, setNewPatName] = useState("");
+  const [newPatPhone, setNewPatPhone] = useState("");
+  const [newPatAge, setNewPatAge] = useState("");
 
   const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
   const [doctorId, setDoctorId] = useState(
@@ -84,18 +94,58 @@ export function AppointmentsTab({
       .finally(() => {
         if (active) setLoadingSlots(false);
       });
-    return () => {
+  return () => {
       active = false;
     };
   }, [showCreateModal, clinic.id, clinic.services, dateStr, doctorId, serviceId]);
 
+  const todayLocalKey = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+
+  const toLocalDateKey = (iso: string) => {
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  // Compute daily token numbers (#1, #2, ...) chronologically per date
+  const tokenMap = new Map<string, number>();
+  const dayCounters = new Map<string, number>();
+  [...clinic.appointments]
+    .filter((a) => a.status !== "CANCELLED")
+    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())
+    .forEach((a) => {
+      const k = toLocalDateKey(a.scheduledAt);
+      const nextNum = (dayCounters.get(k) || 0) + 1;
+      dayCounters.set(k, nextNum);
+      tokenMap.set(a.id, nextNum);
+    });
+
   const filtered = clinic.appointments.filter((a) => {
+    const apptDay = toLocalDateKey(a.scheduledAt);
+    const matchScope =
+      dateScope === "TODAY"
+        ? apptDay === todayLocalKey
+        : dateScope === "UPCOMING"
+        ? apptDay >= todayLocalKey
+        : true;
     const matchStatus = statusFilter === "ALL" ? true : a.status === statusFilter;
     const activeDoc =
       doctorFilterId ||
       (selectedDoctorFilter === "ALL" ? null : selectedDoctorFilter);
     const matchDoctor = activeDoc ? a.doctorId === activeDoc : true;
-    return matchStatus && matchDoctor;
+    return matchScope && matchStatus && matchDoctor;
+  });
+
+  const matchingPatients = clinic.patients.filter((p) => {
+    const q = patientSearch.trim().toLowerCase();
+    if (!q) return true;
+  return (
+      p.name.toLowerCase().includes(q) ||
+      p.phone.toLowerCase().includes(q) ||
+      (p.ownerName || "").toLowerCase().includes(q)
+    );
   });
 
   function showToastMsg(msg: string) {
@@ -105,16 +155,44 @@ export function AppointmentsTab({
 
   async function handleCreateAppointment(e: React.FormEvent) {
     e.preventDefault();
-    if (!patientId || !selectedSlotIso) return;
+    if (!selectedSlotIso) return;
     setSaving(true);
     setBookingError("");
     try {
+      let targetPatientId = patientId;
+      if (walkInMode === "new") {
+        if (!newPatName.trim() || !newPatPhone.trim()) {
+          setBookingError("Please enter patient name and phone number.");
+          return;
+        }
+        const patRes = await fetch(`/api/clinics/${clinic.id}/patients`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: newPatName.trim(),
+            phone: newPatPhone.trim(),
+            age: newPatAge.trim(),
+          }),
+        });
+        const patData = await patRes.json();
+        if (!patRes.ok || !patData.patient?.id) {
+          setBookingError(patData.error || "Could not create patient");
+          return;
+        }
+        targetPatientId = patData.patient.id;
+      }
+
+      if (!targetPatientId) {
+        setBookingError("Please select or add a patient.");
+        return;
+      }
+
       const selectedService = clinic.services.find((s) => s.id === serviceId);
       const res = await fetch(`/api/clinics/${clinic.id}/appointments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          patientId,
+          patientId: targetPatientId,
           doctorId: doctorId || null,
           serviceId: serviceId || null,
           scheduledAt: selectedSlotIso,
@@ -131,6 +209,11 @@ export function AppointmentsTab({
       }
       setShowCreateModal(false);
       setReason("");
+      setNewPatName("");
+      setNewPatPhone("");
+      setNewPatAge("");
+      setPatientSearch("");
+      showToastMsg("Appointment booked!");
       await onRefresh();
     } finally {
       setSaving(false);
@@ -252,6 +335,117 @@ export function AppointmentsTab({
     }
   }
 
+  function handlePrintPrescription() {
+    if (!selectedAppt) return;
+    const locationLine = [clinic.address, clinic.city].filter(Boolean).join(", ");
+    const contactLine = [clinic.phone, clinic.email].filter(Boolean).join(" · ");
+    const vitalsList = [
+      vitals.bp ? `BP: ${vitals.bp}` : "",
+      vitals.temp ? `Temp: ${vitals.temp}` : "",
+      vitals.spo2 ? `SpO2: ${vitals.spo2}` : "",
+      vitals.weight ? `Weight: ${vitals.weight}` : "",
+    ].filter(Boolean);
+
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Rx - ${selectedAppt.patient.name} - ${clinic.name}</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; font-size: 13px; line-height: 1.55; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px; }
+    .clinic-name { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; }
+    .muted { color: #475569; font-size: 12px; }
+    .doc-box { text-align: right; }
+    .doc-name { font-size: 15px; font-weight: 800; color: #0369a1; }
+    .patient-bar { display: flex; justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 14px; background: #f8fafc; margin-bottom: 16px; }
+    .vitals { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px; border: 1px dashed #94a3b8; border-radius: 6px; margin-bottom: 18px; font-size: 12px; font-weight: 600; }
+    .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 6px; }
+    .notes { margin-bottom: 20px; white-space: pre-wrap; color: #1e293b; }
+    .rx-symbol { font-size: 26px; font-weight: 800; color: #0369a1; margin-bottom: 8px; }
+    .rx-body { white-space: pre-wrap; font-size: 14px; line-height: 1.75; min-height: 220px; border-left: 3px solid #0284c7; padding-left: 14px; }
+    .footer { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #cbd5e1; padding-top: 20px; margin-top: 40px; font-size: 12px; color: #64748b; }
+    .sig { border-top: 1px solid #64748b; width: 190px; text-align: center; padding-top: 6px; font-weight: 700; color: #0f172a; margin-top: 36px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1 class="clinic-name">${clinic.name}</h1>
+      ${locationLine ? `<div class="muted">${locationLine}</div>` : ""}
+      ${contactLine ? `<div class="muted">${contactLine}</div>` : ""}
+    </div>
+    <div class="doc-box">
+      <div class="doc-name">${selectedAppt.doctor?.name || template.practitionerLabel}</div>
+      ${selectedAppt.doctor?.qualification ? `<div class="muted">${selectedAppt.doctor.qualification}</div>` : ""}
+      ${selectedAppt.doctor?.specialty ? `<div class="muted">${selectedAppt.doctor.specialty}</div>` : ""}
+    </div>
+  </div>
+
+  <div class="patient-bar">
+    <div>
+      <strong>Patient:</strong> ${selectedAppt.patient.name}
+      ${selectedAppt.patient.age ? ` (${selectedAppt.patient.age}y)` : ""}
+      ${selectedAppt.patient.gender ? ` · ${selectedAppt.patient.gender}` : ""}
+      <div class="muted">Phone: ${selectedAppt.patient.phone}</div>
+    </div>
+    <div style="text-align:right;">
+      <strong>Date:</strong> ${formatDateTime(selectedAppt.scheduledAt)}
+      ${tokenMap.get(selectedAppt.id) ? `<div class="muted">Token #${tokenMap.get(selectedAppt.id)}</div>` : ""}
+    </div>
+  </div>
+
+  ${vitalsList.length > 0 ? `<div class="vitals">${vitalsList.map((v) => `<span>${v}</span>`).join(" · ")}</div>` : ""}
+
+  ${clinicalNotes.trim() ? `<div class="section-title">Clinical Findings / Diagnosis</div><div class="notes">${clinicalNotes}</div>` : ""}
+
+  <div class="rx-symbol">℞</div>
+  <div class="rx-body">${prescription || "Follow general care advice."}</div>
+
+  <div class="footer">
+    <div>Get well soon · ${clinic.name}</div>
+    <div class="sig">${selectedAppt.doctor?.name || "Doctor Signature"}</div>
+  </div>
+</body>
+</html>`;
+
+    const printWin = window.open("", "_blank", "width=900,height=1000");
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => printWin.print(), 250);
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.left = "-9999px";
+    iframe.style.top = "0";
+    iframe.style.width = "794px";
+    iframe.style.height = "1123px";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      return;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) document.body.removeChild(iframe);
+      }, 1500);
+    }, 250);
+  }
+
   return (
     <div className="space-y-5">
       {toast && (
@@ -262,6 +456,28 @@ export function AppointmentsTab({
 
       <div className="glass-card-light flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-2xl border border-slate-200 bg-slate-100 p-0.5">
+            {(
+              [
+                { id: "TODAY", label: "Today's Queue" },
+                { id: "UPCOMING", label: "Upcoming" },
+                { id: "ALL", label: "All Visits" },
+              ] as const
+            ).map((sc) => (
+              <button
+                key={sc.id}
+                onClick={() => setDateScope(sc.id)}
+                className={`rounded-xl px-3 py-1 text-xs font-bold transition ${
+                  dateScope === sc.id
+                    ? "bg-white text-sky-800 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+
           {["ALL", "SCHEDULED", "CHECKED_IN", "COMPLETED", "CANCELLED"].map(
             (st) => (
               <button
@@ -336,6 +552,11 @@ export function AppointmentsTab({
                   <tr key={appt.id} className="transition hover:bg-sky-50/40">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2 text-slate-900">
+                        {tokenMap.get(appt.id) && (
+                          <span className="rounded-lg bg-sky-100 px-1.5 py-0.5 font-mono text-[11px] font-extrabold text-sky-800">
+                            #{tokenMap.get(appt.id)}
+                          </span>
+                        )}
                         <Calendar className="h-4 w-4 text-sky-600" />
                         <span className="tabular-nums text-xs font-bold">
                           {formatDateTime(appt.scheduledAt)}
@@ -446,35 +667,108 @@ export function AppointmentsTab({
               </button>
             </div>
 
-            {clinic.patients.length === 0 ? (
-              <p className="text-sm text-rose-600">
-                Please add a {template.patientLabel.toLowerCase()} first.
-              </p>
-            ) : (
-              <form onSubmit={handleCreateAppointment} className="space-y-4">
-                {bookingError && (
-                  <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
-                    {bookingError}
+            <form onSubmit={handleCreateAppointment} className="space-y-4">
+              {bookingError && (
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                  {bookingError}
+                </div>
+              )}
+
+              <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-800">
+                    {template.patientLabel}
+                  </span>
+                  <div className="flex rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setWalkInMode("existing")}
+                      className={`rounded-lg px-2.5 py-1 transition ${
+                        walkInMode === "existing"
+                          ? "bg-sky-600 text-white"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Existing {template.patientLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWalkInMode("new")}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                        walkInMode === "new"
+                          ? "bg-emerald-600 text-white"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <UserPlus className="h-3 w-3" />
+                      Quick New Walk-In
+                    </button>
+                  </div>
+                </div>
+
+                {walkInMode === "existing" ? (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={patientSearch}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPatientSearch(val);
+                          const match = clinic.patients.find(
+                            (p) =>
+                              p.name.toLowerCase().includes(val.trim().toLowerCase()) ||
+                              p.phone.includes(val.trim())
+                          );
+                          if (match) setPatientId(match.id);
+                        }}
+                        placeholder="Search by name or phone number..."
+                        className="glass-input-light w-full rounded-xl py-1.5 pl-8 pr-3 text-xs"
+                      />
+                    </div>
+                    <select
+                      value={patientId}
+                      onChange={(e) => setPatientId(e.target.value)}
+                      className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
+                      required
+                    >
+                      {matchingPatients.length === 0 ? (
+                        <option value="">No match — switch to Quick New Walk-In</option>
+                      ) : (
+                        matchingPatients.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} {p.ownerName ? `(Owner: ${p.ownerName})` : ""} · {p.phone}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <input
+                      required
+                      value={newPatName}
+                      onChange={(e) => setNewPatName(e.target.value)}
+                      placeholder={`${template.patientLabel} Name *`}
+                      className="glass-input-light rounded-xl px-3 py-2 text-xs"
+                    />
+                    <input
+                      required
+                      value={newPatPhone}
+                      onChange={(e) => setNewPatPhone(e.target.value)}
+                      placeholder="Phone Number *"
+                      className="glass-input-light rounded-xl px-3 py-2 text-xs"
+                    />
+                    <input
+                      value={newPatAge}
+                      onChange={(e) => setNewPatAge(e.target.value)}
+                      placeholder="Age (opt)"
+                      className="glass-input-light rounded-xl px-3 py-2 text-xs"
+                    />
                   </div>
                 )}
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    {template.patientLabel}
-                  </label>
-                  <select
-                    value={patientId}
-                    onChange={(e) => setPatientId(e.target.value)}
-                    className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
-                    required
-                  >
-                    {clinic.patients.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} {p.ownerName ? `(Owner: ${p.ownerName})` : ""} · {p.phone}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
@@ -544,7 +838,7 @@ export function AppointmentsTab({
                       const isPicked = selectedSlotIso === slot.iso;
                       const isPast = slot.reason === "PAST";
                       const disabled = isPast || (!slot.available && !forceOverride);
-                      return (
+  return (
                         <button
                           key={slot.iso}
                           type="button"
@@ -620,7 +914,6 @@ export function AppointmentsTab({
                   </button>
                 </div>
               </form>
-            )}
           </div>
         </div>
       )}
@@ -757,9 +1050,47 @@ export function AppointmentsTab({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  Digital Prescription (Rx)
-                </label>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Digital Prescription (Rx)
+                  </label>
+                  <span className="text-[10px] font-semibold text-slate-400">
+                    1-click templates:
+                  </span>
+                </div>
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  {[
+                    {
+                      label: "+ Viral / Fever",
+                      text: "1. Tab Paracetamol 650mg — 1 tab SOS for fever/pain\n2. Tab Cetirizine 10mg — 1 tab at night x 5 days",
+                    },
+                    {
+                      label: "+ ENT / Throat",
+                      text: "1. Warm saline gargles 3 times daily\n2. Cap Amoxycillin-Clav 625mg — 1 tab BD after food x 5 days",
+                    },
+                    {
+                      label: "+ Acidity / Gastric",
+                      text: "1. Cap Pantoprazole 40mg — 1 cap empty stomach morning x 7 days\n2. Syp Antacid 2 tsp after meals",
+                    },
+                    {
+                      label: "+ Follow-up 5d",
+                      text: "Review after 5 days with reports. Drink plenty of fluids.",
+                    },
+                  ].map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() =>
+                        setPrescription((prev) =>
+                          prev.trim() ? `${prev.trim()}\n${chip.text}` : chip.text
+                        )
+                      }
+                      className="rounded-lg border border-sky-200 bg-sky-50 px-2 py-1 text-[10px] font-bold text-sky-800 hover:bg-sky-100"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
                 <textarea
                   rows={5}
                   value={prescription}
@@ -771,6 +1102,14 @@ export function AppointmentsTab({
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePrintPrescription}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Print Rx (A4)
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

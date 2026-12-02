@@ -35,6 +35,7 @@ export function BillingTab({
   const [toast, setToast] = useState<string | null>(null);
 
   const [patientId, setPatientId] = useState(clinic.patients[0]?.id || "");
+  const [patientQuery, setPatientQuery] = useState("");
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
   const [items, setItems] = useState<Array<{ name: string; qty: number; unitPrice: number }>>([
     {
@@ -556,19 +557,45 @@ export function BillingTab({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-slate-700">
-                      {template.patientLabel}
+                      {template.patientLabel} (Search Name / Phone)
                     </label>
+                    <input
+                      type="text"
+                      value={patientQuery}
+                      onChange={(e) => {
+                        const q = e.target.value;
+                        setPatientQuery(q);
+                        const match = clinic.patients.find(
+                          (p) =>
+                            p.name.toLowerCase().includes(q.trim().toLowerCase()) ||
+                            p.phone.includes(q.trim())
+                        );
+                        if (match) setPatientId(match.id);
+                      }}
+                      placeholder="Type name or phone..."
+                      className="glass-input-light mb-1.5 w-full rounded-xl px-3 py-1.5 text-xs"
+                    />
                     <select
                       value={patientId}
                       onChange={(e) => setPatientId(e.target.value)}
                       className="glass-input-light w-full rounded-xl px-3 py-2 text-sm"
                       required
                     >
-                      {clinic.patients.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} {p.ownerName ? `(${p.ownerName})` : ""}
-                        </option>
-                      ))}
+                      {clinic.patients
+                        .filter((p) => {
+                          const q = patientQuery.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            p.name.toLowerCase().includes(q) ||
+                            p.phone.includes(q) ||
+                            (p.ownerName || "").toLowerCase().includes(q)
+                          );
+                        })
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} {p.ownerName ? `(${p.ownerName})` : ""} · {p.phone}
+                          </option>
+                        ))}
                     </select>
                   </div>
 
