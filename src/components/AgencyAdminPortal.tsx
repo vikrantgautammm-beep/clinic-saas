@@ -298,9 +298,10 @@ export function AgencyAdminPortal({
                 setShowAdminPwdModal(true);
               }}
               title="Change Admin Password"
-              className="rounded-2xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 hover:text-white"
             >
-              <Lock className="h-4 w-4" />
+              <Lock className="h-3.5 w-3.5 text-cyan-300" />
+              <span className="hidden sm:inline">Admin Password</span>
             </button>
             <button
               onClick={() => setShowOnboardModal(true)}

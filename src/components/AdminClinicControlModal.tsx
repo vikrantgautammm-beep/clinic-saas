@@ -76,6 +76,8 @@ export function AdminClinicControlModal({
   const [usrPwd, setUsrPwd] = useState("doctor123");
   const [usrRole, setUsrRole] = useState<"CLINIC_ADMIN" | "DOCTOR" | "STAFF">("DOCTOR");
   const [usrDocId, setUsrDocId] = useState("");
+  const [resetUserId, setResetUserId] = useState<string | null>(null);
+  const [resetUserPwd, setResetUserPwd] = useState("");
 
   // Add Patient
   const [patName, setPatName] = useState("");
@@ -253,16 +255,22 @@ export function AdminClinicControlModal({
     }
   }
 
-  async function handleResetUserPassword(userId: string, userEmail: string) {
-    const newPassword = prompt(`Enter new password for ${userEmail}:`, "clinic123");
-    if (!newPassword) return;
-    const res = await fetch(`/api/clinics/${clinicSummary.id}/users`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: userId, newPassword }),
-    });
-    if (res.ok) {
-      notify(`Password updated for ${userEmail}`);
+  async function handleSaveUserPassword(userId: string, userEmail: string) {
+    if (!resetUserPwd.trim() || resetUserPwd.trim().length < 4) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/clinics/${clinicSummary.id}/users`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: userId, newPassword: resetUserPwd.trim() }),
+      });
+      if (res.ok) {
+        setResetUserId(null);
+        setResetUserPwd("");
+        notify(`Password updated for ${userEmail}`);
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -775,14 +783,48 @@ export function AdminClinicControlModal({
                           </div>
                           <div className="text-xs text-slate-400">{u.email}</div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => handleResetUserPassword(u.id, u.email)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-white/10"
-                          >
-                            <KeyRound className="h-3.5 w-3.5" />
-                            Reset Pwd
-                          </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {resetUserId === u.id ? (
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                value={resetUserPwd}
+                                onChange={(e) => setResetUserPwd(e.target.value)}
+                                placeholder="New password"
+                                className="glass-input w-36 rounded-xl px-2.5 py-1.5 text-xs"
+                              />
+                              <button
+                                type="button"
+                                disabled={saving || resetUserPwd.trim().length < 4}
+                                onClick={() => handleSaveUserPassword(u.id, u.email)}
+                                className="rounded-xl bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setResetUserId(null);
+                                  setResetUserPwd("");
+                                }}
+                                className="rounded-xl border border-white/15 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResetUserId(u.id);
+                                setResetUserPwd("");
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-white/10"
+                            >
+                              <KeyRound className="h-3.5 w-3.5" />
+                              Change Password
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDeleteUser(u.id, u.email)}
                             className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-2 text-rose-300 hover:bg-rose-500/20"
