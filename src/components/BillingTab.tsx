@@ -15,6 +15,7 @@ import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 interface BillingTabProps {
   clinic: ClinicDetail;
+  hideRevenue?: boolean;
   prefillAppointmentId: string | null;
   onClearPrefill: () => void;
   onRefresh: () => Promise<void>;
@@ -22,6 +23,7 @@ interface BillingTabProps {
 
 export function BillingTab({
   clinic,
+  hideRevenue = false,
   prefillAppointmentId,
   onClearPrefill,
   onRefresh,
@@ -384,24 +386,16 @@ export function BillingTab({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="glass-card-light rounded-3xl p-5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Collected Revenue
+      {hideRevenue ? (
+        <div className="glass-card-light flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-teal-700">
+              Front Desk Billing Counter
+            </div>
+            <p className="text-xs text-slate-500">
+              Generate patient bills, collect payments, and print A4 receipts
+            </p>
           </div>
-          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-emerald-700">
-            {formatCurrency(paidTotal, clinic.currency)}
-          </div>
-        </div>
-        <div className="glass-card-light rounded-3xl p-5">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Pending Dues
-          </div>
-          <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-amber-600">
-            {formatCurrency(pendingTotal, clinic.currency)}
-          </div>
-        </div>
-        <div className="glass-card-light flex items-center justify-end rounded-3xl p-5">
           <button
             onClick={() => {
               if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
@@ -413,7 +407,38 @@ export function BillingTab({
             Generate New Bill
           </button>
         </div>
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="glass-card-light rounded-3xl p-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Collected Revenue
+            </div>
+            <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-emerald-700">
+              {formatCurrency(paidTotal, clinic.currency)}
+            </div>
+          </div>
+          <div className="glass-card-light rounded-3xl p-5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Pending Dues
+            </div>
+            <div className="font-display mt-1.5 text-3xl font-semibold tabular-nums text-amber-600">
+              {formatCurrency(pendingTotal, clinic.currency)}
+            </div>
+          </div>
+          <div className="glass-card-light flex items-center justify-end rounded-3xl p-5">
+            <button
+              onClick={() => {
+                if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
+                setShowCreateModal(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-sky-600/20"
+            >
+              <Plus className="h-4 w-4" />
+              Generate New Bill
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Invoices Table */}
       <div className="glass-card-light overflow-hidden rounded-3xl">

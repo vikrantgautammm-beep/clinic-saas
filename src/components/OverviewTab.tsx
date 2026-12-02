@@ -86,6 +86,7 @@ export function OverviewTab({
   const greetingName = currentUser.name.split(" ").slice(0, 2).join(" ");
 
   const isAgencyAdmin = currentUser.role === "AGENCY_ADMIN";
+  const isStaff = currentUser.role === "STAFF";
 
   return (
     <div className="space-y-6">
@@ -94,6 +95,8 @@ export function OverviewTab({
         className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 ${
           isAgencyAdmin
             ? "border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white shadow-xl"
+            : isStaff
+            ? "border border-teal-200/80 bg-gradient-to-r from-teal-50/90 via-white to-emerald-50/70 shadow-sm"
             : "glass-card-light"
         }`}
       >
@@ -105,12 +108,24 @@ export function OverviewTab({
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold ${
                 isAgencyAdmin
                   ? "border border-cyan-400/30 bg-cyan-500/15 text-cyan-300"
+                  : isStaff
+                  ? "border border-teal-200 bg-teal-100/70 text-teal-800"
                   : "border border-sky-200 bg-sky-50 text-sky-800"
               }`}
             >
-              <Stethoscope className={`h-3.5 w-3.5 ${isAgencyAdmin ? "text-cyan-300" : "text-sky-600"}`} />
+              <Stethoscope
+                className={`h-3.5 w-3.5 ${
+                  isAgencyAdmin
+                    ? "text-cyan-300"
+                    : isStaff
+                    ? "text-teal-700"
+                    : "text-sky-600"
+                }`}
+              />
               {isAgencyAdmin
                 ? `Agency Admin Inspection · ${clinic.planTier} Plan`
+                : isStaff
+                ? `Front Desk & Reception · ${clinic.name}`
                 : doctorFilterId
                 ? `Doctor Workspace · ${currentUser.doctor?.specialty || template.practitionerLabel}`
                 : `${template.label} Operations`}
@@ -166,22 +181,41 @@ export function OverviewTab({
           </p>
         </div>
 
-        <div className="glass-card-light rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Collected Revenue
-            </span>
-            <span className="rounded-xl border border-indigo-200 bg-indigo-50 p-2 text-indigo-700">
-              <IndianRupee className="h-4 w-4" />
-            </span>
+        {!isStaff ? (
+          <div className="glass-card-light rounded-3xl p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Collected Revenue
+              </span>
+              <span className="rounded-xl border border-indigo-200 bg-indigo-50 p-2 text-indigo-700">
+                <IndianRupee className="h-4 w-4" />
+              </span>
+            </div>
+            <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-slate-900">
+              {formatCurrency(paidRevenue, clinic.currency)}
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              {formatCurrency(pendingRevenue, clinic.currency)} pending dues
+            </p>
           </div>
-          <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-            {formatCurrency(paidRevenue, clinic.currency)}
+        ) : (
+          <div className="glass-card-light rounded-3xl p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Waiting Queue
+              </span>
+              <span className="rounded-xl border border-teal-200 bg-teal-50 p-2 text-teal-700">
+                <Clock className="h-4 w-4" />
+              </span>
+            </div>
+            <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-slate-900">
+              {scopedAppointments.filter((a) => a.status === "CHECKED_IN").length}
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              {scopedAppointments.filter((a) => a.status === "SCHEDULED").length} scheduled today
+            </p>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
-            {formatCurrency(pendingRevenue, clinic.currency)} pending dues
-          </p>
-        </div>
+        )}
 
         <div className="glass-card-light rounded-3xl p-5">
           <div className="flex items-center justify-between">

@@ -114,12 +114,13 @@ export function ClinicPortalShell({
     onlyMyPatients && currentUser.doctorId ? currentUser.doctorId : null;
 
   const isDoctorOnly = currentUser.role === "DOCTOR";
+  const isStaff = currentUser.role === "STAFF";
   const navItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "appointments", label: isDoctorOnly ? "My Schedule" : "Appointments", icon: Calendar },
     { id: "patients", label: template.patientPluralLabel, icon: Users },
-    { id: "billing", label: "Billing", icon: Receipt },
-    ...(!isDoctorOnly
+    { id: "billing", label: isStaff ? "Front Desk Billing" : "Billing", icon: Receipt },
+    ...(!isDoctorOnly && !isStaff
       ? [{ id: "setup", label: "Team & Setup", icon: Settings }]
       : []),
   ];
@@ -311,13 +312,14 @@ export function ClinicPortalShell({
           {activeTab === "billing" && (
             <BillingTab
               clinic={clinicDetail}
+              hideRevenue={isStaff}
               prefillAppointmentId={prefillAppointmentId}
               onClearPrefill={() => setPrefillAppointmentId(null)}
               onRefresh={() => refreshActiveClinic()}
             />
           )}
 
-          {activeTab === "setup" && !isDoctorOnly && (
+          {activeTab === "setup" && !isDoctorOnly && !isStaff && (
             <ClinicSetupTab
               clinic={clinicDetail}
               onRefresh={() => refreshActiveClinic()}
