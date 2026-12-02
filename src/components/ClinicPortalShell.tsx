@@ -16,6 +16,7 @@ import {
   Radio,
   Receipt,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Stethoscope,
   Users,
@@ -207,31 +208,67 @@ export function ClinicPortalShell({
     </div>
   );
 
-  if (clinicDetail.setupStatus === "SUSPENDED" && currentUser.role !== "AGENCY_ADMIN") {
+  const isPaused = clinicDetail.setupStatus === "PAUSED";
+  const isSuspended = clinicDetail.setupStatus === "SUSPENDED";
+
+  if ((isPaused || isSuspended) && currentUser.role !== "AGENCY_ADMIN") {
     return (
       <div className="clinical-light-mesh flex min-h-screen items-center justify-center p-6 text-slate-900">
         <div className="glass-card-light w-full max-w-lg rounded-3xl p-8 text-center shadow-xl space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600">
-            <AlertTriangle className="h-7 w-7" />
+          <div
+            className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${
+              isSuspended
+                ? "border-rose-200 bg-rose-50 text-rose-600"
+                : "border-amber-200 bg-amber-50 text-amber-600"
+            }`}
+          >
+            {isSuspended ? (
+              <ShieldAlert className="h-7 w-7" />
+            ) : (
+              <AlertTriangle className="h-7 w-7" />
+            )}
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-rose-700">
-              Account Temporarily Paused
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                isSuspended
+                  ? "border-rose-200 bg-rose-50 text-rose-700"
+                  : "border-amber-200 bg-amber-50 text-amber-800"
+              }`}
+            >
+              {isSuspended ? "Account Suspended" : "Account Temporarily Paused"}
             </div>
             <h1 className="font-display text-2xl font-semibold text-slate-900">
               {clinicDetail.name}
             </h1>
             <p className="text-sm leading-relaxed text-slate-600">
-              Your clinic workspace is temporarily paused due to pending subscription renewal
-              ({clinicDetail.planTier} Plan). All your patient records, appointments, and billing
-              history remain <strong>100% safe</strong>.
+              {isSuspended ? (
+                <>
+                  This clinic account has been <strong>suspended</strong> by the software
+                  administrator. Access to patient records, scheduling, and billing is
+                  currently restricted.
+                </>
+              ) : (
+                <>
+                  Your clinic workspace is <strong>temporarily paused</strong> due to pending
+                  subscription renewal ({clinicDetail.planTier} Plan). All your patient records,
+                  appointments, and billing history remain <strong>100% safe</strong>.
+                </>
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-            Please contact your software administrator to clear the pending fee and reactivate
-            immediate access for your doctors and staff.
+          <div
+            className={`rounded-2xl border p-4 text-xs ${
+              isSuspended
+                ? "border-rose-200 bg-rose-50/60 text-rose-800"
+                : "border-amber-200 bg-amber-50/60 text-amber-900"
+            }`}
+          >
+            {isSuspended
+              ? "Please contact your software administrator or support team to review and restore your account."
+              : "Please clear the pending subscription fee and notify your administrator to reactivate immediate access."}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -284,9 +321,18 @@ export function ClinicPortalShell({
                 Agency Admin Mode
               </span>
               <span className="text-slate-200">Inspecting {clinicDetail.name}</span>
-              {clinicDetail.setupStatus === "SUSPENDED" && (
-                <span className="rounded-md border border-rose-400/40 bg-rose-500/25 px-2 py-0.5 text-[10px] font-extrabold text-rose-200">
-                  PAUSED FOR CLINIC USERS
+              {(clinicDetail.setupStatus === "PAUSED" ||
+                clinicDetail.setupStatus === "SUSPENDED") && (
+                <span
+                  className={`rounded-md border px-2 py-0.5 text-[10px] font-extrabold ${
+                    clinicDetail.setupStatus === "SUSPENDED"
+                      ? "border-rose-400/40 bg-rose-500/25 text-rose-200"
+                      : "border-amber-400/40 bg-amber-500/25 text-amber-200"
+                  }`}
+                >
+                  {clinicDetail.setupStatus === "SUSPENDED"
+                    ? "SUSPENDED FOR CLINIC USERS"
+                    : "PAUSED FOR CLINIC USERS"}
                 </span>
               )}
             </span>

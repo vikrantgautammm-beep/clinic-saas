@@ -527,7 +527,8 @@ export function AdminClinicControlModal({
                       >
                         <option value="ACTIVE" className="bg-slate-900">ACTIVE</option>
                         <option value="TRIAL" className="bg-slate-900">TRIAL</option>
-                        <option value="SUSPENDED" className="bg-slate-900">SUSPENDED</option>
+                        <option value="PAUSED" className="bg-slate-900">PAUSED (Fees Pending)</option>
+                        <option value="SUSPENDED" className="bg-slate-900">SUSPENDED (Restricted)</option>
                       </select>
                     </div>
                     <div>
