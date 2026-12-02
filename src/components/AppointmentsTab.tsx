@@ -335,22 +335,40 @@ export function AppointmentsTab({
     }
   }
 
-  function handlePrintPrescription() {
-    if (!selectedAppt) return;
+  function handlePrintPrescription(targetAppt?: Appointment) {
+    const appt = targetAppt || selectedAppt;
+    if (!appt) return;
+    let activeVitals = vitals;
+    if (targetAppt) {
+      try {
+        const parsed = JSON.parse(targetAppt.vitalsJson || "{}");
+        activeVitals = {
+          bp: parsed.bp || "",
+          temp: parsed.temp || "",
+          spo2: parsed.spo2 || "",
+          weight: parsed.weight || "",
+        };
+      } catch {
+        activeVitals = { bp: "", temp: "", spo2: "", weight: "" };
+      }
+    }
+    const activeNotes = targetAppt ? targetAppt.clinicalNotes || "" : clinicalNotes;
+    const activeRx = targetAppt ? targetAppt.prescription || "" : prescription;
+
     const locationLine = [clinic.address, clinic.city].filter(Boolean).join(", ");
     const contactLine = [clinic.phone, clinic.email].filter(Boolean).join(" · ");
     const vitalsList = [
-      vitals.bp ? `BP: ${vitals.bp}` : "",
-      vitals.temp ? `Temp: ${vitals.temp}` : "",
-      vitals.spo2 ? `SpO2: ${vitals.spo2}` : "",
-      vitals.weight ? `Weight: ${vitals.weight}` : "",
+      activeVitals.bp ? `BP: ${activeVitals.bp}` : "",
+      activeVitals.temp ? `Temp: ${activeVitals.temp}` : "",
+      activeVitals.spo2 ? `SpO2: ${activeVitals.spo2}` : "",
+      activeVitals.weight ? `Weight: ${activeVitals.weight}` : "",
     ].filter(Boolean);
 
     const html = `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Rx - ${selectedAppt.patient.name} - ${clinic.name}</title>
+  <title>Rx - ${appt.patient.name} - ${clinic.name}</title>
   <style>
     @page { size: A4 portrait; margin: 12mm; }
     * { box-sizing: border-box; }
@@ -378,35 +396,35 @@ export function AppointmentsTab({
       ${contactLine ? `<div class="muted">${contactLine}</div>` : ""}
     </div>
     <div class="doc-box">
-      <div class="doc-name">${selectedAppt.doctor?.name || template.practitionerLabel}</div>
-      ${selectedAppt.doctor?.qualification ? `<div class="muted">${selectedAppt.doctor.qualification}</div>` : ""}
-      ${selectedAppt.doctor?.specialty ? `<div class="muted">${selectedAppt.doctor.specialty}</div>` : ""}
+      <div class="doc-name">${appt.doctor?.name || template.practitionerLabel}</div>
+      ${appt.doctor?.qualification ? `<div class="muted">${appt.doctor.qualification}</div>` : ""}
+      ${appt.doctor?.specialty ? `<div class="muted">${appt.doctor.specialty}</div>` : ""}
     </div>
   </div>
 
   <div class="patient-bar">
     <div>
-      <strong>Patient:</strong> ${selectedAppt.patient.name}
-      ${selectedAppt.patient.age ? ` (${selectedAppt.patient.age}y)` : ""}
-      ${selectedAppt.patient.gender ? ` · ${selectedAppt.patient.gender}` : ""}
-      <div class="muted">Phone: ${selectedAppt.patient.phone}</div>
+      <strong>Patient:</strong> ${appt.patient.name}
+      ${appt.patient.age ? ` (${appt.patient.age}y)` : ""}
+      ${appt.patient.gender ? ` · ${appt.patient.gender}` : ""}
+      <div class="muted">Phone: ${appt.patient.phone}</div>
     </div>
     <div style="text-align:right;">
-      <strong>Date:</strong> ${formatDateTime(selectedAppt.scheduledAt)}
-      ${tokenMap.get(selectedAppt.id) ? `<div class="muted">Token #${tokenMap.get(selectedAppt.id)}</div>` : ""}
+      <strong>Date:</strong> ${formatDateTime(appt.scheduledAt)}
+      ${tokenMap.get(appt.id) ? `<div class="muted">Token #${tokenMap.get(appt.id)}</div>` : ""}
     </div>
   </div>
 
   ${vitalsList.length > 0 ? `<div class="vitals">${vitalsList.map((v) => `<span>${v}</span>`).join(" · ")}</div>` : ""}
 
-  ${clinicalNotes.trim() ? `<div class="section-title">Clinical Findings / Diagnosis</div><div class="notes">${clinicalNotes}</div>` : ""}
+  ${activeNotes.trim() ? `<div class="section-title">Clinical Findings / Diagnosis</div><div class="notes">${activeNotes}</div>` : ""}
 
   <div class="rx-symbol">℞</div>
-  <div class="rx-body">${prescription || "Follow general care advice."}</div>
+  <div class="rx-body">${activeRx || "Follow general care advice."}</div>
 
   <div class="footer">
     <div>Get well soon · ${clinic.name}</div>
-    <div class="sig">${selectedAppt.doctor?.name || "Doctor Signature"}</div>
+    <div class="sig">${appt.doctor?.name || "Doctor Signature"}</div>
   </div>
 </body>
 </html>`;
@@ -620,7 +638,15 @@ export function AppointmentsTab({
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
                           <FileText className="h-3.5 w-3.5" />
-                          Consult
+                          Consult / Rx
+                        </button>
+                        <button
+                          onClick={() => handlePrintPrescription(appt)}
+                          title="Print Prescription (A4)"
+                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          Rx
                         </button>
                         <button
                           onClick={() => onQuickBillFromAppointment(appt.id)}
@@ -936,12 +962,22 @@ export function AppointmentsTab({
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedAppt(null)}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePrintPrescription()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print Rx
+                </button>
+                <button
+                  onClick={() => setSelectedAppt(null)}
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSaveNotes} className="space-y-5">
@@ -1104,7 +1140,7 @@ export function AppointmentsTab({
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={handlePrintPrescription}
+                    onClick={() => handlePrintPrescription()}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
                   >
                     <Printer className="h-3.5 w-3.5" />
