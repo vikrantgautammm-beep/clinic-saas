@@ -268,24 +268,48 @@ Respond ONLY with valid JSON matching this schema:
         .replace(/\s*```$/i, "")
         .trim();
       const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      const candidate = jsonMatch ? jsonMatch[0] : cleaned;
       try {
-        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned) as GeminiStructuredResponse;
+        const parsed = JSON.parse(candidate) as GeminiStructuredResponse;
         if (parsed && parsed.reply) return { data: parsed, provider: providerLabel };
       } catch {
-        // If model replied conversationally without JSON wrapper, still use its real intelligent reply!
-        if (!cleaned.startsWith("{") && cleaned.length > 3) {
-          return {
-            data: {
-              intent: "GENERAL_QUERY",
-              action: "REPLY",
-              reply: cleaned,
-              shouldBook: false,
-            },
-            provider: providerLabel,
-          };
+        // Handle literal newlines inside JSON string values (common with Llama 3.3)
+        try {
+          const sanitized = candidate.replace(/\r?\n/g, "\\n");
+          const parsed2 = JSON.parse(sanitized) as GeminiStructuredResponse;
+          if (parsed2 && parsed2.reply) {
+            return {
+              data: { ...parsed2, reply: parsed2.reply.replace(/\\n/g, "\n") },
+              provider: providerLabel,
+            };
+          }
+        } catch {
+          const replyMatch = candidate.match(/"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"(?:shouldBook|slotISO|action|intent|doctorName)/);
+          if (replyMatch?.[1]) {
+            return {
+              data: {
+                intent: "GENERAL_QUERY",
+                action: "REPLY",
+                reply: replyMatch[1].replace(/\\n/g, "\n").trim(),
+                shouldBook: false,
+              },
+              provider: providerLabel,
+            };
+          }
+          if (!cleaned.startsWith("{") && cleaned.length > 3) {
+            return {
+              data: {
+                intent: "GENERAL_QUERY",
+                action: "REPLY",
+                reply: cleaned,
+                shouldBook: false,
+              },
+              provider: providerLabel,
+            };
+          }
         }
       }
-      return { data: null, provider: providerLabel, error: `${providerLabel} JSON missing reply` };
+      return { data: null, provider: providerLabel, error: `${providerLabel} JSON parse failed` };
     } catch (err) {
       return {
         data: null,
