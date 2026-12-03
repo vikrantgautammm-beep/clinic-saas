@@ -21,6 +21,10 @@ import {
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
 import { BrandBackdrop } from "@/components/BrandBackdrop";
 import { MultiDeviceWalkthrough } from "@/components/MultiDeviceWalkthrough";
+import {
+  VikraftBeforeAfterComparison,
+  VikraftRoiCalculator,
+} from "@/components/VikraftRoiAndComparison";
 
 export default function HomePage() {
   return (
@@ -245,6 +249,12 @@ export default function HomePage() {
 
       {/* Windows (.exe) + Mobile Live Sync & Interactive Walkthrough */}
       <MultiDeviceWalkthrough />
+
+      {/* Interactive ROI / Time-Saved Calculator */}
+      <VikraftRoiCalculator />
+
+      {/* Before vs After VIKRAFT Comparison */}
+      <VikraftBeforeAfterComparison />
 
       {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
