@@ -60,7 +60,7 @@ function hasExplicitTime(text: string): boolean {
 }
 
 function isHinglishMessage(text: string): boolean {
-  return /\b(hai|hain|karni|karna|chahiye|baje|aaj|kal|parso|shaam|subah|kitna|kitni|kab|kahan|kaise|milega|milegi|namaste|ji|haan|nahi|nhi|mera|meri|mujhe|batao|btao|krni|krna|dikha|dikhao)\b/i.test(
+  return /\b(hai|hain|karni|karna|chahiye|chaiye|chahie|baje|bje|bj|aaj|kal|parso|shaam|sham|subah|kitna|kitni|kab|kahan|kaise|milega|milegi|namaste|ji|haan|nahi|nhi|mera|meri|mujhe|batao|btao|bta|krni|krna|krdo|dikha|dikhao|dijiye|kya|kyu|abhi)\b/i.test(
     text
   );
 }
@@ -129,17 +129,42 @@ function formatTonePrefix(tone: string, contactName: string): string {
 
 interface GeminiStructuredResponse {
   intent: string;
+  action?: "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL";
   reply: string;
   shouldBook?: boolean;
   slotISO?: string;
+  targetAppointmentId?: string;
   doctorName?: string;
   serviceName?: string;
+}
+
+function summarizeSlotsByWindow(slots: Array<{ label: string; iso: string; available: boolean }>): string {
+  const free = slots.filter((s) => s.available);
+  if (free.length === 0) return "No free slots left";
+  const morning: string[] = [];
+  const afternoon: string[] = [];
+  const evening: string[] = [];
+  for (const s of free) {
+    const istHour = new Date(new Date(s.iso).getTime() + IST_OFFSET_MS).getUTCHours();
+    const item = `${s.label} [${s.iso}]`;
+    if (istHour < 12) morning.push(item);
+    else if (istHour < 16) afternoon.push(item);
+    else evening.push(item);
+  }
+  const parts: string[] = [];
+  if (morning.length) parts.push(`Morning: ${morning.join(", ")}`);
+  if (afternoon.length) parts.push(`Afternoon: ${afternoon.join(", ")}`);
+  if (evening.length) parts.push(`Evening: ${evening.join(", ")}`);
+  return parts.join(" | ");
 }
 
 async function tryGeminiStructuredReply(params: {
   apiKey: string;
   systemPrompt: string;
   tone: string;
+  nowIstText: string;
+  patientName: string;
+  existingAppointments: string;
   clinicSummary: string;
   freeSlotsSummary: string;
   history: string;
@@ -150,15 +175,26 @@ async function tryGeminiStructuredReply(params: {
   const prompt = `
 ${params.systemPrompt}
 Tone: ${params.tone}.
-Language & Style Rules:
-- Reply like a warm, polite, natural human clinic receptionist chatting on WhatsApp (short 1-3 sentences, never robotic or repetitive).
-- NEVER start with "Namaste" or repeat greetings if Recent Conversation already has a greeting from AI_AGENT.
-- If the patient writes in Hindi/Hinglish, reply in natural Hinglish. If they write in English, reply in warm conversational English.
-- Answer ANY general question, follow-up, or casual remark naturally — do NOT repeat canned bullet menus.
-- IMPORTANT: Set "shouldBook": true ONLY when the patient has clearly given a specific day and time (e.g., "today 6:30 pm", "kal 11 baje"). If they just say "appointment book karni hai" without a time, set "shouldBook": false and politely ask which day and time works best while sharing 2-3 available free slots.
+Current Date & Time (IST): ${params.nowIstText}
+Patient Name: ${params.patientName}
+
+Conversation & Understanding Rules:
+- Understand the patient's REAL intent across English, Hindi, and Hinglish (including typos, casual phrasing like "kal sham 6 bje", "aaj milenge kya doc", "mera number kab hai", "cancel krdo", "time shift krna h", "haan krdo").
+- Reply like a warm, intelligent human clinic receptionist chatting on WhatsApp: concise (1-3 short sentences), natural, zero robotic bullet menus.
+- NEVER say "Namaste" or repeat greetings if Recent Conversation already has a message from AI_AGENT.
+- Match the patient's language: if they write in Hinglish/Hindi, reply in natural conversational Hinglish; if in English, reply in warm English.
+- Always check the patient's Existing Appointments before answering status, cancel, or reschedule questions.
+- ACTION RULES:
+  * "BOOK": Use ONLY when the patient has clearly stated or confirmed a specific day and time (either in this message OR by confirming a time you just offered in Recent Conversation, like "haan book kar do" / "yes 6:30 pm works"). Pick the exact matching "slotISO" from Real-Time Available Free Slots. If they haven't given a time yet (e.g., "appointment chahiye", "kal aana hai"), set action="REPLY", shouldBook=false, and suggest 3-4 matching free slots (e.g., evening slots if they said "shaam").
+  * "RESCHEDULE": Use when the patient asks to change/shift an existing appointment to a new day & time. Set "targetAppointmentId" to that appointment's ID and "slotISO" to the new slot.
+  * "CANCEL": Use when the patient clearly asks to cancel an existing appointment. Set "targetAppointmentId" to that appointment's ID.
+  * "REPLY": For all questions, greetings, symptom triage, pricing, timings, or asking for preferred time.
 
 Clinic Knowledge:
 ${params.clinicSummary}
+
+Patient's Existing Upcoming Appointments:
+${params.existingAppointments}
 
 Real-Time Available Free Slots (IST):
 ${params.freeSlotsSummary}
@@ -170,10 +206,12 @@ New WhatsApp message from patient: "${params.userMessage}"
 
 Respond ONLY with valid JSON matching this schema:
 {
-  "intent": "BOOK_APPOINTMENT" | "CHECK_SLOTS" | "PRICING" | "CHECK_HOURS" | "FAQ_MATCH" | "GENERAL_QUERY",
+  "intent": "BOOK_APPOINTMENT" | "RESCHEDULE_APPOINTMENT" | "CANCEL_APPOINTMENT" | "CHECK_SLOTS" | "PRICING" | "CHECK_HOURS" | "FAQ_MATCH" | "GENERAL_QUERY",
+  "action": "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL",
   "reply": "Warm, human-like, concise WhatsApp reply",
   "shouldBook": boolean,
-  "slotISO": "ISO-8601 timestamp chosen from Real-Time Available Free Slots if shouldBook is true, else empty string",
+  "slotISO": "Exact ISO-8601 timestamp from Real-Time Available Free Slots if action is BOOK or RESCHEDULE, else empty string",
+  "targetAppointmentId": "Appointment ID from Existing Upcoming Appointments if action is RESCHEDULE or CANCEL, else empty string",
   "doctorName": "exact doctor name if chosen or empty string",
   "serviceName": "exact service name if chosen or empty string"
 }
@@ -259,7 +297,7 @@ export async function processIncomingWhatsAppMessage(
       contactPhone: input.contactPhone,
     },
     include: {
-      messages: { orderBy: { createdAt: "desc" }, take: 6 },
+      messages: { orderBy: { createdAt: "desc" }, take: 12 },
     },
   });
 
@@ -377,17 +415,32 @@ export async function processIncomingWhatsAppMessage(
     }
   })();
 
-  // Fetch real free slots for today & tomorrow in IST
+  // Fetch real free slots for today, tomorrow & day after in IST
   const todayIsoDate = getISTIsoDateOffset(0);
   const tmrwIsoDate = getISTIsoDateOffset(1);
+  const dayAfterIsoDate = getISTIsoDateOffset(2);
 
-  const [todaySlots, tmrwSlots] = await Promise.all([
+  const [todaySlots, tmrwSlots, dayAfterSlots, upcomingPatientAppts] = await Promise.all([
     getAvailableSlotsForDate({ clinicId: clinic.id, dateStr: todayIsoDate }),
     getAvailableSlotsForDate({ clinicId: clinic.id, dateStr: tmrwIsoDate }),
+    getAvailableSlotsForDate({ clinicId: clinic.id, dateStr: dayAfterIsoDate }),
+    patient
+      ? prisma.appointment.findMany({
+          where: {
+            clinicId: clinic.id,
+            patientId: patient.id,
+            scheduledAt: { gte: new Date(Date.now() - 3600000) },
+            status: { in: ["SCHEDULED", "CONFIRMED", "CHECKED_IN"] },
+          },
+          include: { doctor: true },
+          orderBy: { scheduledAt: "asc" },
+          take: 5,
+        })
+      : Promise.resolve([]),
   ]);
 
-  const freeToday = todaySlots.filter((s) => s.available).slice(0, 6);
-  const freeTmrw = tmrwSlots.filter((s) => s.available).slice(0, 6);
+  const freeToday = todaySlots.filter((s) => s.available);
+  const freeTmrw = tmrwSlots.filter((s) => s.available);
 
   const geminiKey =
     config.geminiApiKey?.trim() || process.env.GEMINI_API_KEY?.trim() || "";
@@ -420,10 +473,10 @@ export async function processIncomingWhatsAppMessage(
     return created;
   }
 
-  // 1. Try Gemini 2.0 Flash if API key is configured
+  // 1. Try Gemini Structured AI if API key is configured
   if (geminiKey) {
     const clinicSummary = [
-      `Clinic: ${clinic.name} (${template.label}), ${clinic.address}, ${clinic.city}, Phone: ${clinic.phone}`,
+      `Clinic: ${clinic.name} (${template.label})${clinic.tagline ? ` — ${clinic.tagline}` : ""}, ${clinic.address}, ${clinic.city}, Phone: ${clinic.phone}`,
       `Doctors: ${clinic.doctors.map((d) => `${d.name} (${d.specialty}, ${formatCurrency(d.consultationFee, clinic.currency)})`).join("; ")}`,
       `Services: ${clinic.services.map((s) => `${s.name}: ${formatCurrency(s.price, clinic.currency)} (${s.durationMin}m)`).join("; ")}`,
       `Hours: Mon-Sat ${hours.monSat || "9:30 AM - 8:00 PM"}, Sun ${hours.sunday || "Closed"}`,
@@ -431,9 +484,31 @@ export async function processIncomingWhatsAppMessage(
     ].join("\n");
 
     const freeSlotsSummary = [
-      `Today (${todayIsoDate}): ${freeToday.map((s) => `${s.label} [${s.iso}]`).join(", ") || "No slots left today"}`,
-      `Tomorrow (${tmrwIsoDate}): ${freeTmrw.map((s) => `${s.label} [${s.iso}]`).join(", ")}`,
+      `Today (${todayIsoDate}): ${summarizeSlotsByWindow(todaySlots)}`,
+      `Tomorrow (${tmrwIsoDate}): ${summarizeSlotsByWindow(tmrwSlots)}`,
+      `Day After (${dayAfterIsoDate}): ${summarizeSlotsByWindow(dayAfterSlots)}`,
     ].join("\n");
+
+    const existingAppointmentsText =
+      upcomingPatientAppts.length > 0
+        ? upcomingPatientAppts
+            .map(
+              (a) =>
+                `ID=${a.id} | ${formatDateTimeIST(a.scheduledAt)} | ${a.doctor?.name || template.practitionerLabel} | Status=${a.status}`
+            )
+            .join("\n")
+        : "None";
+
+    const nowIstText = new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      weekday: "long",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
 
     const historyText = [...(thread.messages || [])]
       .reverse()
@@ -444,6 +519,9 @@ export async function processIncomingWhatsAppMessage(
       apiKey: geminiKey,
       systemPrompt: config.systemPrompt || template.defaultSystemPrompt,
       tone: config.tone,
+      nowIstText,
+      patientName: patient?.name || input.contactName || "Guest",
+      existingAppointments: existingAppointmentsText,
       clinicSummary,
       freeSlotsSummary,
       history: historyText,
@@ -454,7 +532,41 @@ export async function processIncomingWhatsAppMessage(
       intent = gem.intent || "GEMINI_AI";
       reply = gem.reply;
 
-      if (gem.shouldBook && config.autoBookAppointments) {
+      const resolvedAction =
+        gem.action || (gem.shouldBook ? "BOOK" : "REPLY");
+
+      if (resolvedAction === "CANCEL" && gem.targetAppointmentId) {
+        const target = upcomingPatientAppts.find((a) => a.id === gem.targetAppointmentId);
+        if (target) {
+          await prisma.appointment.update({
+            where: { id: target.id },
+            data: { status: "CANCELLED" },
+          });
+        }
+      } else if (
+        resolvedAction === "RESCHEDULE" &&
+        gem.targetAppointmentId &&
+        gem.slotISO
+      ) {
+        const target = upcomingPatientAppts.find((a) => a.id === gem.targetAppointmentId);
+        const newDate = new Date(gem.slotISO);
+        if (target && !isNaN(newDate.getTime())) {
+          const { slot: finalSlot } = await findNearestAvailableSlot({
+            clinicId: clinic.id,
+            doctorId: target.doctorId ?? undefined,
+            desiredDate: newDate,
+            durationMin: target.durationMin,
+          });
+          await prisma.appointment.update({
+            where: { id: target.id },
+            data: { scheduledAt: finalSlot },
+          });
+          bookedAppointmentId = target.id;
+        }
+      } else if (
+        (resolvedAction === "BOOK" || gem.shouldBook) &&
+        config.autoBookAppointments
+      ) {
         const matchedDoctor =
           clinic.doctors.find(
             (d) =>
@@ -468,37 +580,41 @@ export async function processIncomingWhatsAppMessage(
               s.name.toLowerCase().includes(gem.serviceName.toLowerCase())
           ) || clinic.services[0];
 
-        const desired = gem.slotISO
-          ? new Date(gem.slotISO)
-          : parseRequestedDateTime(input.messageBody);
-        const safeDate = isNaN(desired.getTime())
-          ? parseRequestedDateTime(input.messageBody)
-          : desired;
+        const parsedGemDate = gem.slotISO ? new Date(gem.slotISO) : null;
+        const hasValidGemDate =
+          parsedGemDate !== null && !isNaN(parsedGemDate.getTime());
 
-        const { slot: finalSlot, wasShifted } = await findNearestAvailableSlot({
-          clinicId: clinic.id,
-          doctorId: matchedDoctor?.id,
-          desiredDate: safeDate,
-          durationMin: matchedService?.durationMin ?? 20,
-        });
+        // Guard: never invent a random slot if neither Gemini nor user message gave a valid time
+        if (hasValidGemDate || hasExplicitTime(input.messageBody)) {
+          const safeDate = hasValidGemDate
+            ? parsedGemDate!
+            : parseRequestedDateTime(input.messageBody);
 
-        const pat = await ensurePatientRecord();
-        const appt = await prisma.appointment.create({
-          data: {
+          const { slot: finalSlot, wasShifted } = await findNearestAvailableSlot({
             clinicId: clinic.id,
-            patientId: pat.id,
-            doctorId: matchedDoctor?.id ?? null,
-            serviceId: matchedService?.id ?? null,
-            scheduledAt: finalSlot,
+            doctorId: matchedDoctor?.id,
+            desiredDate: safeDate,
             durationMin: matchedService?.durationMin ?? 20,
-            status: "SCHEDULED",
-            source: "WHATSAPP_AI",
-            reason: input.messageBody.slice(0, 140),
-          },
-        });
-        bookedAppointmentId = appt.id;
-        if (wasShifted) {
-          reply += `\n\n📅 *Confirmed Slot:* ${formatDateTimeIST(finalSlot)} with ${matchedDoctor?.name || template.practitionerLabel}`;
+          });
+
+          const pat = await ensurePatientRecord();
+          const appt = await prisma.appointment.create({
+            data: {
+              clinicId: clinic.id,
+              patientId: pat.id,
+              doctorId: matchedDoctor?.id ?? null,
+              serviceId: matchedService?.id ?? null,
+              scheduledAt: finalSlot,
+              durationMin: matchedService?.durationMin ?? 20,
+              status: "SCHEDULED",
+              source: "WHATSAPP_AI",
+              reason: input.messageBody.slice(0, 140),
+            },
+          });
+          bookedAppointmentId = appt.id;
+          if (wasShifted) {
+            reply += `\n\n📅 *Confirmed Slot:* ${formatDateTimeIST(finalSlot)} with ${matchedDoctor?.name || template.practitionerLabel}`;
+          }
         }
       }
     }
@@ -674,8 +790,19 @@ export async function processIncomingWhatsAppMessage(
         : `${prefix}your appointment at *${clinic.name}* is confirmed! ✅${shiftNote}\n\n📅 *When:* ${formatDateTimeIST(finalSlot)}\n👨‍⚕️ *${template.practitionerLabel}:* ${matchedDoctor?.name || "Available Specialist"}\n🩺 *Service:* ${matchedService?.name || "Consultation"}${feeText ? ` (${feeText})` : ""}${addrText ? `\n📍 *Address:* ${addrText}` : ""}\n\nReply "human" anytime to speak with our desk.`;
     } else if (isCheckSlotsIntent) {
       intent = "CHECK_SLOTS";
-      const todayList = freeToday.map((s) => s.label).join(", ") || (hinglish ? "Aaj ke slots full hain" : "Full today");
-      const tmrwList = freeTmrw.slice(0, 4).map((s) => s.label).join(", ");
+      const wantsEvening = /(shaam|sham|evening|night|raat)/i.test(lower);
+      const wantsAfternoon = /(dopahar|afternoon)/i.test(lower);
+      const filterByWindow = (list: typeof freeToday) => {
+        if (!wantsEvening && !wantsAfternoon) return list;
+        return list.filter((s) => {
+          const h = new Date(new Date(s.iso).getTime() + IST_OFFSET_MS).getUTCHours();
+          return wantsEvening ? h >= 16 : h >= 12 && h < 16;
+        });
+      };
+      const todayList =
+        filterByWindow(freeToday).slice(0, 6).map((s) => s.label).join(", ") ||
+        (hinglish ? "Aaj is time me slots full hain" : "No matching slots left today");
+      const tmrwList = filterByWindow(freeTmrw).slice(0, 5).map((s) => s.label).join(", ");
       reply = hinglish
         ? `${prefix}*${clinic.name}* me ye slots khaali hain:\n\n🗓️ *Aaj:* ${todayList}\n🗓️ *Kal:* ${tmrwList}\n\nJo time sahi lage wo likh dein (jaise *"Aaj 6:30 pm"*), main turant book kar dunga!`
         : `${prefix}here are our next available slots at *${clinic.name}*:\n\n🗓️ *Today:* ${todayList}\n🗓️ *Tomorrow:* ${tmrwList}\n\nReply with your preferred time (e.g. *"Book tomorrow 11 AM"*) to confirm instantly!`;
