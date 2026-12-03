@@ -515,7 +515,11 @@ export async function processIncomingWhatsAppMessage(
   const freeTmrw = tmrwSlots.filter((s) => s.available);
 
   const geminiKey =
-    config.geminiApiKey?.trim() || process.env.GEMINI_API_KEY?.trim() || "";
+    config.geminiApiKey?.trim() ||
+    process.env.GROQ_API_KEY?.trim() ||
+    process.env.OPENAI_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim() ||
+    "";
 
   let reply = "";
   let intent = "GENERAL_QUERY";
@@ -694,6 +698,9 @@ export async function processIncomingWhatsAppMessage(
         }
       }
     }
+  } else {
+    aiError =
+      "No AI API Key found for this clinic. Paste a Groq (gsk_...), OpenAI (sk-...), or Gemini (AIza...) key in 'AI & Meta API' and click Save Configuration.";
   }
 
   // 2. Deterministic Smart Engine (runs if Gemini wasn't configured or failed)
@@ -751,7 +758,7 @@ export async function processIncomingWhatsAppMessage(
         (wasAskedForTime && (hasDayWord || hasWindowWord || /\b\d{1,2}\b/.test(lower))));
 
     const isPricingIntent =
-      /\b(price|fee|fees|cost|charge|charges|kitna|kitni|rate|rates|bill)\b/i.test(lower);
+      /\b(price|fee|fees|cost|charge|charges|kitna|kitni|rate|rates|bill|service|services|treatment|treatments|facility|facilities|konsi|kaunsi|kya kya)\b/i.test(lower);
 
     const isHoursIntent =
       /\b(time|timing|timings|hours|open|close|address|location|where|kahan)\b/i.test(
