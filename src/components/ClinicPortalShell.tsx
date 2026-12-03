@@ -295,6 +295,7 @@ export function ClinicPortalShell({
 
   const clinicMeta = parseClinicMeta(clinicDetail.workingHoursJson);
   const daysUntilDue = getRenewalDaysRemaining(clinicMeta.renewalDate);
+  const trialDaysLeft = getRenewalDaysRemaining(clinicMeta.trialEndsAt);
 
   return (
     <div className="clinical-light-mesh flex min-h-screen text-slate-900">
@@ -343,6 +344,24 @@ export function ClinicPortalShell({
               <ArrowLeft className="h-3 w-3" />
               Back to Agency Master (/admin)
             </Link>
+          </div>
+        )}
+
+        {clinicDetail.setupStatus === "TRIAL" && (
+          <div
+            className={`no-print flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs font-bold sm:px-6 ${
+              trialDaysLeft !== null && trialDaysLeft <= 0
+                ? "border-rose-200 bg-rose-50 text-rose-800"
+                : "border-indigo-200 bg-indigo-50 text-indigo-900"
+            }`}
+          >
+            <span>
+              {trialDaysLeft === null
+                ? "🎁 Free Trial Active — Contact +91 88189 80001 to upgrade to your full plan."
+                : trialDaysLeft <= 0
+                ? `⏳ Your Free Trial ended on ${clinicMeta.trialEndsAt}. Contact +91 88189 80001 to activate your subscription.`
+                : `🎁 Free Trial Active: ${trialDaysLeft} day(s) remaining (Ends ${clinicMeta.trialEndsAt}). Upgrade anytime: +91 88189 80001`}
+            </span>
           </div>
         )}
 

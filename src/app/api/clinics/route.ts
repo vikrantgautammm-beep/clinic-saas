@@ -57,6 +57,8 @@ export async function POST(request: Request) {
       whatsappNumber = "",
       adminEmail,
       adminPassword = "doctor123",
+      setupStatus = "ACTIVE",
+      trialDays = 0,
     } = body;
 
     if (!name || typeof name !== "string") {
@@ -85,10 +87,19 @@ export async function POST(request: Request) {
         brandColor,
         monthlyFee: Number(monthlyFee) || 4999,
         planTier,
-        setupStatus: "ACTIVE",
+        setupStatus: setupStatus === "TRIAL" ? "TRIAL" : "ACTIVE",
         workingHoursJson: JSON.stringify({
           monSat: "09:30 AM - 08:00 PM",
           sunday: "10:00 AM - 02:00 PM",
+          ...(setupStatus === "TRIAL" && Number(trialDays) > 0
+            ? {
+                trialEndsAt: (() => {
+                  const d = new Date();
+                  d.setDate(d.getDate() + Number(trialDays));
+                  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                })(),
+              }
+            : {}),
         }),
         doctors: {
           create: [

@@ -85,6 +85,7 @@ export function AgencyAdminPortal({
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [planTier, setPlanTier] = useState("PRO");
   const [monthlyFee, setMonthlyFee] = useState("4999");
+  const [trialOption, setTrialOption] = useState<"ACTIVE" | "TRIAL_7" | "TRIAL_14">("ACTIVE");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("doctor123");
 
@@ -344,6 +345,8 @@ export function AgencyAdminPortal({
           whatsappNumber: whatsappNumber || phone,
           planTier,
           monthlyFee: Number(monthlyFee) || 4999,
+          setupStatus: trialOption === "ACTIVE" ? "ACTIVE" : "TRIAL",
+          trialDays: trialOption === "TRIAL_7" ? 7 : trialOption === "TRIAL_14" ? 14 : 0,
           adminEmail,
           adminPassword,
         }),
@@ -632,6 +635,16 @@ export function AgencyAdminPortal({
                       <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-cyan-200 tabular-nums">
                         {c.planTier} · {formatCurrency(c.monthlyFee || 4999)}/mo
                       </span>
+                      {c.setupStatus === "TRIAL" && (
+                        <span className="rounded-lg border border-sky-400/30 bg-sky-500/20 px-2 py-0.5 text-[10px] font-extrabold text-sky-200">
+                          {(() => {
+                            const meta = parseClinicMeta(c.workingHoursJson);
+                            const tDays = getRenewalDaysRemaining(meta.trialEndsAt);
+                            if (tDays === null) return "FREE TRIAL";
+                            return tDays <= 0 ? "TRIAL EXPIRED" : `TRIAL · ${tDays}d left`;
+                          })()}
+                        </span>
+                      )}
                       {c.setupStatus === "PAUSED" && (
                         <span className="rounded-lg border border-amber-400/30 bg-amber-500/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
                           PAUSED (FEES)
@@ -738,14 +751,16 @@ export function AgencyAdminPortal({
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {(c.setupStatus === "PAUSED" || c.setupStatus === "SUSPENDED") && (
+                    {(c.setupStatus === "PAUSED" ||
+                      c.setupStatus === "SUSPENDED" ||
+                      c.setupStatus === "TRIAL") && (
                       <button
                         onClick={() => handleSetClinicStatus(c, "ACTIVE")}
-                        title="Reactivate clinic access"
+                        title="Activate paid clinic access"
                         className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
                       >
                         <PlayCircle className="h-3.5 w-3.5" />
-                        Reactivate
+                        {c.setupStatus === "TRIAL" ? "Activate Paid" : "Reactivate"}
                       </button>
                     )}
                     {c.setupStatus !== "PAUSED" && (
@@ -1248,6 +1263,34 @@ export function AgencyAdminPortal({
                     onChange={(e) => setMonthlyFee(e.target.value)}
                     className="glass-input w-full rounded-xl px-3 py-2 text-sm"
                   />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Account Start Mode (Paid or Free Trial)
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "ACTIVE", label: "Active Paid" },
+                      { id: "TRIAL_7", label: "7-Day Free Trial" },
+                      { id: "TRIAL_14", label: "14-Day Free Trial" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setTrialOption(opt.id)}
+                      className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                        trialOption === opt.id
+                          ? "border-cyan-400 bg-cyan-400/20 text-cyan-200"
+                          : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

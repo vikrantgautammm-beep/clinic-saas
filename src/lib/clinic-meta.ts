@@ -2,6 +2,7 @@ export interface ClinicMeta {
   monSat?: string;
   sunday?: string;
   renewalDate?: string; // YYYY-MM-DD
+  trialEndsAt?: string; // YYYY-MM-DD
   adminNotice?: string;
 }
 
@@ -17,17 +18,26 @@ export function parseClinicMeta(workingHoursJson?: string | null): ClinicMeta {
 
 export function mergeClinicMeta(
   workingHoursJson: string | null | undefined,
-  updates: Partial<Pick<ClinicMeta, "renewalDate" | "adminNotice">>
+  updates: Partial<Pick<ClinicMeta, "renewalDate" | "trialEndsAt" | "adminNotice">>
 ): string {
   const current = parseClinicMeta(workingHoursJson);
   const next: ClinicMeta = { ...current };
   if (updates.renewalDate !== undefined) {
     next.renewalDate = updates.renewalDate.trim();
   }
+  if (updates.trialEndsAt !== undefined) {
+    next.trialEndsAt = updates.trialEndsAt.trim();
+  }
   if (updates.adminNotice !== undefined) {
     next.adminNotice = updates.adminNotice.trim();
   }
   return JSON.stringify(next);
+}
+
+export function addDaysIsoDate(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export function getRenewalDaysRemaining(renewalDate?: string): number | null {

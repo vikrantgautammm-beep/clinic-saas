@@ -56,6 +56,7 @@ export function AdminClinicControlModal({
   const [monthlyFee, setMonthlyFee] = useState(String(clinicSummary.monthlyFee || 4999));
   const [setupStatus, setSetupStatus] = useState("ACTIVE");
   const [renewalDate, setRenewalDate] = useState("");
+  const [trialEndsAt, setTrialEndsAt] = useState("");
   const [adminNotice, setAdminNotice] = useState("");
   const [geminiApiKey, setGeminiApiKey] = useState(
     clinicSummary.agentConfig?.geminiApiKey || ""
@@ -114,6 +115,7 @@ export function AdminClinicControlModal({
         setSetupStatus(c.setupStatus || "ACTIVE");
         const meta = parseClinicMeta(c.workingHoursJson);
         setRenewalDate(meta.renewalDate || "");
+        setTrialEndsAt(meta.trialEndsAt || "");
         setAdminNotice(meta.adminNotice || "");
         setGeminiApiKey(c.agentConfig?.geminiApiKey || "");
       }
@@ -146,6 +148,7 @@ export function AdminClinicControlModal({
           setupStatus,
           workingHoursJson: mergeClinicMeta(detail?.workingHoursJson, {
             renewalDate,
+            trialEndsAt,
             adminNotice,
           }),
         }),
@@ -544,10 +547,10 @@ export function AdminClinicControlModal({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 rounded-2xl border border-amber-400/20 bg-amber-500/5 p-3.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 rounded-2xl border border-amber-400/20 bg-amber-500/5 p-3.5 sm:grid-cols-3">
                     <div>
                       <label className="mb-1 block text-xs font-bold text-amber-300">
-                        Subscription Due Date (3-day warning)
+                        Subscription Due Date
                       </label>
                       <input
                         type="date"
@@ -557,14 +560,25 @@ export function AdminClinicControlModal({
                       />
                     </div>
                     <div>
+                      <label className="mb-1 block text-xs font-bold text-sky-300">
+                        Free Trial Ends Date
+                      </label>
+                      <input
+                        type="date"
+                        value={trialEndsAt}
+                        onChange={(e) => setTrialEndsAt(e.target.value)}
+                        className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
                       <label className="mb-1 block text-xs font-bold text-cyan-300">
-                        Admin Notice Banner (Clinic Portal)
+                        Admin Notice Banner
                       </label>
                       <input
                         type="text"
                         value={adminNotice}
                         onChange={(e) => setAdminNotice(e.target.value)}
-                        placeholder="e.g. Fees due on 5th, or Maintenance notice"
+                        placeholder="e.g. Fees due on 5th"
                         className="glass-input w-full rounded-xl px-3 py-2 text-xs"
                       />
                     </div>
