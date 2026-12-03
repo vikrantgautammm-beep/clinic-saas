@@ -155,7 +155,10 @@ export function AppointmentsTab({
 
   async function handleCreateAppointment(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedSlotIso) return;
+    if (!selectedSlotIso) {
+      setBookingError("Please select an available time slot first.");
+      return;
+    }
     setSaving(true);
     setBookingError("");
     try {
@@ -215,6 +218,8 @@ export function AppointmentsTab({
       setPatientSearch("");
       showToastMsg("Appointment booked!");
       await onRefresh();
+    } catch {
+      setBookingError("Network error while booking appointment. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -585,6 +590,7 @@ export function AppointmentsTab({
 
         <button
           onClick={() => {
+            setWalkInMode(clinic.patients.length > 0 ? "existing" : "new");
             if (!patientId && clinic.patients[0]) setPatientId(clinic.patients[0].id);
             if (!doctorId && clinic.doctors[0]) setDoctorId(clinic.doctors[0].id);
             if (!serviceId && clinic.services[0]) setServiceId(clinic.services[0].id);
@@ -616,8 +622,17 @@ export function AppointmentsTab({
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-500">
-                    No appointments match this filter.
+                  <td colSpan={7} className="px-5 py-12 text-center text-xs text-slate-500 space-y-2">
+                    <div>No appointments match this filter.</div>
+                    {dateScope !== "ALL" && clinic.appointments.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setDateScope("ALL")}
+                        className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100"
+                      >
+                        View All Visits ({clinic.appointments.length})
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
