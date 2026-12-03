@@ -178,28 +178,31 @@ Respond ONLY with valid JSON matching this schema:
 `.trim();
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${params.apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 350,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${params.apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 400,
+              responseMimeType: "application/json",
+            },
+          }),
+        }
+      );
 
-    if (!res.ok) return null;
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as GeminiStructuredResponse;
-    if (parsed && parsed.reply) return parsed;
+      if (!res.ok) continue;
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as GeminiStructuredResponse;
+      if (parsed && parsed.reply) return parsed;
+    }
     return null;
   } catch {
     return null;
@@ -478,15 +481,45 @@ export async function processIncomingWhatsAppMessage(
 
   // 2. Deterministic Smart Engine (runs if Gemini wasn't configured or failed)
   if (!reply) {
-    const hinglish = isHinglishMessage(input.messageBody) || config.tone === "FRIENDLY_HINGLISH";
+    const lastAgentMsg = (thread.messages || []).find((m) => m.sender === "AI_AGENT");
+    const wasAskedForTime =
+      lastAgentMsg?.intent === "ASK_PREFERRED_TIME" ||
+      lastAgentMsg?.intent === "CHECK_SLOTS" ||
+      lastAgentMsg?.intent === "SYMPTOM_TRIAGE";
+
+    const hinglish =
+      isHinglishMessage(input.messageBody) ||
+      isHinglishMessage(lastAgentMsg?.body || "") ||
+      config.tone === "FRIENDLY_HINGLISH";
     const firstName = input.contactName.split(" ")[0] || "ji";
     const prefix = hinglish ? `Namaste ${firstName} ji! ` : formatTonePrefix(config.tone, input.contactName);
     const hasTime = hasExplicitTime(input.messageBody);
+    const hasDayWord = /\b(today|aaj|tomorrow|kal|parso)\b/i.test(lower);
+    const hasWindowWord = /\b(subah|morning|dopahar|afternoon|shaam|evening|night|raat)\b/i.test(lower);
+
+    const isThanks =
+      /^(ok|okay|okk|thanks|thank you|thx|shukriya|dhanyawad|theek hai|thik hai|achha|acha|done|ji|haan ji)\b/i.test(
+        lower.trim()
+      ) && !hasTime;
+
+    const isCancelIntent = /\b(cancel|reschedule|shift|badalna|hatana)\b/i.test(lower);
+
+    const isDoctorInquiry =
+      /\b(doctor|dr|kaun|specialist|available doctor|doctors)\b/i.test(lower) &&
+      !/\b(book|appointment|slot)\b/i.test(lower) &&
+      !hasTime;
+
+    const isSymptomMessage =
+      /\b(dard|pain|bukhar|fever|khansi|cough|cold|zukam|jukam|ear|kaan|gala|throat|tooth|daant|pet|stomach|headache|sir dard|chakkar|allergy|infection)\b/i.test(
+        lower
+      ) && !hasTime;
 
     const isBookingIntent =
       /\b(book|appointment|slot|schedule|visit|checkup|consult|reserve|fix|chahiye|milega|aana|dikha|dikhana|milna)\b/i.test(
         lower
-      ) || hasTime;
+      ) ||
+      hasTime ||
+      (wasAskedForTime && (hasDayWord || hasWindowWord || /\b\d{1,2}\b/.test(lower)));
 
     const isCheckSlotsIntent =
       /\b(available|free|slots|availability|kab|khaali)\b/i.test(lower) &&
@@ -505,14 +538,43 @@ export async function processIncomingWhatsAppMessage(
         lower.trim()
       );
 
-    if (isBookingIntent && !hasTime) {
-      intent = "ASK_PREFERRED_TIME";
+    if (isThanks) {
+      intent = "ACKNOWLEDGEMENT";
+      reply = hinglish
+        ? `Ji bilkul ${firstName} ji 😊 Agar kuch aur poochna ho ya timing change karni ho to kabhi bhi message kar dein!`
+        : `You're most welcome, ${firstName}! Let us know anytime if you need anything else 😊`;
+    } else if (isCancelIntent) {
+      intent = "CANCEL_OR_RESCHEDULE";
+      reply = hinglish
+        ? `${prefix}Koi baat nahi ji — agar aapko apni appointment cancel ya reschedule karni hai, to bas naya preferred time likh dein (ya *"human"* likhein taaki hamari reception team turant update kar de).`
+        : `${prefix}no problem at all! Just reply with your new preferred time to reschedule, or type *"human"* to speak with our front desk.`;
+    } else if (isDoctorInquiry) {
+      intent = "DOCTOR_INFO";
+      const docLines = clinic.doctors
+        .map(
+          (d) =>
+            `• *${d.name}* (${d.specialty}${d.qualification ? `, ${d.qualification}` : ""}) — Fee: ${formatCurrency(d.consultationFee, clinic.currency)}`
+        )
+        .join("\n");
+      reply = hinglish
+        ? `${prefix}*${clinic.name}* me hamare doctors:\n\n${docLines}\n\nBatayein kis doctor ke saath aur kis time appointment book karni hai?`
+        : `${prefix}here are our doctors at *${clinic.name}*:\n\n${docLines}\n\nLet me know which doctor and time you'd like to book!`;
+    } else if (isSymptomMessage) {
+      intent = "SYMPTOM_TRIAGE";
+      const docName = clinic.doctors[0]?.name || template.practitionerLabel;
       const todayList = freeToday.slice(0, 4).map((s) => s.label).join(", ");
       const tmrwList = freeTmrw.slice(0, 4).map((s) => s.label).join(", ");
       reply = hinglish
+        ? `${prefix}Apna dhyan rakhein 🙏 Iske liye *${docName}* se ek baar checkup karwana best rahega.\n\nKya main aapki appointment book kar du?\n${todayList ? `🗓️ *Aaj ke slots:* ${todayList}\n` : ""}🗓️ *Kal ke slots:* ${tmrwList}\n\nBas apna pasand ka time likh kar bhej dein!`
+        : `${prefix}please take care 🙏 It would be best to get checked by *${docName}*.\n\nWould you like me to book a slot?\n${todayList ? `🗓️ *Today:* ${todayList}\n` : ""}🗓️ *Tomorrow:* ${tmrwList}\n\nJust reply with your preferred time!`;
+    } else if (isBookingIntent && !hasTime && !(wasAskedForTime && /\b\d{1,2}\b/.test(lower))) {
+      intent = "ASK_PREFERRED_TIME";
+      const todayList = freeToday.slice(0, 5).map((s) => s.label).join(", ");
+      const tmrwList = freeTmrw.slice(0, 5).map((s) => s.label).join(", ");
+      reply = hinglish
         ? `${prefix}Bilkul, main aapki appointment book kar deta hoon 😊\n\nBas ye bata dijiye ki aap *kis din* aur *kis time* aana pasand karenge?\n\n${todayList ? `🗓️ *Aaj ke free slots:* ${todayList}\n` : ""}🗓️ *Kal ke free slots:* ${tmrwList || "09:30 am se 07:30 pm"}\n\nBas time likh kar bhej dein (jaise *"Aaj shaam 6:30 pm"* ya *"Kal 11 am"*).`
         : `${prefix}I'd be happy to book your visit at *${clinic.name}* 😊\n\nCould you please tell me which day and time works best for you?\n\n${todayList ? `🗓️ *Today's free slots:* ${todayList}\n` : ""}🗓️ *Tomorrow:* ${tmrwList}\n\nJust reply with your preferred time (e.g. *"Today 6:30 PM"* or *"Tomorrow 11 AM"*).`;
-    } else if (isBookingIntent && hasTime && config.autoBookAppointments) {
+    } else if (isBookingIntent && (hasTime || (wasAskedForTime && /\b\d{1,2}\b/.test(lower))) && config.autoBookAppointments) {
       intent = "BOOK_APPOINTMENT";
 
       const matchedService =
