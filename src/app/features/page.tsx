@@ -10,7 +10,6 @@ import {
   MessageCircle,
   PlayCircle,
   Printer,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
@@ -100,20 +99,6 @@ const SHOWCASES: FeatureShowcase[] = [
       "Understands natural Hinglish & English patient messages",
       "Books directly into live doctor slots with instant confirmation",
       "Includes built-in Live Simulator & custom clinic knowledge rules",
-    ],
-  },
-  {
-    badge: "Multi-Clinic Control",
-    title: "Agency & Multi-Branch Admin Console",
-    subtitle:
-      "Manage multiple clinics, subscription plans, trial timers, broadcast notices, and maintenance controls from one master console.",
-    image: "/screenshots/admin.png",
-    imageAlt: "VIKRAFT Agency Admin Portal screenshot",
-    icon: ShieldCheck,
-    points: [
-      "Per-clinic plan management, renewal tracking & trial setup",
-      "One-click WhatsApp AI Maintenance Mode & global announcements",
-      "Strict data isolation between every clinic tenant",
     ],
   },
 ];
