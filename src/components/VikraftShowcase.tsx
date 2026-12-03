@@ -76,11 +76,11 @@ export function VikraftHeroPreview() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#2A2D3A] pb-3">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-[#FF7A3D]" />
-          <span className="text-xs font-bold text-white">
+          <span className="text-sm font-bold text-white">
             VIKRAFT Live Workspace Preview
           </span>
         </div>
-        <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-2.5 py-0.5 text-[10px] font-bold text-violet-200">
+        <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-xs font-bold text-violet-200">
           Interactive
         </span>
       </div>
@@ -94,7 +94,7 @@ export function VikraftHeroPreview() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 active
                   ? "bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25"
                   : "border border-[#2A2D3A] bg-[#0B0C12] text-[#9CA3AF] hover:text-white"
@@ -123,38 +123,38 @@ export function VikraftHeroPreview() {
                   {row.token}
                 </span>
                 <div>
-                  <div className="text-xs font-bold text-white">{row.name}</div>
-                  <div className="text-[10px] text-[#9CA3AF]">{row.time} · Dr. Lead Specialist</div>
+                  <div className="text-sm font-bold text-white">{row.name}</div>
+                  <div className="text-xs text-[#9CA3AF]">{row.time} · Dr. Lead Specialist</div>
                 </div>
               </div>
-              <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${row.tone}`}>
+              <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${row.tone}`}>
                 {row.status}
               </span>
             </div>
           ))}
-          <div className="rounded-xl border border-dashed border-[#7C3AED]/40 bg-[#7C3AED]/10 px-3 py-2 text-[11px] font-medium text-violet-200">
+          <div className="rounded-xl border border-dashed border-[#7C3AED]/40 bg-[#7C3AED]/10 px-3.5 py-2.5 text-xs font-medium text-violet-200">
             ✓ Multiple patients can be booked in the same slot (e.g. #2 &amp; #3 at 11:00 am)
           </div>
         </div>
       )}
 
       {tab === "rx_bill" && (
-        <div className="space-y-3 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4 text-xs">
+        <div className="space-y-3 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4 text-sm">
           <div className="flex items-start justify-between border-b border-[#2A2D3A] pb-2">
             <div>
               <div className="font-display font-bold text-white">City Care Clinic</div>
-              <div className="text-[10px] text-[#9CA3AF]">Tax Invoice + Prescription (A4)</div>
+              <div className="text-xs text-[#9CA3AF]">Tax Invoice + Prescription (A4)</div>
             </div>
-            <span className="font-mono text-[10px] font-bold text-[#FF7A3D]">PAID · UPI</span>
+            <span className="font-mono text-xs font-bold text-[#FF7A3D]">PAID · UPI</span>
           </div>
-          <div className="rounded-xl border border-[#2A2D3A] bg-[#171821] p-2.5">
-            <div className="text-[10px] font-extrabold text-violet-300">℞ Prescription</div>
-            <div className="mt-1 font-mono text-[10px] text-[#9CA3AF]">
+          <div className="rounded-xl border border-[#2A2D3A] bg-[#171821] p-3">
+            <div className="text-xs font-extrabold text-violet-300">℞ Prescription</div>
+            <div className="mt-1 font-mono text-xs text-[#9CA3AF]">
               1. Tab Paracetamol 650mg — 1 tab SOS<br />
               2. Warm saline gargles x 5 days
             </div>
           </div>
-          <div className="flex items-center justify-between border-t border-[#2A2D3A] pt-2 text-[11px] font-bold text-white">
+          <div className="flex items-center justify-between border-t border-[#2A2D3A] pt-2 text-sm font-bold text-white">
             <span>Consultation + Vitals</span>
             <span className="text-[#FF7A3D]">₹500</span>
           </div>
@@ -162,24 +162,24 @@ export function VikraftHeroPreview() {
       )}
 
       {tab === "roles" && (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="space-y-1.5 rounded-2xl border border-[#7C3AED]/35 bg-[#7C3AED]/10 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-2 rounded-2xl border border-[#7C3AED]/35 bg-[#7C3AED]/10 p-4">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-white">
               <Stethoscope className="h-4 w-4 text-[#7C3AED]" />
               Doctor View
             </div>
-            <ul className="space-y-1 text-[11px] text-[#9CA3AF]">
+            <ul className="space-y-1.5 text-xs text-[#9CA3AF]">
               <li>• My Schedule &amp; Consult Notes</li>
               <li>• Vitals, ℞ &amp; A4 Print</li>
               <li>• Collected Revenue Visible</li>
             </ul>
           </div>
-          <div className="space-y-1.5 rounded-2xl border border-[#FF7A3D]/35 bg-[#FF7A3D]/10 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+          <div className="space-y-2 rounded-2xl border border-[#FF7A3D]/35 bg-[#FF7A3D]/10 p-4">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-white">
               <Users className="h-4 w-4 text-[#FF7A3D]" />
               Front-Desk Staff
             </div>
-            <ul className="space-y-1 text-[11px] text-[#9CA3AF]">
+            <ul className="space-y-1.5 text-xs text-[#9CA3AF]">
               <li>• Quick Walk-In &amp; Tokens</li>
               <li>• Patient Billing &amp; Receipts</li>
               <li>• Revenue Totals Hidden</li>
@@ -189,15 +189,15 @@ export function VikraftHeroPreview() {
       )}
 
       {tab === "desktop" && (
-        <div className="space-y-2.5 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
+        <div className="space-y-3 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
             <FileText className="h-4 w-4 text-[#7C3AED]" />
             Works on Browser, Mobile &amp; Windows (.exe)
           </div>
-          <p className="text-[11px] leading-relaxed text-[#9CA3AF]">
+          <p className="text-xs leading-relaxed text-[#9CA3AF]">
             Every clinic gets a private cloud portal and an installable Windows Desktop app. Updates sync automatically in real time across reception and doctor cabins.
           </p>
-          <div className="flex flex-wrap gap-2 pt-1 text-[10px] font-bold">
+          <div className="flex flex-wrap gap-2 pt-1 text-xs font-bold">
             <span className="rounded-lg border border-[#7C3AED]/30 bg-[#7C3AED]/15 px-2.5 py-1 text-violet-200">
               Zero Local Server Needed
             </span>
@@ -219,10 +219,10 @@ export function VikraftSpecialtyExplorer() {
     <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2A2D3A] pb-5">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
             Tailored For Every Practice
           </span>
-          <h2 className="font-display mt-1 text-2xl font-semibold text-white">
+          <h2 className="font-display mt-1 text-2xl font-semibold text-white sm:text-3xl">
             Built Around How Your Clinic Actually Works
           </h2>
         </div>
@@ -233,7 +233,7 @@ export function VikraftSpecialtyExplorer() {
               key={s.id}
               type="button"
               onClick={() => setActiveId(s.id)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                 activeId === s.id
                   ? "bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25"
                   : "border border-[#2A2D3A] bg-[#0B0C12] text-[#9CA3AF] hover:text-white"
@@ -247,14 +247,14 @@ export function VikraftSpecialtyExplorer() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
         <div className="space-y-3 lg:col-span-7">
-          <h3 className="font-display text-xl font-semibold text-white">
+          <h3 className="font-display text-2xl font-semibold text-white">
             {current.title}
           </h3>
-          <p className="text-sm leading-relaxed text-[#9CA3AF]">{current.desc}</p>
+          <p className="text-base leading-relaxed text-[#9CA3AF]">{current.desc}</p>
         </div>
-        <div className="space-y-2 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4 lg:col-span-5">
+        <div className="space-y-3 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-5 lg:col-span-5">
           {current.bullets.map((b) => (
-            <div key={b} className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <div key={b} className="flex items-center gap-2.5 text-sm font-semibold text-slate-200">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF7A3D]" />
               <span>{b}</span>
             </div>

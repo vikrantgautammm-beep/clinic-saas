@@ -128,8 +128,8 @@ export default function SecurityPage() {
                   className="rounded-2xl border border-[#2A2D3A] bg-[#171821] p-4"
                 >
                   <Icon className="h-5 w-5 text-[#7C3AED]" />
-                  <div className="mt-2 text-xs font-extrabold text-white">{item.label}</div>
-                  <div className="text-[11px] text-[#9CA3AF]">{item.sub}</div>
+                  <div className="mt-2.5 text-sm font-extrabold text-white">{item.label}</div>
+                  <div className="text-xs text-[#9CA3AF]">{item.sub}</div>
                 </div>
               );
             })}
@@ -158,7 +158,7 @@ export default function SecurityPage() {
                 <h2 className="font-display mt-4 text-xl font-semibold text-white">
                   {pillar.title}
                 </h2>
-                <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[#9CA3AF]">
+                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#9CA3AF]">
                   {pillar.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
@@ -176,21 +176,21 @@ export default function SecurityPage() {
       <section className="border-y border-[#2A2D3A] bg-[#171821]/50 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-6 max-w-2xl">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
               Access Control Matrix
             </span>
             <h2 className="font-display mt-1 text-2xl font-semibold text-white sm:text-3xl">
               Every Team Member Sees Only What They Need
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#9CA3AF]">
               Built-in permission boundaries prevent front-desk staff from viewing total clinic
               revenue or modifying clinic-wide AI &amp; user settings.
             </p>
           </div>
 
           <div className="overflow-x-auto rounded-3xl border border-[#2A2D3A] bg-[#171821]">
-            <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="border-b border-[#2A2D3A] bg-[#0B0C12] text-[11px] font-extrabold uppercase tracking-wider text-[#9CA3AF]">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="border-b border-[#2A2D3A] bg-[#0B0C12] text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">
                 <tr>
                   <th className="px-5 py-3.5">Role</th>
                   <th className="px-5 py-3.5">Walk-In &amp; Queue</th>
@@ -229,7 +229,7 @@ export default function SecurityPage() {
               <h2 className="font-display text-2xl font-semibold text-white">
                 Safe AI Guardrails &amp; Instant Maintenance Control
               </h2>
-              <p className="text-xs leading-relaxed text-[#9CA3AF]">
+              <p className="text-sm leading-relaxed text-[#9CA3AF]">
                 VIKRAFT&apos;s WhatsApp AI never prescribes medicines, never fabricates doctor
                 timings, and only books into verified clinic slots. Platform administrators can
                 also toggle Maintenance Mode for WhatsApp AI anytime without interrupting
@@ -239,7 +239,7 @@ export default function SecurityPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-xs font-bold text-white hover:bg-[#6D28D9]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-bold text-white hover:bg-[#6D28D9]"
               >
                 Try Interactive Demo
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -248,7 +248,7 @@ export default function SecurityPage() {
                 href="https://wa.me/918818980001?text=Hi%2C%20I%20have%20questions%20about%20VIKRAFT%20security%20and%20trial"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-xs font-bold text-white hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-sm font-bold text-white hover:brightness-110"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 Ask Security Questions

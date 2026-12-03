@@ -135,14 +135,14 @@ export default function FeaturesPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
               >
                 <PlayCircle className="h-4 w-4" />
                 Try Interactive Demo
               </Link>
               <Link
                 href="/security"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-5 py-3 text-xs font-bold text-white hover:border-[#7C3AED]/50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-5 py-3 text-sm font-bold text-white hover:border-[#7C3AED]/50"
               >
                 Security &amp; Privacy
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -167,15 +167,15 @@ export default function FeaturesPage() {
                   reversed ? "lg:order-2" : "lg:order-1"
                 }`}
               >
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/35 bg-[#7C3AED]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-violet-200">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/35 bg-[#7C3AED]/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-violet-200">
                   <Icon className="h-3.5 w-3.5 text-[#FF7A3D]" />
                   {item.badge}
                 </div>
-                <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                   {item.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-[#9CA3AF]">{item.subtitle}</p>
-                <ul className="space-y-2.5 pt-1 text-xs text-slate-200">
+                <p className="text-base leading-relaxed text-[#9CA3AF]">{item.subtitle}</p>
+                <ul className="space-y-3 pt-1 text-sm text-slate-200">
                   {item.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7A3D]" />
@@ -220,7 +220,7 @@ export default function FeaturesPage() {
               <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                 Ready to Try These Screens Live?
               </h2>
-              <p className="text-sm text-[#9CA3AF]">
+              <p className="text-base text-[#9CA3AF]">
                 Launch our interactive browser demo or message us on WhatsApp to get a 7-day free
                 trial configured for your clinic.
               </p>
@@ -228,7 +228,7 @@ export default function FeaturesPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-xs font-extrabold text-white hover:bg-[#6D28D9]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#6D28D9]"
               >
                 <PlayCircle className="h-4 w-4" />
                 Launch Interactive Demo
@@ -237,7 +237,7 @@ export default function FeaturesPage() {
                 href="https://wa.me/918818980001?text=Hi%2C%20I%20saw%20the%20VIKRAFT%20screenshots%20and%20want%20a%207-day%20free%20trial"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-xs font-bold text-white hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-sm font-bold text-white hover:brightness-110"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp: 8818980001

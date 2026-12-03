@@ -134,7 +134,7 @@ export function LoginPortal({
             </span>
             .
           </h1>
-          <p className="max-w-lg text-sm leading-relaxed text-[#9CA3AF]">
+          <p className="max-w-lg text-base leading-relaxed text-[#9CA3AF]">
             Use the email and password provided for your clinic or doctor account. Every clinic&apos;s
             appointments, patient records, and billing are completely private and synced in real
             time.
@@ -143,26 +143,26 @@ export function LoginPortal({
           <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
             <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821] p-4">
               <Building2 className="h-5 w-5 text-[#7C3AED]" />
-              <div className="mt-2 text-xs font-bold text-white">
+              <div className="mt-2 text-sm font-bold text-white">
                 Dedicated Practice Portal
               </div>
-              <div className="mt-0.5 text-[11px] text-[#9CA3AF]">
+              <div className="mt-0.5 text-xs text-[#9CA3AF]">
                 Custom schedules, patients/pets &amp; GST billing
               </div>
             </div>
             <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821] p-4">
               <Bot className="h-5 w-5 text-[#FF7A3D]" />
-              <div className="mt-2 text-xs font-bold text-white">
+              <div className="mt-2 text-sm font-bold text-white">
                 Smart Clinical Desk
               </div>
-              <div className="mt-0.5 text-[11px] text-[#9CA3AF]">
+              <div className="mt-0.5 text-xs text-[#9CA3AF]">
                 Online slot booking, consultations &amp; digital Rx
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 text-xs text-[#9CA3AF]">
+        <div className="relative z-10 text-sm text-[#9CA3AF]">
           VIKRAFT · Practice Management &amp; Clinical Suite
         </div>
       </div>
@@ -175,7 +175,7 @@ export function LoginPortal({
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
                 Clinic &amp; Doctor Login
               </h2>
-              <p className="mt-1 text-xs text-[#9CA3AF]">
+              <p className="mt-1 text-sm text-[#9CA3AF]">
                 Enter your clinic or practitioner credentials
               </p>
             </div>
@@ -188,7 +188,7 @@ export function LoginPortal({
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-200">
+                <label className="mb-1.5 block text-sm font-bold text-slate-200">
                   Work Email
                 </label>
                 <div className="relative">
@@ -208,7 +208,7 @@ export function LoginPortal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-200">
+                <label className="mb-1.5 block text-sm font-bold text-slate-200">
                   Password
                 </label>
                 <div className="relative">

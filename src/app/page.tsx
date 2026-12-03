@@ -50,7 +50,7 @@ export default function HomePage() {
               .
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-[#9CA3AF]">
+            <p className="max-w-xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
               Modern software and digital clinical tools to simplify your practice — 30-second
               walk-in bookings, OPD token queues, vitals &amp; 1-click Rx, 1-page A4 Bill + Rx, and
               Hinglish WhatsApp AI.
@@ -82,7 +82,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821]/85 px-4 py-3 text-xs text-[#9CA3AF]">
+            <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821]/85 px-4 py-3.5 text-sm text-[#9CA3AF]">
               <span className="font-bold text-white">Want a 7-Day Free Trial for your clinic?</span>{" "}
               Call{" "}
               <a href="tel:+918818980001" className="font-mono font-extrabold text-[#FF7A3D] hover:underline">
@@ -91,7 +91,7 @@ export default function HomePage() {
               or message on WhatsApp to get your trial portal ready in minutes.
             </div>
 
-            <div className="flex flex-wrap gap-5 pt-1 text-xs font-semibold text-[#9CA3AF]">
+            <div className="flex flex-wrap gap-5 pt-1 text-sm font-semibold text-[#9CA3AF]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
                 30-Sec Quick Walk-In
@@ -122,16 +122,16 @@ export default function HomePage() {
       <section id="features" className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
               Everything A Modern Clinic Needs
             </span>
-            <h2 className="font-display mt-1 text-3xl font-semibold tracking-tight text-white">
+            <h2 className="font-display mt-1 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               Simple for Reception. Fast for Doctors.
             </h2>
           </div>
           <Link
             href="/features"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] hover:text-violet-300"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#7C3AED] hover:text-violet-300"
           >
             See Real App Screenshots
             <ArrowRight className="h-3.5 w-3.5" />
@@ -180,10 +180,10 @@ export default function HomePage() {
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-display mt-4 text-lg font-semibold text-white">
+                <h3 className="font-display mt-4 text-xl font-semibold text-white">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
                   {item.desc}
                 </p>
               </div>
@@ -199,10 +199,10 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-8 text-center">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
               Smooth Daily Flow
             </span>
-            <h2 className="font-display mt-1 text-3xl font-semibold text-white">
+            <h2 className="font-display mt-1 text-3xl font-semibold text-white sm:text-4xl">
               From Check-In to Printed Bill + Rx in 3 Steps
             </h2>
           </div>
@@ -232,10 +232,10 @@ export default function HomePage() {
                 <span className="inline-block rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-violet-300">
                   STEP {s.step}
                 </span>
-                <h3 className="font-display text-lg font-semibold text-white">
+                <h3 className="font-display text-xl font-semibold text-white">
                   {s.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#9CA3AF]">{s.desc}</p>
+                <p className="text-sm leading-relaxed text-[#9CA3AF]">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -256,7 +256,7 @@ export default function HomePage() {
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Launch Your Clinic&apos;s Own Branded Software &amp; Website
               </h2>
-              <p className="text-sm leading-relaxed text-[#9CA3AF]">
+              <p className="text-base leading-relaxed text-[#9CA3AF]">
                 Try VIKRAFT free for 7 days! Get your dedicated clinic portal, Windows Desktop software (.exe),
                 OPD token queue, and 1-page A4 Bill + Rx setup — contact us to start your trial.
               </p>

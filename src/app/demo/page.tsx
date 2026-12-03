@@ -41,14 +41,14 @@ export default function DemoPage() {
           <div className="flex flex-wrap gap-2.5">
             <Link
               href="/features"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-4 py-2.5 text-xs font-bold text-white hover:border-[#7C3AED]/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-4 py-2.5 text-sm font-bold text-white hover:border-[#7C3AED]/50"
             >
               View Real Screenshots
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/login?demo=1"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
             >
               <KeyRound className="h-3.5 w-3.5" />
               Open Full Clinic Portal
@@ -68,10 +68,10 @@ export default function DemoPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 7-Day Free Trial Setup
               </div>
-              <h2 className="font-display text-xl font-semibold text-white">
+              <h2 className="font-display text-2xl font-semibold text-white">
                 Want this exact portal branded with your clinic&apos;s name &amp; doctors?
               </h2>
-              <p className="text-xs text-[#9CA3AF]">
+              <p className="text-sm text-[#9CA3AF]">
                 We configure your clinic portal, Windows Desktop app (.exe), and WhatsApp AI in
                 minutes.
               </p>
@@ -80,7 +80,7 @@ export default function DemoPage() {
               href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20start%20my%207-Day%20Free%20Trial%20of%20VIKRAFT"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-xs font-bold text-white hover:brightness-110"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-sm font-bold text-white hover:brightness-110"
             >
               <MessageCircle className="h-4 w-4" />
               WhatsApp: +91 88189 80001
