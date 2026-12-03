@@ -61,6 +61,12 @@ export function AdminClinicControlModal({
   const [geminiApiKey, setGeminiApiKey] = useState(
     clinicSummary.agentConfig?.geminiApiKey || ""
   );
+  const [phoneNumberId, setPhoneNumberId] = useState(
+    clinicSummary.agentConfig?.phoneNumberId || ""
+  );
+  const [whatsappAccessToken, setWhatsappAccessToken] = useState(
+    clinicSummary.agentConfig?.whatsappAccessToken || ""
+  );
 
   // Add Doctor
   const [docName, setDocName] = useState("");
@@ -118,6 +124,8 @@ export function AdminClinicControlModal({
         setTrialEndsAt(meta.trialEndsAt || "");
         setAdminNotice(meta.adminNotice || "");
         setGeminiApiKey(c.agentConfig?.geminiApiKey || "");
+        setPhoneNumberId(c.agentConfig?.phoneNumberId || "");
+        setWhatsappAccessToken(c.agentConfig?.whatsappAccessToken || "");
       }
     } finally {
       setLoading(false);
@@ -156,7 +164,11 @@ export function AdminClinicControlModal({
       await fetch(`/api/clinics/${clinicSummary.id}/agent`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ geminiApiKey }),
+        body: JSON.stringify({
+          geminiApiKey,
+          phoneNumberId: phoneNumberId.trim(),
+          whatsappAccessToken: whatsappAccessToken.trim(),
+        }),
       });
       await Promise.all([loadDetail(), onRefreshList()]);
       notify("Clinic details & plan saved");
@@ -580,6 +592,33 @@ export function AdminClinicControlModal({
                         onChange={(e) => setAdminNotice(e.target.value)}
                         placeholder="e.g. Fees due on 5th"
                         className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-emerald-300">
+                        Meta WhatsApp Phone Number ID
+                      </label>
+                      <input
+                        type="text"
+                        value={phoneNumberId}
+                        onChange={(e) => setPhoneNumberId(e.target.value)}
+                        placeholder="e.g. 1434074413120686"
+                        className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-emerald-300">
+                        Meta WhatsApp Permanent Token
+                      </label>
+                      <input
+                        type="password"
+                        value={whatsappAccessToken}
+                        onChange={(e) => setWhatsappAccessToken(e.target.value)}
+                        placeholder="EAAV..."
+                        className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
                       />
                     </div>
                   </div>

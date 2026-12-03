@@ -7,6 +7,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  Bot,
   Calendar,
   LayoutDashboard,
   LogOut,
@@ -29,6 +30,7 @@ import { OverviewTab } from "@/components/OverviewTab";
 import { AppointmentsTab } from "@/components/AppointmentsTab";
 import { PatientsTab } from "@/components/PatientsTab";
 import { BillingTab } from "@/components/BillingTab";
+import { WhatsAppStudioTab } from "@/components/WhatsAppStudioTab";
 import { ClinicSetupTab } from "@/components/ClinicSetupTab";
 
 interface ClinicPortalShellProps {
@@ -125,7 +127,10 @@ export function ClinicPortalShell({
     { id: "patients", label: template.patientPluralLabel, icon: Users },
     { id: "billing", label: isStaff ? "Front Desk Billing" : "Billing", icon: Receipt },
     ...(!isDoctorOnly && !isStaff
-      ? [{ id: "setup", label: "Team & Setup", icon: Settings }]
+      ? [
+          { id: "whatsapp", label: "WhatsApp AI", icon: Bot },
+          { id: "setup", label: "Team & Setup", icon: Settings },
+        ]
       : []),
   ];
 
@@ -433,6 +438,15 @@ export function ClinicPortalShell({
                 {onlyMyPatients ? "My Schedule Only" : "Full Clinic View"}
               </button>
             )}
+            {!isDoctorOnly && !isStaff && (
+              <button
+                onClick={() => setActiveTab("whatsapp")}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+              >
+                <Bot className="h-3.5 w-3.5 text-emerald-600" />
+                WhatsApp Studio
+              </button>
+            )}
           </div>
         </header>
 
@@ -470,6 +484,13 @@ export function ClinicPortalShell({
               hideRevenue={isStaff}
               prefillAppointmentId={prefillAppointmentId}
               onClearPrefill={() => setPrefillAppointmentId(null)}
+              onRefresh={() => refreshActiveClinic()}
+            />
+          )}
+
+          {activeTab === "whatsapp" && !isDoctorOnly && !isStaff && (
+            <WhatsAppStudioTab
+              clinic={clinicDetail}
               onRefresh={() => refreshActiveClinic()}
             />
           )}
