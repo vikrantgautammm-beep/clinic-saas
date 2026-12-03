@@ -4,6 +4,7 @@ export interface ClinicMeta {
   renewalDate?: string; // YYYY-MM-DD
   trialEndsAt?: string; // YYYY-MM-DD
   adminNotice?: string;
+  whatsappMaintenance?: boolean;
 }
 
 export function parseClinicMeta(workingHoursJson?: string | null): ClinicMeta {
@@ -18,7 +19,12 @@ export function parseClinicMeta(workingHoursJson?: string | null): ClinicMeta {
 
 export function mergeClinicMeta(
   workingHoursJson: string | null | undefined,
-  updates: Partial<Pick<ClinicMeta, "renewalDate" | "trialEndsAt" | "adminNotice">>
+  updates: Partial<
+    Pick<
+      ClinicMeta,
+      "renewalDate" | "trialEndsAt" | "adminNotice" | "whatsappMaintenance"
+    >
+  >
 ): string {
   const current = parseClinicMeta(workingHoursJson);
   const next: ClinicMeta = { ...current };
@@ -30,6 +36,9 @@ export function mergeClinicMeta(
   }
   if (updates.adminNotice !== undefined) {
     next.adminNotice = updates.adminNotice.trim();
+  }
+  if (updates.whatsappMaintenance !== undefined) {
+    next.whatsappMaintenance = Boolean(updates.whatsappMaintenance);
   }
   return JSON.stringify(next);
 }

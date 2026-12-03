@@ -58,6 +58,7 @@ export function AdminClinicControlModal({
   const [renewalDate, setRenewalDate] = useState("");
   const [trialEndsAt, setTrialEndsAt] = useState("");
   const [adminNotice, setAdminNotice] = useState("");
+  const [whatsappMaintenance, setWhatsappMaintenance] = useState(false);
   const [geminiApiKey, setGeminiApiKey] = useState(
     clinicSummary.agentConfig?.geminiApiKey || ""
   );
@@ -123,6 +124,7 @@ export function AdminClinicControlModal({
         setRenewalDate(meta.renewalDate || "");
         setTrialEndsAt(meta.trialEndsAt || "");
         setAdminNotice(meta.adminNotice || "");
+        setWhatsappMaintenance(Boolean(meta.whatsappMaintenance));
         setGeminiApiKey(c.agentConfig?.geminiApiKey || "");
         setPhoneNumberId(c.agentConfig?.phoneNumberId || "");
         setWhatsappAccessToken(c.agentConfig?.whatsappAccessToken || "");
@@ -158,6 +160,7 @@ export function AdminClinicControlModal({
             renewalDate,
             trialEndsAt,
             adminNotice,
+            whatsappMaintenance,
           }),
         }),
       });
@@ -636,6 +639,16 @@ export function AdminClinicControlModal({
                       className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
                     />
                   </div>
+
+                  <label className="flex items-center gap-2.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
+                    <input
+                      type="checkbox"
+                      checked={whatsappMaintenance}
+                      onChange={(e) => setWhatsappMaintenance(e.target.checked)}
+                      className="accent-amber-400"
+                    />
+                    Put WhatsApp AI tab under Maintenance Mode for this clinic
+                  </label>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
                     <button

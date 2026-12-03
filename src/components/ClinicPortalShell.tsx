@@ -159,7 +159,10 @@ export function ClinicPortalShell({
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
-  return (
+          const isWaMaint =
+            item.id === "whatsapp" &&
+            Boolean(parseClinicMeta(clinicDetail.workingHoursJson).whatsappMaintenance);
+          return (
             <button
               key={item.id}
               onClick={() => {
@@ -173,7 +176,12 @@ export function ClinicPortalShell({
               }`}
             >
               <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-sky-600" : "text-slate-500"}`} />
-              <span>{item.label}</span>
+              <span className="flex-1 text-left">{item.label}</span>
+              {isWaMaint && (
+                <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-700">
+                  Maint.
+                </span>
+              )}
             </button>
           );
         })}
@@ -489,10 +497,52 @@ export function ClinicPortalShell({
           )}
 
           {activeTab === "whatsapp" && !isDoctorOnly && !isStaff && (
-            <WhatsAppStudioTab
-              clinic={clinicDetail}
-              onRefresh={() => refreshActiveClinic()}
-            />
+            clinicMeta.whatsappMaintenance && currentUser.role !== "AGENCY_ADMIN" ? (
+              <div className="mx-auto max-w-2xl py-10">
+                <div className="rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600">
+                    <AlertTriangle className="h-7 w-7" />
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                    Scheduled Maintenance
+                  </div>
+                  <h2 className="mt-4 text-xl font-extrabold text-slate-900">
+                    WhatsApp AI Studio is Under Maintenance
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Our team at VIKRAFT is currently upgrading and calibrating the WhatsApp AI
+                    assistant for better accuracy and reliability. This section will reopen
+                    shortly.
+                  </p>
+                  <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600">
+                    All other clinic modules —{" "}
+                    <span className="font-bold text-slate-800">
+                      Appointments, Patients, Doctors &amp; Billing
+                    </span>{" "}
+                    — continue working normally.
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {clinicMeta.whatsappMaintenance && currentUser.role === "AGENCY_ADMIN" && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                      <span>
+                        <strong>Maintenance Mode Active:</strong> Clinic users currently see a
+                        maintenance notice on this tab. You can still configure and test WhatsApp AI
+                        as Agency Admin.
+                      </span>
+                    </div>
+                  </div>
+                )}
+                <WhatsAppStudioTab
+                  clinic={clinicDetail}
+                  onRefresh={() => refreshActiveClinic()}
+                />
+              </div>
+            )
           )}
 
           {activeTab === "setup" && !isDoctorOnly && !isStaff && (

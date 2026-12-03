@@ -264,6 +264,48 @@ export function AgencyAdminPortal({
     await refreshClinics();
   }
 
+  async function handleToggleWaMaintenance(clinic: ClinicSummary) {
+    const meta = parseClinicMeta(clinic.workingHoursJson);
+    const nextVal = !Boolean(meta.whatsappMaintenance);
+    await fetch(`/api/clinics/${clinic.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        workingHoursJson: mergeClinicMeta(clinic.workingHoursJson, {
+          whatsappMaintenance: nextVal,
+        }),
+      }),
+    });
+    await refreshClinics();
+  }
+
+  async function handleSetAllWaMaintenance(maintenance: boolean) {
+    setBroadcasting(true);
+    try {
+      await Promise.all(
+        clinics.map((c) =>
+          fetch(`/api/clinics/${c.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              workingHoursJson: mergeClinicMeta(c.workingHoursJson, {
+                whatsappMaintenance: maintenance,
+              }),
+            }),
+          })
+        )
+      );
+      await refreshClinics();
+      setBroadcastStatus(
+        maintenance
+          ? "WhatsApp AI put under Maintenance for all clinics!"
+          : "WhatsApp AI reopened for all clinics!"
+      );
+    } finally {
+      setBroadcasting(false);
+    }
+  }
+
   function openManageModal(c: ClinicSummary) {
     setManageClinic(c);
     setEditPlan(c.planTier || "PRO");
@@ -783,6 +825,29 @@ export function AgencyAdminPortal({
                         Suspend
                       </button>
                     )}
+                    {(() => {
+                      const isMaint = Boolean(
+                        parseClinicMeta(c.workingHoursJson).whatsappMaintenance
+                      );
+                      return (
+                        <button
+                          onClick={() => handleToggleWaMaintenance(c)}
+                          title={
+                            isMaint
+                              ? "Reopen WhatsApp AI tab for this clinic"
+                              : "Put WhatsApp AI tab under maintenance"
+                          }
+                          className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+                            isMaint
+                              ? "border-amber-400/40 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
+                              : "border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
+                          }`}
+                        >
+                          <Bot className="h-3.5 w-3.5" />
+                          {isMaint ? "WA: Maint." : "WA: Live"}
+                        </button>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex items-center gap-1.5">
@@ -1051,6 +1116,33 @@ export function AgencyAdminPortal({
                   >
                     {broadcasting ? "Sending..." : "Send to All Clinics"}
                   </button>
+                </div>
+
+                <div className="mt-4 border-t border-white/10 pt-4 space-y-2">
+                  <div className="text-xs font-bold text-white">
+                    Global WhatsApp AI Tab Maintenance
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Put the WhatsApp AI tab under maintenance across all clinics, or reopen it anytime:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={broadcasting}
+                      onClick={() => handleSetAllWaMaintenance(true)}
+                      className="rounded-xl border border-amber-400/30 bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                    >
+                      Put WA AI in Maintenance
+                    </button>
+                    <button
+                      type="button"
+                      disabled={broadcasting}
+                      onClick={() => handleSetAllWaMaintenance(false)}
+                      className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                    >
+                      Reopen WA AI for All
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
