@@ -45,6 +45,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
   const [staffReply, setStaffReply] = useState("");
   const [lastBookingToast, setLastBookingToast] = useState<string | null>(null);
   const [aiDiag, setAiDiag] = useState<string | null>(null);
+  const [lastProvider, setLastProvider] = useState<string | null>(null);
 
   const [isEnabled, setIsEnabled] = useState(cfg?.isEnabled ?? true);
   const [agentName, setAgentName] = useState(cfg?.agentName || "AI Receptionist");
@@ -135,6 +136,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
       if (res.ok) {
         const data = await res.json();
         setSimMessage("");
+        setLastProvider(data.result?.aiProvider || null);
         setAiDiag(data.result?.aiError || null);
         if (data.result?.bookedAppointmentId) {
           setLastBookingToast("Appointment auto-booked into Clinic Schedule!");
@@ -431,9 +433,16 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           </div>
 
           <div className="border-t border-slate-200 bg-[#f0f2f5] p-2.5 space-y-2">
-            {aiDiag && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
-                <strong>AI Fallback Reason:</strong> {aiDiag}
+            {(aiDiag || lastProvider) && (
+              <div
+                className={`rounded-xl border px-3 py-1.5 text-[11px] font-semibold ${
+                  aiDiag || lastProvider === "FALLBACK"
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-emerald-300 bg-emerald-50 text-emerald-900"
+                }`}
+              >
+                <span>AI Engine: <strong>{lastProvider || "UNKNOWN"}</strong></span>
+                {aiDiag && <span className="ml-2">· Reason: {aiDiag}</span>}
               </div>
             )}
             <div className="flex flex-wrap gap-1">
