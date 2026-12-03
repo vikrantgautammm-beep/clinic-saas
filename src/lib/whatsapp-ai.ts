@@ -20,6 +20,8 @@ interface ProcessWhatsAppResult {
   intent: string;
   bookedAppointmentId?: string;
   handoffTriggered: boolean;
+  aiProvider?: string;
+  aiError?: string;
 }
 
 const IST_OFFSET_MS = 330 * 60 * 1000;
@@ -158,10 +160,9 @@ function summarizeSlotsByWindow(slots: Array<{ label: string; iso: string; avail
   return parts.join(" | ");
 }
 
-async function tryGeminiStructuredReply(params: {
+async function tryAIStructuredReply(params: {
   apiKey: string;
   systemPrompt: string;
-  tone: string;
   nowIstText: string;
   patientName: string;
   existingAppointments: string;
@@ -169,8 +170,9 @@ async function tryGeminiStructuredReply(params: {
   freeSlotsSummary: string;
   history: string;
   userMessage: string;
-}): Promise<GeminiStructuredResponse | null> {
-  if (!params.apiKey) return null;
+}): Promise<{ data: GeminiStructuredResponse | null; provider: string; error?: string }> {
+  const key = params.apiKey.trim();
+  if (!key) return { data: null, provider: "FALLBACK", error: "No AI API key configured" };
 
   const prompt = `
 ${params.systemPrompt}
@@ -216,6 +218,69 @@ Respond ONLY with valid JSON matching this schema:
 }
 `.trim();
 
+  // 1. Groq (gsk_...) or OpenAI (sk-...)
+  if (key.startsWith("gsk_") || key.startsWith("sk-")) {
+    const isGroq = key.startsWith("gsk_");
+    const endpoint = isGroq
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://api.openai.com/v1/chat/completions";
+    const model = isGroq ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
+    const providerLabel = isGroq ? "GROQ_LLAMA_3.3" : "OPENAI_GPT4O_MINI";
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          max_tokens: 700,
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an intelligent, warm Indian clinic WhatsApp receptionist. Output strictly valid JSON.",
+            },
+            { role: "user", content: prompt },
+          ],
+        }),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        return {
+          data: null,
+          provider: providerLabel,
+          error: `${providerLabel} HTTP ${res.status}: ${errBody.slice(0, 140)}`,
+        };
+      }
+      const data = await res.json();
+      const rawText = data?.choices?.[0]?.message?.content?.trim();
+      if (!rawText) {
+        return { data: null, provider: providerLabel, error: `${providerLabel} returned empty reply` };
+      }
+      const cleaned = rawText
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      const parsed = JSON.parse(cleaned) as GeminiStructuredResponse;
+      if (parsed && parsed.reply) return { data: parsed, provider: providerLabel };
+      return { data: null, provider: providerLabel, error: `${providerLabel} JSON missing reply` };
+    } catch (err) {
+      return {
+        data: null,
+        provider: providerLabel,
+        error: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }
+
+  // 2. Google Gemini (AIza...)
+  let lastError = "";
   try {
     const models = [
       "gemini-2.5-flash",
@@ -225,7 +290,7 @@ Respond ONLY with valid JSON matching this schema:
     ];
     for (const model of models) {
       const generationConfig: Record<string, unknown> = {
-        temperature: 0.5,
+        temperature: 0.4,
         maxOutputTokens: 1024,
         responseMimeType: "application/json",
       };
@@ -234,7 +299,7 @@ Respond ONLY with valid JSON matching this schema:
       }
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(params.apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -247,27 +312,35 @@ Respond ONLY with valid JSON matching this schema:
 
       if (!res.ok) {
         const errBody = await res.text().catch(() => "");
-        console.error(`Gemini ${model} failed (${res.status}):`, errBody.slice(0, 200));
+        lastError = `Gemini ${model} (${res.status}): ${errBody.slice(0, 140)}`;
+        console.error(lastError);
         continue;
       }
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!rawText) continue;
+      if (!rawText) {
+        lastError = `Gemini ${model} returned empty text`;
+        continue;
+      }
       const cleaned = rawText
         .replace(/^```(?:json)?\s*/i, "")
         .replace(/\s*```$/i, "")
         .trim();
       try {
         const parsed = JSON.parse(cleaned) as GeminiStructuredResponse;
-        if (parsed && parsed.reply) return parsed;
+        if (parsed && parsed.reply) return { data: parsed, provider: `GEMINI (${model})` };
       } catch (parseErr) {
-        console.error(`Gemini ${model} JSON parse failed:`, cleaned.slice(0, 200), parseErr);
+        lastError = `Gemini ${model} JSON parse failed: ${String(parseErr)}`;
+        console.error(lastError, cleaned.slice(0, 200));
       }
     }
-    return null;
+    return { data: null, provider: "GEMINI", error: lastError || "All Gemini models failed" };
   } catch (err) {
-    console.error("tryGeminiStructuredReply error:", err);
-    return null;
+    return {
+      data: null,
+      provider: "GEMINI",
+      error: err instanceof Error ? err.message : String(err),
+    };
   }
 }
 
@@ -447,6 +520,8 @@ export async function processIncomingWhatsAppMessage(
   let reply = "";
   let intent = "GENERAL_QUERY";
   let bookedAppointmentId: string | undefined;
+  let aiProvider = "FALLBACK";
+  let aiError: string | undefined;
 
   async function ensurePatientRecord() {
     if (patient) return patient;
@@ -514,10 +589,9 @@ export async function processIncomingWhatsAppMessage(
       .map((m) => `${m.sender}: ${m.body}`)
       .join("\n");
 
-    const gem = await tryGeminiStructuredReply({
+    const aiRes = await tryAIStructuredReply({
       apiKey: geminiKey,
       systemPrompt: config.systemPrompt || template.defaultSystemPrompt,
-      tone: config.tone,
       nowIstText,
       patientName: patient?.name || input.contactName || "Guest",
       existingAppointments: existingAppointmentsText,
@@ -526,6 +600,9 @@ export async function processIncomingWhatsAppMessage(
       history: historyText,
       userMessage: input.messageBody,
     });
+    aiProvider = aiRes.provider;
+    aiError = aiRes.error;
+    const gem = aiRes.data;
 
     if (gem) {
       intent = gem.intent || "GEMINI_AI";
@@ -659,16 +736,18 @@ export async function processIncomingWhatsAppMessage(
         lower
       ) && !hasTime;
 
+    const isCheckSlotsIntent =
+      /\b(available|free|slots|slot|availability|kab|khaali|kitne)\b/i.test(lower) &&
+      !/\b(book|confirm|fix|kar do|kardo)\b/i.test(lower) &&
+      !hasTime;
+
     const isBookingIntent =
-      /\b(book|appointment|slot|schedule|visit|checkup|consult|reserve|fix|chahiye|milega|aana|dikha|dikhana|milna)\b/i.test(
+      !isCheckSlotsIntent &&
+      (/\b(book|appointment|slot|schedule|visit|checkup|consult|reserve|fix|chahiye|milega|aana|dikha|dikhana|milna)\b/i.test(
         lower
       ) ||
-      hasTime ||
-      (wasAskedForTime && (hasDayWord || hasWindowWord || /\b\d{1,2}\b/.test(lower)));
-
-    const isCheckSlotsIntent =
-      /\b(available|free|slots|availability|kab|khaali)\b/i.test(lower) &&
-      !hasTime;
+        hasTime ||
+        (wasAskedForTime && (hasDayWord || hasWindowWord || /\b\d{1,2}\b/.test(lower))));
 
     const isPricingIntent =
       /\b(price|fee|fees|cost|charge|charges|kitna|kitni|rate|rates|bill)\b/i.test(lower);
@@ -873,5 +952,7 @@ export async function processIncomingWhatsAppMessage(
     intent,
     bookedAppointmentId,
     handoffTriggered: false,
+    aiProvider,
+    aiError,
   };
 }

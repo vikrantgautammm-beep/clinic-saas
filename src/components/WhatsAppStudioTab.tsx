@@ -44,6 +44,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
   const [sendingMsg, setSendingMsg] = useState(false);
   const [staffReply, setStaffReply] = useState("");
   const [lastBookingToast, setLastBookingToast] = useState<string | null>(null);
+  const [aiDiag, setAiDiag] = useState<string | null>(null);
 
   const [isEnabled, setIsEnabled] = useState(cfg?.isEnabled ?? true);
   const [agentName, setAgentName] = useState(cfg?.agentName || "AI Receptionist");
@@ -134,6 +135,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
       if (res.ok) {
         const data = await res.json();
         setSimMessage("");
+        setAiDiag(data.result?.aiError || null);
         if (data.result?.bookedAppointmentId) {
           setLastBookingToast("Appointment auto-booked into Clinic Schedule!");
         }
@@ -284,7 +286,15 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                   {activeThread
                     ? activeThread.status === "HUMAN_HANDOFF"
                       ? "Human staff joined chat"
-                      : `${agentName} · ${geminiApiKey ? "Gemini AI" : "Smart Engine"}`
+                      : `${agentName} · ${
+                          geminiApiKey.startsWith("gsk_")
+                            ? "Groq Llama 3.3 AI"
+                            : geminiApiKey.startsWith("sk-")
+                              ? "OpenAI GPT-4o Mini"
+                              : geminiApiKey
+                                ? "Gemini AI"
+                                : "Smart Engine"
+                        }`
                     : `${agentName} · Simulator Mode`}
                 </div>
               </div>
@@ -339,8 +349,20 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
           <div className="bg-whatsapp-light flex-1 space-y-2.5 overflow-y-auto p-3.5 min-h-[370px] max-h-[410px]">
             <div className="mx-auto w-fit rounded-lg bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 shadow-sm">
-              TODAY · {geminiApiKey ? "GEMINI AI CONNECTED" : "SMART AI SANDBOX"}
+              TODAY ·{" "}
+              {geminiApiKey.startsWith("gsk_")
+                ? "GROQ LLAMA 3.3 CONNECTED"
+                : geminiApiKey.startsWith("sk-")
+                  ? "OPENAI CONNECTED"
+                  : geminiApiKey
+                    ? "GEMINI AI CONNECTED"
+                    : "SMART AI SANDBOX"}
             </div>
+            {aiDiag && (
+              <div className="mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 shadow-sm">
+                <strong>AI API Note:</strong> {aiDiag}
+              </div>
+            )}
 
             {!activeThread ? (
               <div className="mx-auto max-w-xs rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-700 shadow-sm">
@@ -503,7 +525,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
             {[
               { id: "behavior", label: "Behavior" },
               { id: "faqs", label: `FAQs (${faqs.length})` },
-              { id: "api", label: "Gemini & Meta" },
+              { id: "api", label: "AI & Meta API" },
             ].map((t) => (
               <button
                 key={t.id}
@@ -645,15 +667,18 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
               <div>
                 <label className="mb-1 flex items-center gap-1 text-xs font-bold text-sky-800">
                   <Sparkles className="h-3.5 w-3.5 text-sky-600" />
-                  Gemini API Key (Per-Clinic or leave blank for global)
+                  AI API Key (Groq <code className="font-mono">gsk_</code> / OpenAI <code className="font-mono">sk-</code> / Gemini <code className="font-mono">AIza</code>)
                 </label>
                 <input
                   type="password"
                   value={geminiApiKey}
                   onChange={(e) => setGeminiApiKey(e.target.value)}
-                  placeholder="AIza..."
+                  placeholder="gsk_... or sk-... or AIza..."
                   className="glass-input-light w-full rounded-xl px-3 py-2 font-mono text-xs"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Recommended: Free <strong>Groq API Key</strong> (<code className="font-mono">gsk_...</code> from console.groq.com) — ultra-fast &amp; super accurate in Hinglish!
+                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
