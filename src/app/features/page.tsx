@@ -121,7 +121,7 @@ export default function FeaturesPage() {
               </div>
               <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
                 See Every Screen of{" "}
-                <span className="bg-gradient-to-r from-[#7C3AED] to-[#FF7A3D] bg-clip-text text-transparent">
+                <span className="text-[#7C3AED]">
                   VIKRAFT
                 </span>{" "}
                 Before You Start.

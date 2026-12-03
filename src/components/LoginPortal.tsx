@@ -129,7 +129,7 @@ export function LoginPortal({
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.08]">
             Sign in to Your{" "}
-            <span className="bg-gradient-to-r from-[#7C3AED] to-[#FF7A3D] bg-clip-text text-transparent">
+            <span className="text-[#7C3AED]">
               Clinic Portal
             </span>
             .

@@ -44,7 +44,7 @@ export default function HomePage() {
 
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[54px] leading-[1.08]">
               Build, Manage &amp;{" "}
-              <span className="bg-gradient-to-r from-[#7C3AED] via-violet-400 to-[#FF7A3D] bg-clip-text text-transparent">
+              <span className="text-[#7C3AED]">
                 Grow Your Clinic
               </span>
               .
