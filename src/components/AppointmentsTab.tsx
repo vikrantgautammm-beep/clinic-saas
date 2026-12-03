@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  Bell,
   Calendar,
   CheckCircle2,
   FileText,
@@ -306,6 +307,58 @@ export function AppointmentsTab({
       } else if (data.waMeUrl) {
         window.open(data.waMeUrl, "_blank");
         showToastMsg(`Opened WhatsApp reminder for ${appt.patient.name}`);
+      }
+    } finally {
+      setSendingWa(false);
+    }
+  }
+
+  async function handleSend15MinLeaveAlert(appt: Appointment) {
+    setSendingWa(true);
+    try {
+      const timeStr = new Date(appt.scheduledAt).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      });
+      const msg = `Namaste ${appt.patient.name} ji! ${clinic.name} me ${appt.doctor?.name || template.practitionerLabel} ke saath aapka appointment lagbhag 15 minute me (${timeStr}) hai. Kripya ab ghar se nikal sakte hain.`;
+      const res = await fetch("/api/whatsapp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clinicId: clinic.id,
+          toPhone: appt.patient.phone,
+          toName: appt.patient.name,
+          body: msg,
+          intent: "APPOINTMENT_REMINDER_15M",
+        }),
+      });
+      const data = await res.json();
+
+      let existingMeta: Record<string, unknown> = {};
+      try {
+        existingMeta = JSON.parse(appt.vitalsJson || "{}");
+      } catch {
+        existingMeta = {};
+      }
+      await fetch(`/api/clinics/${clinic.id}/appointments`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: appt.id,
+          vitalsJson: JSON.stringify({
+            ...existingMeta,
+            reminderSentAt: new Date().toISOString(),
+          }),
+        }),
+      });
+      await onRefresh();
+
+      if (data.sentVia === "CLOUD_API") {
+        showToastMsg(`15-min leave-home alert sent to ${appt.patient.name} on WhatsApp!`);
+      } else if (data.waMeUrl) {
+        window.open(data.waMeUrl, "_blank");
+        showToastMsg(`Opened 15-min WhatsApp alert for ${appt.patient.name}`);
       }
     } finally {
       setSendingWa(false);
@@ -703,6 +756,27 @@ export function AppointmentsTab({
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        {(() => {
+                          let alertSent = false;
+                          try {
+                            alertSent = Boolean(JSON.parse(appt.vitalsJson || "{}").reminderSentAt);
+                          } catch {}
+                          return (
+                            <button
+                              onClick={() => handleSend15MinLeaveAlert(appt)}
+                              disabled={sendingWa}
+                              title="Send 15-min WhatsApp 'Your turn is next, leave home now' alert"
+                              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+                                alertSent
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                                  : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                              }`}
+                            >
+                              <Bell className="h-3.5 w-3.5" />
+                              {alertSent ? "Alert Sent" : "15m Alert"}
+                            </button>
+                          );
+                        })()}
                         <button
                           onClick={() => openDrawer(appt)}
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
