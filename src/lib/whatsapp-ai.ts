@@ -224,92 +224,135 @@ Respond ONLY with valid JSON matching this schema:
     const endpoint = isGroq
       ? "https://api.groq.com/openai/v1/chat/completions"
       : "https://api.openai.com/v1/chat/completions";
-    const model = isGroq ? "llama-3.3-70b-versatile" : "gpt-4o-mini";
-    const providerLabel = isGroq ? "GROQ_LLAMA_3.3" : "OPENAI_GPT4O_MINI";
+    const candidateModels = isGroq
+      ? [
+          "llama-3.3-70b-versatile",
+          "meta-llama/llama-4-scout-17b-16e-instruct",
+          "llama-3.1-8b-instant",
+          "qwen/qwen3-32b",
+          "gemma2-9b-it",
+        ]
+      : ["gpt-4o-mini"];
+    const providerLabel = isGroq ? "GROQ" : "OPENAI_GPT4O_MINI";
 
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.4,
-          max_tokens: 1024,
-          ...(isGroq ? {} : { response_format: { type: "json_object" } }),
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are an intelligent, warm Indian clinic WhatsApp receptionist. Respond ONLY with valid JSON matching the requested schema.",
-            },
-            { role: "user", content: prompt },
-          ],
-        }),
-      });
+      let modelsToTry = [...candidateModels];
+      let lastErr = "";
 
-      if (!res.ok) {
-        const errBody = await res.text().catch(() => "");
-        return {
-          data: null,
-          provider: providerLabel,
-          error: `${providerLabel} HTTP ${res.status}: ${errBody.slice(0, 140)}`,
-        };
-      }
-      const data = await res.json();
-      const rawText = data?.choices?.[0]?.message?.content?.trim();
-      if (!rawText) {
-        return { data: null, provider: providerLabel, error: `${providerLabel} returned empty reply` };
-      }
-      const cleaned = rawText
-        .replace(/^```(?:json)?\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-      const candidate = jsonMatch ? jsonMatch[0] : cleaned;
-      try {
-        const parsed = JSON.parse(candidate) as GeminiStructuredResponse;
-        if (parsed && parsed.reply) return { data: parsed, provider: providerLabel };
-      } catch {
-        // Handle literal newlines inside JSON string values (common with Llama 3.3)
-        try {
-          const sanitized = candidate.replace(/\r?\n/g, "\\n");
-          const parsed2 = JSON.parse(sanitized) as GeminiStructuredResponse;
-          if (parsed2 && parsed2.reply) {
-            return {
-              data: { ...parsed2, reply: parsed2.reply.replace(/\\n/g, "\n") },
-              provider: providerLabel,
-            };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        for (const model of modelsToTry) {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${key}`,
+            },
+            body: JSON.stringify({
+              model,
+              temperature: 0.4,
+              max_tokens: 1024,
+              ...(isGroq ? {} : { response_format: { type: "json_object" } }),
+              messages: [
+                {
+                  role: "system",
+                  content:
+                    "You are an intelligent, warm Indian clinic WhatsApp receptionist. Respond ONLY with valid JSON matching the requested schema.",
+                },
+                { role: "user", content: prompt },
+              ],
+            }),
+          });
+
+          if (!res.ok) {
+            const errBody = await res.text().catch(() => "");
+            lastErr = `${providerLabel} (${model}) HTTP ${res.status}: ${errBody.slice(0, 140)}`;
+            if (res.status === 404 || res.status === 400) continue;
+            return { data: null, provider: providerLabel, error: lastErr };
           }
-        } catch {
-          const replyMatch = candidate.match(/"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"(?:shouldBook|slotISO|action|intent|doctorName)/);
-          if (replyMatch?.[1]) {
-            return {
-              data: {
-                intent: "GENERAL_QUERY",
-                action: "REPLY",
-                reply: replyMatch[1].replace(/\\n/g, "\n").trim(),
-                shouldBook: false,
-              },
-              provider: providerLabel,
-            };
+
+          const data = await res.json();
+          const rawText = data?.choices?.[0]?.message?.content?.trim();
+          if (!rawText) {
+            lastErr = `${providerLabel} (${model}) returned empty reply`;
+            continue;
           }
-          if (!cleaned.startsWith("{") && cleaned.length > 3) {
-            return {
-              data: {
-                intent: "GENERAL_QUERY",
-                action: "REPLY",
-                reply: cleaned,
-                shouldBook: false,
-              },
-              provider: providerLabel,
-            };
+
+          const cleaned = rawText
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+          const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+          const candidate = jsonMatch ? jsonMatch[0] : cleaned;
+          try {
+            const parsed = JSON.parse(candidate) as GeminiStructuredResponse;
+            if (parsed && parsed.reply) {
+              return { data: parsed, provider: `${providerLabel} (${model})` };
+            }
+          } catch {
+            try {
+              const sanitized = candidate.replace(/\r?\n/g, "\\n");
+              const parsed2 = JSON.parse(sanitized) as GeminiStructuredResponse;
+              if (parsed2 && parsed2.reply) {
+                return {
+                  data: { ...parsed2, reply: parsed2.reply.replace(/\\n/g, "\n") },
+                  provider: `${providerLabel} (${model})`,
+                };
+              }
+            } catch {
+              const replyMatch = candidate.match(
+                /"reply"\s*:\s*"([\s\S]*?)"\s*,\s*"(?:shouldBook|slotISO|action|intent|doctorName)/
+              );
+              if (replyMatch?.[1]) {
+                return {
+                  data: {
+                    intent: "GENERAL_QUERY",
+                    action: "REPLY",
+                    reply: replyMatch[1].replace(/\\n/g, "\n").trim(),
+                    shouldBook: false,
+                  },
+                  provider: `${providerLabel} (${model})`,
+                };
+              }
+              if (!cleaned.startsWith("{") && cleaned.length > 3) {
+                return {
+                  data: {
+                    intent: "GENERAL_QUERY",
+                    action: "REPLY",
+                    reply: cleaned,
+                    shouldBook: false,
+                  },
+                  provider: `${providerLabel} (${model})`,
+                };
+              }
+            }
+          }
+          lastErr = `${providerLabel} (${model}) JSON parse failed`;
+        }
+
+        // If all hardcoded Groq models 404'd, discover enabled chat models for this key dynamically
+        if (isGroq && attempt === 0) {
+          const listRes = await fetch("https://api.groq.com/openai/v1/models", {
+            headers: { Authorization: `Bearer ${key}` },
+          });
+          if (listRes.ok) {
+            const listData = (await listRes.json()) as { data?: Array<{ id: string }> };
+            const discovered = (listData.data || [])
+              .map((m) => m.id)
+              .filter(
+                (id) =>
+                  !/whisper|tts|guard|safeguard|embed/i.test(id) &&
+                  !modelsToTry.includes(id)
+              );
+            if (discovered.length > 0) {
+              modelsToTry = discovered.slice(0, 5);
+              continue;
+            }
           }
         }
+        break;
       }
-      return { data: null, provider: providerLabel, error: `${providerLabel} JSON parse failed` };
+
+      return { data: null, provider: providerLabel, error: lastErr || `${providerLabel} failed` };
     } catch (err) {
       return {
         data: null,
