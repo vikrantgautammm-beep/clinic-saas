@@ -358,11 +358,6 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
                     ? "GEMINI AI CONNECTED"
                     : "SMART AI SANDBOX"}
             </div>
-            {aiDiag && (
-              <div className="mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900 shadow-sm">
-                <strong>AI API Note:</strong> {aiDiag}
-              </div>
-            )}
 
             {!activeThread ? (
               <div className="mx-auto max-w-xs rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-700 shadow-sm">
@@ -436,6 +431,11 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
           </div>
 
           <div className="border-t border-slate-200 bg-[#f0f2f5] p-2.5 space-y-2">
+            {aiDiag && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
+                <strong>AI Fallback Reason:</strong> {aiDiag}
+              </div>
+            )}
             <div className="flex flex-wrap gap-1">
               {["Available slots?", "Book slot today 6 pm", "Fees kitni hai?"].map(
                 (chip) => (

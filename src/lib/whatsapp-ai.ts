@@ -737,7 +737,8 @@ export async function processIncomingWhatsAppMessage(
       ) && !hasTime;
 
     const isCheckSlotsIntent =
-      /\b(available|free|slots|slot|availability|kab|khaali|kitne)\b/i.test(lower) &&
+      (/\b(available|free|slots|slot|availability|kab|khaali|kitne)\b/i.test(lower) ||
+        (/\b(batao|btao|dikha|dikhao)\b/i.test(lower) && (hasDayWord || hasWindowWord))) &&
       !/\b(book|confirm|fix|kar do|kardo)\b/i.test(lower) &&
       !hasTime;
 
