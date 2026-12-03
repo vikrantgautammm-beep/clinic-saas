@@ -138,6 +138,10 @@ interface GeminiStructuredResponse {
   targetAppointmentId?: string;
   doctorName?: string;
   serviceName?: string;
+  patientName?: string;
+  patientAge?: string;
+  patientGender?: string;
+  reason?: string;
 }
 
 function summarizeSlotsByWindow(slots: Array<{ label: string; iso: string; available: boolean }>): string {
@@ -186,10 +190,15 @@ Conversation & Intelligence Rules:
 - Keep replies concise (1-3 short sentences), clear, and genuinely helpful.
 - Always check the patient's Existing Upcoming Appointments before answering status, cancel, or reschedule questions.
 - ACTION RULES:
-  * "BOOK": Use ONLY when the patient has clearly stated or confirmed a specific day and time (either in this message OR by confirming a time you just offered in Recent Conversation, like "haan book kar do" / "yes 6:30 pm works"). Pick the exact matching "slotISO" from Real-Time Available Free Slots. If they haven't given a time yet (e.g., "appointment chahiye", "kal aana hai"), set action="REPLY", shouldBook=false, and suggest 3-4 matching free slots (e.g., evening slots if they said "shaam").
+  * Before setting action="BOOK", make sure you know these 3 essentials from the patient or Recent Conversation:
+    1. Patient's real Name (if Patient Name above is "Guest", "Patient", "WhatsApp Visitor", or looks like a phone number, politely ask their name).
+    2. Preferred Day & Time (must match a free slot in Real-Time Available Free Slots).
+    3. Reason / Chief Complaint (e.g. fever, ear pain, routine checkup — if not yet mentioned, ask briefly along with age if needed, max 1-2 short questions in one friendly message).
+    4. If the clinic has multiple doctors and they haven't picked one, ask which doctor they prefer.
+  * "BOOK": Use ONLY once you have Name + Day/Time + Reason (or the patient explicitly confirms booking). Pick the exact matching "slotISO" from Real-Time Available Free Slots, and fill "patientName", "patientAge", "patientGender", and a clean concise "reason" (e.g. "Ear pain since 2 days", NOT "haan book kar do") from the conversation.
   * "RESCHEDULE": Use when the patient asks to change/shift an existing appointment to a new day & time. Set "targetAppointmentId" to that appointment's ID and "slotISO" to the new slot.
   * "CANCEL": Use when the patient clearly asks to cancel an existing appointment. Set "targetAppointmentId" to that appointment's ID.
-  * "REPLY": For all questions, greetings, symptom triage, pricing, timings, or asking for preferred time.
+  * "REPLY": For all questions, greetings, symptom triage, pricing, timings, or politely asking for any missing booking details.
 
 Clinic Knowledge:
 ${params.clinicSummary}
@@ -214,7 +223,11 @@ Respond ONLY with valid JSON matching this schema:
   "slotISO": "Exact ISO-8601 timestamp from Real-Time Available Free Slots if action is BOOK or RESCHEDULE, else empty string",
   "targetAppointmentId": "Appointment ID from Existing Upcoming Appointments if action is RESCHEDULE or CANCEL, else empty string",
   "doctorName": "exact doctor name if chosen or empty string",
-  "serviceName": "exact service name if chosen or empty string"
+  "serviceName": "exact service name if chosen or empty string",
+  "patientName": "patient's full name gathered from conversation or empty string",
+  "patientAge": "patient's age if mentioned (e.g. '28') or empty string",
+  "patientGender": "Male | Female | Other if mentioned or empty string",
+  "reason": "clean concise visit reason/symptom summary from conversation or empty string"
 }
 `.trim();
 
@@ -226,11 +239,11 @@ Respond ONLY with valid JSON matching this schema:
       : "https://api.openai.com/v1/chat/completions";
     const candidateModels = isGroq
       ? [
+          "openai/gpt-oss-120b",
+          "openai/gpt-oss-20b",
           "llama-3.3-70b-versatile",
           "meta-llama/llama-4-scout-17b-16e-instruct",
           "llama-3.1-8b-instant",
-          "qwen/qwen3-32b",
-          "gemma2-9b-it",
         ]
       : ["gpt-4o-mini"];
     const providerLabel = isGroq ? "GROQ" : "OPENAI_GPT4O_MINI";
@@ -760,7 +773,29 @@ export async function processIncomingWhatsAppMessage(
             durationMin: matchedService?.durationMin ?? 20,
           });
 
-          const pat = await ensurePatientRecord();
+          let pat = await ensurePatientRecord();
+          const patientUpdates: Record<string, string> = {};
+          const cleanAiName = gem.patientName?.trim();
+          if (
+            cleanAiName &&
+            !/^(guest|patient|whatsapp visitor)$/i.test(cleanAiName) &&
+            (/^(guest|patient|whatsapp visitor)$/i.test(pat.name) || /^\+?\d[\d\s-]+$/.test(pat.name))
+          ) {
+            patientUpdates.name = cleanAiName;
+          }
+          if (gem.patientAge?.trim() && !pat.age) {
+            patientUpdates.age = gem.patientAge.trim().slice(0, 12);
+          }
+          if (gem.patientGender?.trim() && !pat.gender) {
+            patientUpdates.gender = gem.patientGender.trim().slice(0, 20);
+          }
+          if (Object.keys(patientUpdates).length > 0) {
+            pat = await prisma.patient.update({
+              where: { id: pat.id },
+              data: patientUpdates,
+            });
+          }
+
           const appt = await prisma.appointment.create({
             data: {
               clinicId: clinic.id,
@@ -771,7 +806,7 @@ export async function processIncomingWhatsAppMessage(
               durationMin: matchedService?.durationMin ?? 20,
               status: "SCHEDULED",
               source: "WHATSAPP_AI",
-              reason: input.messageBody.slice(0, 140),
+              reason: (gem.reason?.trim() || input.messageBody).slice(0, 140),
             },
           });
           bookedAppointmentId = appt.id;
