@@ -97,9 +97,14 @@ export default function HomePage() {
         <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-75" />
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 relative z-10">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-bold text-sky-800">
-              <Sparkles className="h-3.5 w-3.5 text-sky-600" />
-              Built for Doctors, Dentists, Vets &amp; Polyclinics
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-bold text-sky-800">
+                <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+                Built for Doctors, Dentists, Vets &amp; Polyclinics
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-extrabold text-emerald-800">
+                7-Day Free Trial Available
+              </div>
             </div>
 
             <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl leading-[1.08]">
@@ -126,11 +131,23 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
-                href="#features"
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-sky-400 hover:bg-sky-50/50"
+                href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20the%207-Day%20Free%20Trial%20of%20VIKRAFT%20for%20my%20clinic"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-900 shadow-sm transition hover:bg-emerald-100"
               >
-                Explore Features
+                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                Get 7-Day Free Trial (8818980001)
               </a>
+            </div>
+
+            <div className="rounded-2xl border border-sky-200/80 bg-white/80 px-4 py-3 text-xs text-slate-700 shadow-sm">
+              <span className="font-bold text-slate-900">Want a 7-Day Free Trial for your clinic?</span>{" "}
+              Call{" "}
+              <a href="tel:+918818980001" className="font-mono font-extrabold text-sky-700 hover:underline">
+                +91 88189 80001
+              </a>{" "}
+              or message on WhatsApp to get your trial portal ready in minutes.
             </div>
 
             <div className="flex flex-wrap gap-4 pt-2 text-xs font-semibold text-slate-600">
@@ -297,14 +314,14 @@ export default function HomePage() {
             <div className="max-w-2xl space-y-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                 <Sparkles className="h-3.5 w-3.5" />
-                For Your Own Software &amp; Website
+                7-Day Free Trial · For Your Own Software &amp; Website
               </span>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Launch Your Clinic&apos;s Own Branded Software &amp; Website
               </h2>
               <p className="text-sm leading-relaxed text-slate-300">
-                Get your dedicated clinic portal, Windows Desktop software (.exe), OPD token queue,
-                and 1-page A4 Bill + Rx setup within 24 hours.
+                Try VIKRAFT free for 7 days! Get your dedicated clinic portal, Windows Desktop software (.exe),
+                OPD token queue, and 1-page A4 Bill + Rx setup — contact us to start your trial.
               </p>
             </div>
 
