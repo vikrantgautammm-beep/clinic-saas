@@ -22,50 +22,102 @@ interface ProcessWhatsAppResult {
   handoffTriggered: boolean;
 }
 
+const IST_OFFSET_MS = 330 * 60 * 1000;
+
+function getNowInIST() {
+  const istMs = Date.now() + IST_OFFSET_MS;
+  const d = new Date(istMs);
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth(), // 0-indexed
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+  };
+}
+
+function formatDateTimeIST(date: Date): string {
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function getISTIsoDateOffset(daysOffset: number): string {
+  const d = new Date(Date.now() + IST_OFFSET_MS + daysOffset * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+function hasExplicitTime(text: string): boolean {
+  return /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bj)\b/i.test(text) ||
+    /\b\d{1,2}:\d{2}\b/.test(text) ||
+    /\b(subah|shaam|evening|morning|dopahar|afternoon)\s*\d{1,2}\b/i.test(text) ||
+    /\b\d{1,2}\s*(subah|shaam|evening|morning|dopahar|afternoon)\b/i.test(text);
+}
+
+function isHinglishMessage(text: string): boolean {
+  return /\b(hai|hain|karni|karna|chahiye|baje|aaj|kal|parso|shaam|subah|kitna|kitni|kab|kahan|kaise|milega|milegi|namaste|ji|haan|nahi|nhi|mera|meri|mujhe|batao|btao|krni|krna|dikha|dikhao)\b/i.test(
+    text
+  );
+}
+
 function parseRequestedDateTime(text: string): Date {
   const lower = text.toLowerCase();
-  const target = new Date();
+  const istNow = getNowInIST();
+  let dayOffset = 0;
 
   if (lower.includes("tomorrow") || lower.includes("kal")) {
-    target.setDate(target.getDate() + 1);
+    dayOffset = 1;
   } else if (lower.includes("day after") || lower.includes("parso")) {
-    target.setDate(target.getDate() + 2);
+    dayOffset = 2;
   }
 
-  const timeMatch = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+  const timeMatch = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bj)?\b/);
   if (timeMatch) {
     let hour = parseInt(timeMatch[1], 10);
     const minute = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
     const meridiem = timeMatch[3];
+    const isEveningWord = /(shaam|evening|night|raat|dopahar|afternoon)/i.test(lower);
+    const isMorningWord = /(subah|morning)/i.test(lower);
 
     if (meridiem === "pm" && hour < 12) hour += 12;
-    if (meridiem === "am" && hour === 12) hour = 0;
-    if (!meridiem && hour >= 1 && hour <= 7) {
+    else if (meridiem === "am" && hour === 12) hour = 0;
+    else if (isEveningWord && hour < 12) hour += 12;
+    else if (!meridiem && !isMorningWord && hour >= 1 && hour <= 7) {
       hour += 12;
     }
 
     if (hour >= 8 && hour <= 21 && minute >= 0 && minute < 60) {
-      target.setHours(hour, minute, 0, 0);
+      let utcMs =
+        Date.UTC(istNow.year, istNow.month, istNow.day + dayOffset, hour, minute, 0, 0) -
+        IST_OFFSET_MS;
       if (
-        target.getTime() < Date.now() &&
+        utcMs < Date.now() &&
+        dayOffset === 0 &&
         !lower.includes("today") &&
         !lower.includes("aaj")
       ) {
-        target.setDate(target.getDate() + 1);
+        utcMs += 86400000;
       }
-      return target;
+      return new Date(utcMs);
     }
   }
 
-  const fallback = new Date(target);
-  fallback.setMinutes(0, 0, 0);
-  fallback.setHours(fallback.getHours() + 1);
-  if (fallback.getHours() < 10) fallback.setHours(10, 0, 0, 0);
-  if (fallback.getHours() > 19) {
-    fallback.setDate(fallback.getDate() + 1);
-    fallback.setHours(10, 30, 0, 0);
+  let nextHour = istNow.hour + 1;
+  let extraDay = dayOffset;
+  if (nextHour < 10) nextHour = 10;
+  if (nextHour > 19) {
+    extraDay += 1;
+    nextHour = 10;
   }
-  return fallback;
+  return new Date(
+    Date.UTC(istNow.year, istNow.month, istNow.day + extraDay, nextHour, 30, 0, 0) -
+      IST_OFFSET_MS
+  );
 }
 
 function formatTonePrefix(tone: string, contactName: string): string {
@@ -98,11 +150,15 @@ async function tryGeminiStructuredReply(params: {
   const prompt = `
 ${params.systemPrompt}
 Tone: ${params.tone}.
+Language & Style Rules:
+- Reply like a warm, polite, natural human clinic receptionist (never robotic).
+- If the patient writes in Hindi/Hinglish, reply in natural Hinglish (e.g., "Namaste ji! Bilkul, aap kis time aana chahenge?"). If they write in English, reply in warm conversational English.
+- IMPORTANT: Set "shouldBook": true ONLY when the patient has clearly given a specific day and time (e.g., "today 6:30 pm", "kal 11 baje"). If they just say "appointment book karni hai" without a time, set "shouldBook": false and politely ask which day and time works best while sharing 2-3 available free slots.
 
 Clinic Knowledge:
 ${params.clinicSummary}
 
-Real-Time Available Free Slots:
+Real-Time Available Free Slots (IST):
 ${params.freeSlotsSummary}
 
 Recent Conversation:
@@ -113,8 +169,8 @@ New WhatsApp message from patient: "${params.userMessage}"
 Respond ONLY with valid JSON matching this schema:
 {
   "intent": "BOOK_APPOINTMENT" | "CHECK_SLOTS" | "PRICING" | "CHECK_HOURS" | "FAQ_MATCH" | "GENERAL_QUERY",
-  "reply": "Concise, helpful WhatsApp message",
-  "shouldBook": boolean (true ONLY if patient clearly asked to book/confirm a specific visit or slot),
+  "reply": "Warm, human-like, concise WhatsApp reply",
+  "shouldBook": boolean,
   "slotISO": "ISO-8601 timestamp chosen from Real-Time Available Free Slots if shouldBook is true, else empty string",
   "doctorName": "exact doctor name if chosen or empty string",
   "serviceName": "exact service name if chosen or empty string"
@@ -293,11 +349,9 @@ export async function processIncomingWhatsAppMessage(
     }
   })();
 
-  // Fetch real free slots for today & tomorrow
-  const todayIsoDate = new Date().toISOString().slice(0, 10);
-  const tmrwDate = new Date();
-  tmrwDate.setDate(tmrwDate.getDate() + 1);
-  const tmrwIsoDate = tmrwDate.toISOString().slice(0, 10);
+  // Fetch real free slots for today & tomorrow in IST
+  const todayIsoDate = getISTIsoDateOffset(0);
+  const tmrwIsoDate = getISTIsoDateOffset(1);
 
   const [todaySlots, tmrwSlots] = await Promise.all([
     getAvailableSlotsForDate({ clinicId: clinic.id, dateStr: todayIsoDate }),
@@ -416,7 +470,7 @@ export async function processIncomingWhatsAppMessage(
         });
         bookedAppointmentId = appt.id;
         if (wasShifted) {
-          reply += `\n\n📅 *Confirmed Slot:* ${formatDateTime(finalSlot)} with ${matchedDoctor?.name || template.practitionerLabel}`;
+          reply += `\n\n📅 *Confirmed Slot:* ${formatDateTimeIST(finalSlot)} with ${matchedDoctor?.name || template.practitionerLabel}`;
         }
       }
     }
@@ -424,18 +478,22 @@ export async function processIncomingWhatsAppMessage(
 
   // 2. Deterministic Smart Engine (runs if Gemini wasn't configured or failed)
   if (!reply) {
-    const prefix = formatTonePrefix(config.tone, input.contactName);
+    const hinglish = isHinglishMessage(input.messageBody) || config.tone === "FRIENDLY_HINGLISH";
+    const firstName = input.contactName.split(" ")[0] || "ji";
+    const prefix = hinglish ? `Namaste ${firstName} ji! ` : formatTonePrefix(config.tone, input.contactName);
+    const hasTime = hasExplicitTime(input.messageBody);
+
     const isBookingIntent =
-      /\b(book|appointment|slot|schedule|visit|checkup|consult|reserve|fix|chahiye|milega|aana)\b/i.test(
+      /\b(book|appointment|slot|schedule|visit|checkup|consult|reserve|fix|chahiye|milega|aana|dikha|dikhana|milna)\b/i.test(
         lower
-      ) || /\b\d{1,2}(:\d{2})?\s*(am|pm)\b/i.test(lower);
+      ) || hasTime;
 
     const isCheckSlotsIntent =
       /\b(available|free|slots|availability|kab|khaali)\b/i.test(lower) &&
-      !isBookingIntent;
+      !hasTime;
 
     const isPricingIntent =
-      /\b(price|fee|fees|cost|charge|charges|kitna|rate|rates|bill)\b/i.test(lower);
+      /\b(price|fee|fees|cost|charge|charges|kitna|kitni|rate|rates|bill)\b/i.test(lower);
 
     const isHoursIntent =
       /\b(time|timing|timings|hours|open|close|address|location|where|kahan)\b/i.test(
@@ -447,7 +505,14 @@ export async function processIncomingWhatsAppMessage(
         lower.trim()
       );
 
-    if (isBookingIntent && config.autoBookAppointments) {
+    if (isBookingIntent && !hasTime) {
+      intent = "ASK_PREFERRED_TIME";
+      const todayList = freeToday.slice(0, 4).map((s) => s.label).join(", ");
+      const tmrwList = freeTmrw.slice(0, 4).map((s) => s.label).join(", ");
+      reply = hinglish
+        ? `${prefix}Bilkul, main aapki appointment book kar deta hoon 😊\n\nBas ye bata dijiye ki aap *kis din* aur *kis time* aana pasand karenge?\n\n${todayList ? `🗓️ *Aaj ke free slots:* ${todayList}\n` : ""}🗓️ *Kal ke free slots:* ${tmrwList || "09:30 am se 07:30 pm"}\n\nBas time likh kar bhej dein (jaise *"Aaj shaam 6:30 pm"* ya *"Kal 11 am"*).`
+        : `${prefix}I'd be happy to book your visit at *${clinic.name}* 😊\n\nCould you please tell me which day and time works best for you?\n\n${todayList ? `🗓️ *Today's free slots:* ${todayList}\n` : ""}🗓️ *Tomorrow:* ${tmrwList}\n\nJust reply with your preferred time (e.g. *"Today 6:30 PM"* or *"Tomorrow 11 AM"*).`;
+    } else if (isBookingIntent && hasTime && config.autoBookAppointments) {
       intent = "BOOK_APPOINTMENT";
 
       const matchedService =
@@ -506,15 +571,22 @@ export async function processIncomingWhatsAppMessage(
 
       const shiftNote =
         !exactFree && wasShifted
-          ? `\nℹ️ *(Requested time was booked, so I reserved the nearest free slot for you)*`
+          ? hinglish
+            ? `\nℹ️ *(Wo time pehle se booked tha, isliye paas ka free slot reserve kar diya hai)*`
+            : `\nℹ️ *(Requested time was booked, so I reserved the nearest free slot for you)*`
           : "";
 
-      reply = `${prefix}your appointment at *${clinic.name}* is confirmed! ✅${shiftNote}\n\n📅 *When:* ${formatDateTime(finalSlot)}\n👨‍⚕️ *${template.practitionerLabel}:* ${matchedDoctor?.name || "Available Specialist"}\n🩺 *Service:* ${matchedService?.name || "Consultation"}${feeText ? ` (${feeText})` : ""}\n📍 *Address:* ${clinic.address}, ${clinic.city}\n\nReply "human" anytime to speak with our desk.`;
+      const addrText = [clinic.address, clinic.city].filter(Boolean).join(", ");
+      reply = hinglish
+        ? `${prefix}Aapki appointment *${clinic.name}* me confirm ho gayi hai! ✅${shiftNote}\n\n📅 *Time:* ${formatDateTimeIST(finalSlot)}\n👨‍⚕️ *Doctor:* ${matchedDoctor?.name || "Available Specialist"}\n🩺 *Service:* ${matchedService?.name || "Consultation"}${feeText ? ` (${feeText})` : ""}${addrText ? `\n📍 *Address:* ${addrText}` : ""}\n\nAgar time change karna ho ya reception se baat karni ho to *"human"* likh kar bhej dein.`
+        : `${prefix}your appointment at *${clinic.name}* is confirmed! ✅${shiftNote}\n\n📅 *When:* ${formatDateTimeIST(finalSlot)}\n👨‍⚕️ *${template.practitionerLabel}:* ${matchedDoctor?.name || "Available Specialist"}\n🩺 *Service:* ${matchedService?.name || "Consultation"}${feeText ? ` (${feeText})` : ""}${addrText ? `\n📍 *Address:* ${addrText}` : ""}\n\nReply "human" anytime to speak with our desk.`;
     } else if (isCheckSlotsIntent) {
       intent = "CHECK_SLOTS";
-      const todayList = freeToday.map((s) => s.label).join(", ") || "Full today";
+      const todayList = freeToday.map((s) => s.label).join(", ") || (hinglish ? "Aaj ke slots full hain" : "Full today");
       const tmrwList = freeTmrw.slice(0, 4).map((s) => s.label).join(", ");
-      reply = `${prefix}here are our next available slots at *${clinic.name}*:\n\n🗓️ *Today:* ${todayList}\n🗓️ *Tomorrow:* ${tmrwList}\n\nReply with your preferred time (e.g. *"Book tomorrow 11 AM"*) to confirm instantly!`;
+      reply = hinglish
+        ? `${prefix}*${clinic.name}* me ye slots khaali hain:\n\n🗓️ *Aaj:* ${todayList}\n🗓️ *Kal:* ${tmrwList}\n\nJo time sahi lage wo likh dein (jaise *"Aaj 6:30 pm"*), main turant book kar dunga!`
+        : `${prefix}here are our next available slots at *${clinic.name}*:\n\n🗓️ *Today:* ${todayList}\n🗓️ *Tomorrow:* ${tmrwList}\n\nReply with your preferred time (e.g. *"Book tomorrow 11 AM"*) to confirm instantly!`;
     } else if (isPricingIntent) {
       intent = "PRICING";
       const serviceLines = clinic.services
@@ -524,13 +596,20 @@ export async function processIncomingWhatsAppMessage(
             `• ${s.name}: *${formatCurrency(s.price, clinic.currency)}* (${s.durationMin} min)`
         )
         .join("\n");
-      reply = `${prefix}here are our charges at *${clinic.name}*:\n\n${serviceLines}\n\nWould you like me to book a slot for today or tomorrow?`;
+      reply = hinglish
+        ? `${prefix}*${clinic.name}* ki fees details:\n\n${serviceLines}\n\nKya main aapki appointment book kar du? Bas din aur time bata dein.`
+        : `${prefix}here are our charges at *${clinic.name}*:\n\n${serviceLines}\n\nWould you like me to book a slot for today or tomorrow?`;
     } else if (isHoursIntent) {
       intent = "CHECK_HOURS";
-      reply = `${prefix}here are the details for *${clinic.name}*:\n\n🕒 *Mon–Sat:* ${hours.monSat || "9:30 AM - 8:00 PM"}\n🕒 *Sunday:* ${hours.sunday || "10:00 AM - 1:30 PM"}\n📍 *Address:* ${clinic.address}, ${clinic.city}\n📞 *Phone:* ${clinic.phone}\n\nTell me a time (e.g. "Book 5 PM today") and I'll confirm your slot instantly!`;
+      const addrText = [clinic.address, clinic.city].filter(Boolean).join(", ");
+      reply = hinglish
+        ? `${prefix}*${clinic.name}* ki timings aur address:\n\n🕒 *Mon–Sat:* ${hours.monSat || "9:30 AM - 8:00 PM"}\n🕒 *Sunday:* ${hours.sunday || "10:00 AM - 1:30 PM"}${addrText ? `\n📍 *Address:* ${addrText}` : ""}\n📞 *Phone:* ${clinic.phone}\n\nAap kab aana chahenge? Time bata dein, main slot book kar deta hoon.`
+        : `${prefix}here are the details for *${clinic.name}*:\n\n🕒 *Mon–Sat:* ${hours.monSat || "9:30 AM - 8:00 PM"}\n🕒 *Sunday:* ${hours.sunday || "10:00 AM - 1:30 PM"}${addrText ? `\n📍 *Address:* ${addrText}` : ""}\n📞 *Phone:* ${clinic.phone}\n\nTell me a time (e.g. "Book 5 PM today") and I'll confirm your slot instantly!`;
     } else if (isGreeting) {
       intent = "GREETING";
-      reply = config.welcomeMessage;
+      reply = hinglish
+        ? `Namaste ${firstName} ji! *${clinic.name}* me aapka swagat hai 😊\nBataiye aaj main aapki kya madad kar sakta hoon? Aap appointment book kar sakte hain, fees ya clinic timing pooch sakte hain.`
+        : config.welcomeMessage;
     } else {
       const faqHit = faqs.find((f) => {
         const words = f.q
@@ -543,10 +622,12 @@ export async function processIncomingWhatsAppMessage(
 
       if (faqHit) {
         intent = "FAQ_MATCH";
-        reply = `${prefix}${faqHit.a}\n\nWould you like to book an appointment? Just reply with your preferred time.`;
+        reply = `${prefix}${faqHit.a}\n\n${hinglish ? "Kya aap appointment book karna chahenge? Bas apna preferred time bata dein." : "Would you like to book an appointment? Just reply with your preferred time."}`;
       } else {
         intent = "SMART_ASSIST";
-        reply = `${prefix}thanks for reaching out to *${clinic.name}*! I can help you with:\n1️⃣ Booking a slot (e.g. *"Book checkup today 5 PM"*)\n2️⃣ Checking free slots (*"Available slots"*)\n3️⃣ Fees, timings & directions\n\nOr reply *"human"* to chat with our reception desk.`;
+        reply = hinglish
+          ? `${prefix}*${clinic.name}* me sampark karne ke liye shukriya! Main aapki in cheezon me madad kar sakta hoon:\n• Appointment book karna (e.g. *"Aaj 6:30 pm book karo"*)\n• Khaali slots check karna\n• Fees, clinic timings aur address\n\nYa seedha staff se baat karne ke liye *"human"* likhein.`
+          : `${prefix}thanks for reaching out to *${clinic.name}*! I can help you with:\n1️⃣ Booking a slot (e.g. *"Book checkup today 5 PM"*)\n2️⃣ Checking free slots (*"Available slots"*)\n3️⃣ Fees, timings & directions\n\nOr reply *"human"* to chat with our reception desk.`;
       }
     }
   }
