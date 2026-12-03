@@ -178,33 +178,51 @@ Respond ONLY with valid JSON matching this schema:
 `.trim();
 
   try {
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
     for (const model of models) {
+      const generationConfig: Record<string, unknown> = {
+        temperature: 0.5,
+        maxOutputTokens: 1024,
+        responseMimeType: "application/json",
+      };
+      if (model.startsWith("gemini-2.5")) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${params.apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(params.apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.4,
-              maxOutputTokens: 400,
-              responseMimeType: "application/json",
-            },
+            generationConfig,
           }),
         }
       );
 
-      if (!res.ok) continue;
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => "");
+        console.error(`Gemini ${model} failed (${res.status}):`, errBody.slice(0, 200));
+        continue;
+      }
       const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as GeminiStructuredResponse;
-      if (parsed && parsed.reply) return parsed;
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!rawText) continue;
+      const cleaned = rawText
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      try {
+        const parsed = JSON.parse(cleaned) as GeminiStructuredResponse;
+        if (parsed && parsed.reply) return parsed;
+      } catch (parseErr) {
+        console.error(`Gemini ${model} JSON parse failed:`, cleaned.slice(0, 200), parseErr);
+      }
     }
     return null;
-  } catch {
+  } catch (err) {
+    console.error("tryGeminiStructuredReply error:", err);
     return null;
   }
 }
