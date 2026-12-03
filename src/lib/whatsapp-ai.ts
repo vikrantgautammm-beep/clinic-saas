@@ -143,6 +143,9 @@ interface GeminiStructuredResponse {
   patientName?: string;
   patientAge?: string;
   patientGender?: string;
+  patientBloodGroup?: string;
+  patientAllergies?: string;
+  patientNotes?: string;
   reason?: string;
 }
 
@@ -170,7 +173,7 @@ async function tryAIStructuredReply(params: {
   apiKey: string;
   systemPrompt: string;
   nowIstText: string;
-  patientName: string;
+  patientProfileSummary: string;
   existingAppointments: string;
   clinicSummary: string;
   freeSlotsSummary: string;
@@ -183,7 +186,8 @@ async function tryAIStructuredReply(params: {
   const prompt = `
 ${params.systemPrompt}
 Current Date & Time (IST): ${params.nowIstText}
-Patient Name: ${params.patientName}
+Patient Profile on File:
+${params.patientProfileSummary}
 
 Conversation & Intelligence Rules:
 - Automatically mirror the patient's language and vibe: if they write in Hinglish or Hindi, reply in natural everyday Hinglish (like a real clinic front-desk person in India); if they write in English, reply in warm, concise English.
@@ -192,12 +196,17 @@ Conversation & Intelligence Rules:
 - Keep replies concise (1-3 short sentences), clear, and genuinely helpful.
 - Always check the patient's Existing Upcoming Appointments before answering status, cancel, or reschedule questions.
 - ACTION RULES:
-  * Before setting action="BOOK", make sure you know these 3 essentials from the patient or Recent Conversation:
-    1. Patient's real Name (if Patient Name above is "Guest", "Patient", "WhatsApp Visitor", or looks like a phone number, politely ask their name).
-    2. Preferred Day & Time (must match a free slot in Real-Time Available Free Slots).
-    3. Reason / Chief Complaint (e.g. fever, ear pain, routine checkup — if not yet mentioned, ask briefly along with age if needed, max 1-2 short questions in one friendly message).
-    4. If the clinic has multiple doctors and they haven't picked one, ask which doctor they prefer.
-  * "BOOK": Use ONLY once you have Name + Day/Time + Reason (or the patient explicitly confirms booking). Pick the exact matching "slotISO" from Real-Time Available Free Slots, and fill "patientName", "patientAge", "patientGender", and a clean concise "reason" (e.g. "Ear pain since 2 days", NOT "haan book kar do") from the conversation.
+  * Check "Patient Profile on File" above before booking. Any field marked MISSING should be politely collected:
+    - Full Name (if generic/missing)
+    - Age & Gender
+    - Blood Group (optional if they don't know)
+    - Allergies (e.g. None / Penicillin / Dust)
+    - Medical / History Notes & Today's Visit Reason (chief complaint)
+    - Preferred Day & Time (must match a free slot in Real-Time Available Free Slots)
+    - Preferred Doctor (if clinic has multiple doctors)
+  * NEVER re-ask fields already saved on file! Ask for missing details together in a clean, friendly, easy-to-reply message (e.g. "Booking confirm karne ke liye apna Name, Age, Gender, Blood Group (agar pata ho), koi Allergy aur kis problem ke liye dikhana hai bata dein"). If the patient says "skip" or doesn't know Blood Group/Allergies, proceed cleanly without forcing them.
+  * Whenever the patient provides ANY profile detail (even before final booking), always fill "patientName", "patientAge", "patientGender", "patientBloodGroup", "patientAllergies", "patientNotes", and "reason" in JSON so the system saves them immediately.
+  * "BOOK": Use once you have Name + Day/Time + Reason (and any other details the patient provided). Pick the exact matching "slotISO" from Real-Time Available Free Slots.
   * "RESCHEDULE": Use when the patient asks to change/shift an existing appointment to a new day & time. Set "targetAppointmentId" to that appointment's ID and "slotISO" to the new slot.
   * "CANCEL": Use when the patient clearly asks to cancel one or all existing appointments. If cancelling one specific appointment, set "targetAppointmentId". If cancelling multiple or ALL appointments (e.g. "sab", "sare", "all"), set "cancelAll": true and "targetAppointmentIds": [all matching IDs].
   * "REPLY": For all questions, greetings, symptom triage, pricing, timings, or politely asking for any missing booking details.
@@ -231,6 +240,9 @@ Respond ONLY with valid JSON matching this schema:
   "patientName": "patient's full name gathered from conversation or empty string",
   "patientAge": "patient's age if mentioned (e.g. '28') or empty string",
   "patientGender": "Male | Female | Other if mentioned or empty string",
+  "patientBloodGroup": "blood group if mentioned (e.g. 'O+', 'B+') or empty string",
+  "patientAllergies": "allergies if mentioned (e.g. 'None', 'Penicillin') or empty string",
+  "patientNotes": "medical history / ongoing conditions / notes if mentioned or empty string",
   "reason": "clean concise visit reason/symptom summary from conversation or empty string"
 }
 `.trim();
@@ -693,11 +705,28 @@ export async function processIncomingWhatsAppMessage(
       .map((m) => `${m.sender}: ${m.body}`)
       .join("\n");
 
+    const profileName =
+      patient?.name && !/^(guest|patient|whatsapp visitor)$/i.test(patient.name) && !/^\+?\d[\d\s-]+$/.test(patient.name)
+        ? patient.name
+        : input.contactName && !/^(guest|patient|whatsapp visitor)$/i.test(input.contactName) && !/^\+?\d[\d\s-]+$/.test(input.contactName)
+          ? input.contactName
+          : "MISSING";
+
+    const patientProfileSummary = [
+      `Name: ${profileName}`,
+      `Phone: ${patient?.phone || input.contactPhone}`,
+      `Age: ${patient?.age || "MISSING"}`,
+      `Gender: ${patient?.gender || "MISSING"}`,
+      `Blood Group: ${patient?.bloodGroup || "MISSING"}`,
+      `Allergies: ${patient?.allergies || "MISSING"}`,
+      `Medical / History Notes: ${patient?.notes && !patient.notes.startsWith("Auto-created") ? patient.notes : "MISSING"}`,
+    ].join(" | ");
+
     const aiRes = await tryAIStructuredReply({
       apiKey: geminiKey,
       systemPrompt: config.systemPrompt || template.defaultSystemPrompt,
       nowIstText,
-      patientName: patient?.name || input.contactName || "Guest",
+      patientProfileSummary,
       existingAppointments: existingAppointmentsText,
       clinicSummary,
       freeSlotsSummary,
@@ -711,6 +740,51 @@ export async function processIncomingWhatsAppMessage(
     if (gem) {
       intent = gem.intent || "GEMINI_AI";
       reply = gem.reply;
+
+      async function syncPatientDetails(patRecord: NonNullable<typeof patient>) {
+        const updates: Record<string, string> = {};
+        const cleanAiName = gem!.patientName?.trim();
+        if (
+          cleanAiName &&
+          !/^(guest|patient|whatsapp visitor|missing)$/i.test(cleanAiName) &&
+          (/^(guest|patient|whatsapp visitor)$/i.test(patRecord.name) ||
+            /^\+?\d[\d\s-]+$/.test(patRecord.name))
+        ) {
+          updates.name = cleanAiName;
+        }
+        if (gem!.patientAge?.trim() && !/missing/i.test(gem!.patientAge) && !patRecord.age) {
+          updates.age = gem!.patientAge.trim().slice(0, 12);
+        }
+        if (gem!.patientGender?.trim() && !/missing/i.test(gem!.patientGender) && !patRecord.gender) {
+          updates.gender = gem!.patientGender.trim().slice(0, 20);
+        }
+        if (gem!.patientBloodGroup?.trim() && !/missing/i.test(gem!.patientBloodGroup) && !patRecord.bloodGroup) {
+          updates.bloodGroup = gem!.patientBloodGroup.trim().slice(0, 10);
+        }
+        if (gem!.patientAllergies?.trim() && !/missing/i.test(gem!.patientAllergies) && !patRecord.allergies) {
+          updates.allergies = gem!.patientAllergies.trim().slice(0, 120);
+        }
+        if (
+          gem!.patientNotes?.trim() &&
+          !/missing/i.test(gem!.patientNotes) &&
+          (!patRecord.notes || patRecord.notes.startsWith("Auto-created"))
+        ) {
+          updates.notes = gem!.patientNotes.trim().slice(0, 300);
+        }
+        if (Object.keys(updates).length > 0) {
+          const updated = await prisma.patient.update({
+            where: { id: patRecord.id },
+            data: updates,
+          });
+          patient = updated;
+          return updated;
+        }
+        return patRecord;
+      }
+
+      if (patient) {
+        await syncPatientDetails(patient);
+      }
 
       const resolvedAction =
         gem.action || (gem.shouldBook ? "BOOK" : "REPLY");
@@ -809,28 +883,8 @@ export async function processIncomingWhatsAppMessage(
             durationMin: matchedService?.durationMin ?? 20,
           });
 
-          let pat = await ensurePatientRecord();
-          const patientUpdates: Record<string, string> = {};
-          const cleanAiName = gem.patientName?.trim();
-          if (
-            cleanAiName &&
-            !/^(guest|patient|whatsapp visitor)$/i.test(cleanAiName) &&
-            (/^(guest|patient|whatsapp visitor)$/i.test(pat.name) || /^\+?\d[\d\s-]+$/.test(pat.name))
-          ) {
-            patientUpdates.name = cleanAiName;
-          }
-          if (gem.patientAge?.trim() && !pat.age) {
-            patientUpdates.age = gem.patientAge.trim().slice(0, 12);
-          }
-          if (gem.patientGender?.trim() && !pat.gender) {
-            patientUpdates.gender = gem.patientGender.trim().slice(0, 20);
-          }
-          if (Object.keys(patientUpdates).length > 0) {
-            pat = await prisma.patient.update({
-              where: { id: pat.id },
-              data: patientUpdates,
-            });
-          }
+          const basePat = await ensurePatientRecord();
+          const pat = await syncPatientDetails(basePat);
 
           const appt = await prisma.appointment.create({
             data: {
