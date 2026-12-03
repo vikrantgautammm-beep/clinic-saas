@@ -23,7 +23,7 @@ import { BrandBackdrop } from "@/components/BrandBackdrop";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#0B0C12] text-white">
+    <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="home" />
 
       {/* Split Hero + Brand Wave Backdrop + Interactive Preview */}

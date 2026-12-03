@@ -88,7 +88,7 @@ export default function SecurityPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0C12] text-white">
+    <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="security" />
 
       {/* Hero */}

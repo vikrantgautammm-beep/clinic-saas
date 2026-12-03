@@ -159,3 +159,64 @@
     margin: 0 !important;
   }
 }
+
+/* --- VIKRAFT Brand Kit Light Mode (Public Website & Login Only) --- */
+html[data-vikraft-theme="light"] .vikraft-public-shell,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\] {
+  background-color: #f8f7fc !important;
+  color: #0b0c12 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/85,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/80,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/60 {
+  background-color: rgba(248, 247, 252, 0.9) !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/95,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/85,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/50 {
+  background-color: #ffffff !important;
+  box-shadow: 0 8px 28px -12px rgba(11, 12, 18, 0.08);
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .border-\[\#2A2D3A\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .border-\[\#2A2D3A\]\/80,
+html[data-vikraft-theme="light"] .vikraft-public-shell .divide-\[\#2A2D3A\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e0ec !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-white:not(.bg-\[\#7C3AED\]):not(.bg-\[\#FF7A3D\]):not(.bg-\[\#075e54\]) {
+  color: #0b0c12 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#7C3AED\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#7C3AED\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\] * {
+  color: #ffffff !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-\[\#9CA3AF\] {
+  color: #4b5563 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-slate-200 {
+  color: #1f2937 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-violet-200,
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-violet-300 {
+  color: #6d28d9 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-orange-200 {
+  color: #c2410c !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .vikraft-logo-img {
+  filter: brightness(0);
+}

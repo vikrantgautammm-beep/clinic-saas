@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BrandBackdrop } from "@/components/BrandBackdrop";
+import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 import {
   ArrowRight,
   Bot,
@@ -101,21 +102,24 @@ export function LoginPortal({
   }
 
   return (
-    <div className="min-h-screen grid grid-cols-1 bg-[#0B0C12] text-white lg:grid-cols-12">
+    <div className="vikraft-public-shell min-h-screen grid grid-cols-1 bg-[#0B0C12] text-white lg:grid-cols-12">
       {/* Left Brand Identity Showcase */}
       <div className="relative flex flex-col justify-between overflow-hidden border-b border-[#2A2D3A] bg-[#0B0C12] p-8 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-14">
         <BrandBackdrop variant="hero" />
 
-        <div className="relative z-10 flex items-center justify-between">
+        <div className="relative z-10 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-8 w-auto sm:h-9" />
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-8 w-auto sm:h-9" />
           </Link>
-          <Link
-            href="/"
-            className="rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-1.5 text-[11px] font-bold text-[#9CA3AF] transition hover:text-white"
-          >
-            Back to Website
-          </Link>
+          <div className="flex items-center gap-2">
+            <VikraftThemeToggle />
+            <Link
+              href="/"
+              className="rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-[11px] font-bold text-[#9CA3AF] transition hover:text-white"
+            >
+              Back to Website
+            </Link>
+          </div>
         </div>
 
         <div className="relative z-10 my-12 space-y-6">

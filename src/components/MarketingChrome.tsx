@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, KeyRound, MessageCircle, Phone } from "lucide-react";
+import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
 type ActiveNav = "home" | "features" | "demo" | "security";
 
@@ -45,11 +46,11 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
             <img
               src="/vikraft-logo.png"
               alt="VIKRAFT"
-              className="h-7 w-auto sm:h-9"
+              className="vikraft-logo-img h-7 w-auto sm:h-9"
             />
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-6">
+          <nav className="flex items-center gap-2 sm:gap-5">
             {navLinks.map((item) => (
               <Link
                 key={item.id}
@@ -63,6 +64,7 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
                 {item.label}
               </Link>
             ))}
+            <VikraftThemeToggle />
             <Link
               href="/login"
               className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
@@ -101,7 +103,7 @@ export function MarketingFooter() {
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-xs text-[#9CA3AF] sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-5 w-auto sm:h-6" />
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-5 w-auto sm:h-6" />
           </Link>
           <Link href="/features" className="font-medium hover:text-white">
             Features

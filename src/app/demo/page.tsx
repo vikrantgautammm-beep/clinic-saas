@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function DemoPage() {
   return (
-    <div className="min-h-screen bg-[#0B0C12] text-white">
+    <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="demo" />
 
       <section className="relative overflow-hidden mx-auto max-w-7xl px-4 py-12 sm:px-8">
