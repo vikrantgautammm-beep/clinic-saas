@@ -136,6 +136,8 @@ interface GeminiStructuredResponse {
   shouldBook?: boolean;
   slotISO?: string;
   targetAppointmentId?: string;
+  targetAppointmentIds?: string[];
+  cancelAll?: boolean;
   doctorName?: string;
   serviceName?: string;
   patientName?: string;
@@ -197,7 +199,7 @@ Conversation & Intelligence Rules:
     4. If the clinic has multiple doctors and they haven't picked one, ask which doctor they prefer.
   * "BOOK": Use ONLY once you have Name + Day/Time + Reason (or the patient explicitly confirms booking). Pick the exact matching "slotISO" from Real-Time Available Free Slots, and fill "patientName", "patientAge", "patientGender", and a clean concise "reason" (e.g. "Ear pain since 2 days", NOT "haan book kar do") from the conversation.
   * "RESCHEDULE": Use when the patient asks to change/shift an existing appointment to a new day & time. Set "targetAppointmentId" to that appointment's ID and "slotISO" to the new slot.
-  * "CANCEL": Use when the patient clearly asks to cancel an existing appointment. Set "targetAppointmentId" to that appointment's ID.
+  * "CANCEL": Use when the patient clearly asks to cancel one or all existing appointments. If cancelling one specific appointment, set "targetAppointmentId". If cancelling multiple or ALL appointments (e.g. "sab", "sare", "all"), set "cancelAll": true and "targetAppointmentIds": [all matching IDs].
   * "REPLY": For all questions, greetings, symptom triage, pricing, timings, or politely asking for any missing booking details.
 
 Clinic Knowledge:
@@ -221,7 +223,9 @@ Respond ONLY with valid JSON matching this schema:
   "reply": "Warm, human-like, concise WhatsApp reply",
   "shouldBook": boolean,
   "slotISO": "Exact ISO-8601 timestamp from Real-Time Available Free Slots if action is BOOK or RESCHEDULE, else empty string",
-  "targetAppointmentId": "Appointment ID from Existing Upcoming Appointments if action is RESCHEDULE or CANCEL, else empty string",
+  "targetAppointmentId": "Appointment ID from Existing Upcoming Appointments if cancelling/rescheduling one, else empty string",
+  "targetAppointmentIds": ["Array of Appointment IDs if cancelling multiple/all, else empty array"],
+  "cancelAll": false,
   "doctorName": "exact doctor name if chosen or empty string",
   "serviceName": "exact service name if chosen or empty string",
   "patientName": "patient's full name gathered from conversation or empty string",
@@ -711,13 +715,45 @@ export async function processIncomingWhatsAppMessage(
       const resolvedAction =
         gem.action || (gem.shouldBook ? "BOOK" : "REPLY");
 
-      if (resolvedAction === "CANCEL" && gem.targetAppointmentId) {
-        const target = upcomingPatientAppts.find((a) => a.id === gem.targetAppointmentId);
-        if (target) {
-          await prisma.appointment.update({
-            where: { id: target.id },
+      if (resolvedAction === "CANCEL") {
+        const wantsAll =
+          Boolean(gem.cancelAll) ||
+          gem.targetAppointmentId?.toUpperCase() === "ALL" ||
+          /\b(sab|all|sare|saare|sabhi)\b/i.test(input.messageBody);
+
+        if (wantsAll && upcomingPatientAppts.length > 0) {
+          await prisma.appointment.updateMany({
+            where: { id: { in: upcomingPatientAppts.map((a) => a.id) } },
             data: { status: "CANCELLED" },
           });
+        } else {
+          const requestedIds = new Set<string>();
+          if (gem.targetAppointmentId) {
+            gem.targetAppointmentId
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .forEach((id) => requestedIds.add(id));
+          }
+          if (Array.isArray(gem.targetAppointmentIds)) {
+            gem.targetAppointmentIds.forEach((id) => {
+              if (typeof id === "string" && id.trim()) requestedIds.add(id.trim());
+            });
+          }
+          const matchedIds = upcomingPatientAppts
+            .filter((a) => requestedIds.has(a.id))
+            .map((a) => a.id);
+          if (matchedIds.length > 0) {
+            await prisma.appointment.updateMany({
+              where: { id: { in: matchedIds } },
+              data: { status: "CANCELLED" },
+            });
+          } else if (upcomingPatientAppts.length === 1) {
+            await prisma.appointment.update({
+              where: { id: upcomingPatientAppts[0].id },
+              data: { status: "CANCELLED" },
+            });
+          }
         }
       } else if (
         resolvedAction === "RESCHEDULE" &&
