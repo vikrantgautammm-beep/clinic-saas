@@ -21,6 +21,7 @@ import {
   PauseCircle,
   PlayCircle,
   Plus,
+  Printer,
   Settings2,
   ShieldAlert,
   ShieldCheck,
@@ -137,6 +138,117 @@ export function AgencyAdminPortal({
     } finally {
       setBroadcasting(false);
     }
+  }
+
+  function handlePrintWelcomeKit(c: ClinicSummary) {
+    const portalUrl = `${origin}/c/${c.slug}`;
+    const loginEmail = c.users?.[0]?.email || c.email;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+      portalUrl
+    )}`;
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>VIKRAFT Welcome Kit - ${c.name}</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    * { box-sizing: border-box; }
+    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0 auto; padding: 0; width: 100%; max-width: 174mm; font-size: 13px; line-height: 1.55; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 20px; }
+    .brand { font-size: 24px; font-weight: 800; color: #0284c7; letter-spacing: -0.02em; }
+    .sub { font-size: 11px; color: #475569; font-weight: 600; }
+    .badge { background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+    .hero { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .clinic-title { font-size: 20px; font-weight: 800; margin: 0 0 4px 0; }
+    .cred-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; }
+    .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+    .row:last-child { border-bottom: none; }
+    .label { color: #64748b; font-weight: 600; font-size: 12px; }
+    .val { font-family: monospace; font-weight: 700; color: #0f172a; font-size: 12.5px; }
+    .steps { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; margin-bottom: 24px; }
+    .steps h4 { margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #0369a1; }
+    .steps ol { margin: 0; padding-left: 18px; color: #334155; }
+    .steps li { margin-bottom: 6px; }
+    .footer { border-top: 1px solid #cbd5e1; padding-top: 14px; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">VIKRAFT</div>
+      <div class="sub">Practice Management &amp; Clinical Suite</div>
+    </div>
+    <span class="badge">CLIENT WELCOME KIT</span>
+  </div>
+
+  <div class="hero">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#0284c7;text-transform:uppercase;">Live Clinic Workspace</div>
+      <h1 class="clinic-title">${c.name}</h1>
+      <div class="sub">${c.city || "India"} · ${c.planTier} Plan (${formatCurrency(c.monthlyFee || 4999)}/mo)</div>
+    </div>
+    <div style="text-align:center;">
+      <img src="${qrUrl}" width="110" height="110" style="border:1px solid #cbd5e1;border-radius:8px;padding:4px;background:#fff;" alt="Portal QR" />
+      <div style="font-size:10px;color:#64748b;margin-top:3px;">Scan to Open Portal</div>
+    </div>
+  </div>
+
+  <div class="cred-box">
+    <div class="row"><span class="label">Clinic Portal URL</span><span class="val">${portalUrl}</span></div>
+    <div class="row"><span class="label">Admin Login Email</span><span class="val">${loginEmail}</span></div>
+    <div class="row"><span class="label">Supported Devices</span><span class="val">Web Browser, Mobile &amp; Windows Desktop App</span></div>
+  </div>
+
+  <div class="steps">
+    <h4>Quick Start Guide (3 Easy Steps)</h4>
+    <ol>
+      <li><strong>Open Your Portal:</strong> Visit <code>${portalUrl}</code> or scan the QR code above and sign in with your email.</li>
+      <li><strong>Manage Team &amp; Services:</strong> Add doctors, clinic services/fees, and staff logins under <em>Team &amp; Setup</em>.</li>
+      <li><strong>Daily OPD Flow:</strong> Book 30-sec walk-ins with Token #, write Vitals/Rx, and print 1-page A4 Bill + Rx.</li>
+    </ol>
+  </div>
+
+  <div class="footer">
+    <span><strong>VIKRAFT Support &amp; Renewals:</strong> +91 88189 80001</span>
+    <span>Thank you for choosing VIKRAFT</span>
+  </div>
+</body>
+</html>`;
+
+    const printWin = window.open("", "_blank", "width=700,height=950");
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => printWin.print(), 350);
+      return;
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.left = "-9999px";
+    iframe.style.top = "0";
+    iframe.style.width = "650px";
+    iframe.style.height = "1000px";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      document.body.removeChild(iframe);
+      return;
+    }
+    doc.open();
+    doc.write(html);
+    doc.close();
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) document.body.removeChild(iframe);
+      }, 1500);
+    }, 350);
   }
 
   async function handleSetClinicStatus(
@@ -719,23 +831,41 @@ export function AgencyAdminPortal({
               </button>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2">
-              <div className="text-xs font-bold text-white">
-                1. Dedicated Web SaaS Portal URL
-              </div>
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2">
-                <code className="truncate font-mono text-xs text-cyan-300">
-                  {origin}/c/{distributeClinic.slug}
-                </code>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold text-white">
+                  1. Dedicated Web SaaS Portal URL &amp; QR Kit
+                </div>
                 <button
-                  onClick={() =>
-                    copyValue("url", `${origin}/c/${distributeClinic.slug}`)
-                  }
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-cyan-400 hover:text-slate-950"
+                  onClick={() => handlePrintWelcomeKit(distributeClinic)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 hover:brightness-110"
                 >
-                  {copiedKey === "url" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                  {copiedKey === "url" ? "Copied" : "Copy URL"}
+                  <Printer className="h-3.5 w-3.5" />
+                  Print / Save Welcome PDF
                 </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(
+                    `${origin}/c/${distributeClinic.slug}`
+                  )}`}
+                  alt="Clinic Portal QR"
+                  className="h-16 w-16 rounded-xl border border-white/15 bg-white p-1"
+                />
+                <div className="flex flex-1 items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2 min-w-[200px]">
+                  <code className="truncate font-mono text-xs text-cyan-300">
+                    {origin}/c/{distributeClinic.slug}
+                  </code>
+                  <button
+                    onClick={() =>
+                      copyValue("url", `${origin}/c/${distributeClinic.slug}`)
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-cyan-400 hover:text-slate-950"
+                  >
+                    {copiedKey === "url" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                    {copiedKey === "url" ? "Copied" : "Copy URL"}
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -745,7 +875,7 @@ export function AgencyAdminPortal({
                 2. Windows Desktop Software (.exe Installer)
               </div>
               <p className="text-xs text-slate-300">
-                Give doctors <code className="text-cyan-200">ClinicFlow OS Setup 1.0.0.exe</code> (in <code className="text-cyan-200">dist-desktop/</code>), or build a dedicated `.exe` locked straight to {distributeClinic.name}:
+                Give doctors the VIKRAFT Desktop Setup (in <code className="text-cyan-200">dist-desktop/</code>), or build a dedicated `.exe` locked straight to {distributeClinic.name}:
               </p>
               <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
                 node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
