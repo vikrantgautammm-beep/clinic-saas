@@ -237,13 +237,13 @@ Respond ONLY with valid JSON matching this schema:
         body: JSON.stringify({
           model,
           temperature: 0.4,
-          max_tokens: 700,
-          response_format: { type: "json_object" },
+          max_tokens: 1024,
+          ...(isGroq ? {} : { response_format: { type: "json_object" } }),
           messages: [
             {
               role: "system",
               content:
-                "You are an intelligent, warm Indian clinic WhatsApp receptionist. Output strictly valid JSON.",
+                "You are an intelligent, warm Indian clinic WhatsApp receptionist. Respond ONLY with valid JSON matching the requested schema.",
             },
             { role: "user", content: prompt },
           ],
@@ -267,8 +267,24 @@ Respond ONLY with valid JSON matching this schema:
         .replace(/^```(?:json)?\s*/i, "")
         .replace(/\s*```$/i, "")
         .trim();
-      const parsed = JSON.parse(cleaned) as GeminiStructuredResponse;
-      if (parsed && parsed.reply) return { data: parsed, provider: providerLabel };
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      try {
+        const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned) as GeminiStructuredResponse;
+        if (parsed && parsed.reply) return { data: parsed, provider: providerLabel };
+      } catch {
+        // If model replied conversationally without JSON wrapper, still use its real intelligent reply!
+        if (!cleaned.startsWith("{") && cleaned.length > 3) {
+          return {
+            data: {
+              intent: "GENERAL_QUERY",
+              action: "REPLY",
+              reply: cleaned,
+              shouldBook: false,
+            },
+            provider: providerLabel,
+          };
+        }
+      }
       return { data: null, provider: providerLabel, error: `${providerLabel} JSON missing reply` };
     } catch (err) {
       return {
