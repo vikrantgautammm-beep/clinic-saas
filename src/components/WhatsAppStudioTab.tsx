@@ -522,31 +522,15 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
 
           {configTab === "behavior" && (
             <div className="space-y-3.5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Bot Name
-                  </label>
-                  <input
-                    value={agentName}
-                    onChange={(e) => setAgentName(e.target.value)}
-                    className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Voice & Tone
-                  </label>
-                  <select
-                    value={tone}
-                    onChange={(e) => setTone(e.target.value)}
-                    className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
-                  >
-                    <option value="WARM_PROFESSIONAL">Warm Professional</option>
-                    <option value="FRIENDLY_HINGLISH">Friendly Hinglish</option>
-                    <option value="CONCISE">Short & Concise</option>
-                  </select>
-                </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700">
+                  Bot Name
+                </label>
+                <input
+                  value={agentName}
+                  onChange={(e) => setAgentName(e.target.value)}
+                  className="glass-input-light w-full rounded-xl px-3 py-2 text-xs"
+                />
               </div>
 
               <label className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">

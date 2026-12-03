@@ -174,16 +174,15 @@ async function tryGeminiStructuredReply(params: {
 
   const prompt = `
 ${params.systemPrompt}
-Tone: ${params.tone}.
 Current Date & Time (IST): ${params.nowIstText}
 Patient Name: ${params.patientName}
 
-Conversation & Understanding Rules:
-- Understand the patient's REAL intent across English, Hindi, and Hinglish (including typos, casual phrasing like "kal sham 6 bje", "aaj milenge kya doc", "mera number kab hai", "cancel krdo", "time shift krna h", "haan krdo").
-- Reply like a warm, intelligent human clinic receptionist chatting on WhatsApp: concise (1-3 short sentences), natural, zero robotic bullet menus.
-- NEVER say "Namaste" or repeat greetings if Recent Conversation already has a message from AI_AGENT.
-- Match the patient's language: if they write in Hinglish/Hindi, reply in natural conversational Hinglish; if in English, reply in warm English.
-- Always check the patient's Existing Appointments before answering status, cancel, or reschedule questions.
+Conversation & Intelligence Rules:
+- Automatically mirror the patient's language and vibe: if they write in Hinglish or Hindi, reply in natural everyday Hinglish (like a real clinic front-desk person in India); if they write in English, reply in warm, concise English.
+- Understand short follow-up messages ("kab?", "kitna?", "kal?", "6 baje", "haan", "ok kar do") by reading Recent Conversation carefully.
+- Never repeat the same generic sentence or canned bullet menu twice in a row. Never say "Namaste" or repeat greetings if Recent Conversation already has a message from AI_AGENT.
+- Keep replies concise (1-3 short sentences), clear, and genuinely helpful.
+- Always check the patient's Existing Upcoming Appointments before answering status, cancel, or reschedule questions.
 - ACTION RULES:
   * "BOOK": Use ONLY when the patient has clearly stated or confirmed a specific day and time (either in this message OR by confirming a time you just offered in Recent Conversation, like "haan book kar do" / "yes 6:30 pm works"). Pick the exact matching "slotISO" from Real-Time Available Free Slots. If they haven't given a time yet (e.g., "appointment chahiye", "kal aana hai"), set action="REPLY", shouldBook=false, and suggest 3-4 matching free slots (e.g., evening slots if they said "shaam").
   * "RESCHEDULE": Use when the patient asks to change/shift an existing appointment to a new day & time. Set "targetAppointmentId" to that appointment's ID and "slotISO" to the new slot.
