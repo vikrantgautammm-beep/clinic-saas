@@ -20,6 +20,7 @@ import {
 } from "@/components/VikraftShowcase";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
 import { BrandBackdrop } from "@/components/BrandBackdrop";
+import { MultiDeviceWalkthrough } from "@/components/MultiDeviceWalkthrough";
 
 export default function HomePage() {
   return (
@@ -241,6 +242,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Windows (.exe) + Mobile Live Sync & Interactive Walkthrough */}
+      <MultiDeviceWalkthrough />
 
       {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
