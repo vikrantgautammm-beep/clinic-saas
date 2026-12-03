@@ -45,7 +45,7 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
             <img
               src="/vikraft-logo.png"
               alt="VIKRAFT"
-              className="h-5 w-auto sm:h-6"
+              className="h-7 w-auto sm:h-9"
             />
           </Link>
 
@@ -101,7 +101,7 @@ export function MarketingFooter() {
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-xs text-[#9CA3AF] sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-4 w-auto" />
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-5 w-auto sm:h-6" />
           </Link>
           <Link href="/features" className="font-medium hover:text-white">
             Features

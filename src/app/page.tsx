@@ -19,6 +19,7 @@ import {
   VikraftSpecialtyExplorer,
 } from "@/components/VikraftShowcase";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
 
 export default function HomePage() {
   return (
@@ -27,12 +28,7 @@ export default function HomePage() {
 
       {/* Split Hero + Brand Wave Backdrop + Interactive Preview */}
       <section className="relative overflow-hidden border-b border-[#2A2D3A] py-16 sm:py-24">
-        {/* Flowing Violet + Orange Brand Gradient Waves */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -right-24 -top-24 h-[480px] w-[560px] rounded-full bg-[#7C3AED]/25 blur-[130px]" />
-          <div className="absolute -bottom-24 right-10 h-[360px] w-[460px] rounded-full bg-[#FF7A3D]/20 blur-[120px]" />
-          <div className="absolute -left-24 top-1/3 h-[300px] w-[300px] rounded-full bg-[#7C3AED]/10 blur-[110px]" />
-        </div>
+        <BrandBackdrop variant="hero" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-6">
@@ -248,9 +244,8 @@ export default function HomePage() {
 
       {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-gradient-to-br from-[#171821] via-[#1f1638] to-[#261614] p-8 shadow-2xl sm:p-10">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#7C3AED]/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-12 left-10 h-56 w-56 rounded-full bg-[#FF7A3D]/20 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 shadow-2xl sm:p-10">
+          <BrandBackdrop variant="cta" />
 
           <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">

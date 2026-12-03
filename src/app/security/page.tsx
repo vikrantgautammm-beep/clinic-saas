@@ -15,6 +15,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
 
 export const metadata = {
   title: "Security & Privacy | VIKRAFT Clinic Software",
@@ -92,8 +93,7 @@ export default function SecurityPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[#2A2D3A] py-14">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 rounded-full bg-[#7C3AED]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-20 left-10 h-72 w-72 rounded-full bg-[#FF7A3D]/15 blur-[110px]" />
+        <BrandBackdrop variant="hero" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-1.5 text-xs font-extrabold text-violet-200">

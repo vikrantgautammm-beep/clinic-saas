@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, KeyRound, MessageCircle, PlayCircle, Sparkles } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
 import { InteractiveDemoWorkspace } from "@/components/InteractiveDemoWorkspace";
 
 export const metadata = {
@@ -16,7 +17,7 @@ export default function DemoPage() {
       <MarketingHeader active="demo" />
 
       <section className="relative overflow-hidden mx-auto max-w-7xl px-4 py-12 sm:px-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#7C3AED]/20 blur-[130px]" />
+        <BrandBackdrop variant="hero" />
         <div className="relative z-10 mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-1.5 text-xs font-extrabold text-violet-200">

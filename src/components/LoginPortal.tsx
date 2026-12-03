@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
 import {
   ArrowRight,
   Bot,
@@ -103,12 +104,11 @@ export function LoginPortal({
     <div className="min-h-screen grid grid-cols-1 bg-[#0B0C12] text-white lg:grid-cols-12">
       {/* Left Brand Identity Showcase */}
       <div className="relative flex flex-col justify-between overflow-hidden border-b border-[#2A2D3A] bg-[#0B0C12] p-8 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-14">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#7C3AED]/25 blur-[130px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-0 h-80 w-80 rounded-full bg-[#FF7A3D]/20 blur-[120px]" />
+        <BrandBackdrop variant="hero" />
 
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-6 w-auto" />
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-8 w-auto sm:h-9" />
           </Link>
           <Link
             href="/"

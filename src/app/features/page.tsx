@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
 
 export const metadata = {
   title: "Features & Real Screenshots | VIKRAFT Clinic Software",
@@ -110,8 +111,7 @@ export default function FeaturesPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-[#2A2D3A] py-14">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 rounded-full bg-[#7C3AED]/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-20 left-10 h-72 w-72 rounded-full bg-[#FF7A3D]/15 blur-[110px]" />
+        <BrandBackdrop variant="hero" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl space-y-4">
@@ -213,8 +213,9 @@ export default function FeaturesPage() {
 
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-gradient-to-br from-[#171821] via-[#1f1638] to-[#261614] p-8 shadow-xl sm:p-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 shadow-xl sm:p-10">
+          <BrandBackdrop variant="cta" />
+          <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2">
               <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                 Ready to Try These Screens Live?
