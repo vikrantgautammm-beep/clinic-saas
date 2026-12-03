@@ -8,11 +8,10 @@ import {
   MessageCircle,
   Monitor,
   Phone,
+  PlayCircle,
   Printer,
-  Receipt,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
   UserPlus,
 } from "lucide-react";
 import {
@@ -23,95 +22,97 @@ import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
 
 export default function HomePage() {
   return (
-    <div className="clinical-light-mesh min-h-screen text-slate-900">
+    <div className="min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="home" />
 
-      {/* Split Hero + Interactive Preview */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 py-14 sm:py-20">
-        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-75" />
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 relative z-10">
-          <div className="lg:col-span-6 space-y-6">
+      {/* Split Hero + Brand Wave Backdrop + Interactive Preview */}
+      <section className="relative overflow-hidden border-b border-[#2A2D3A] py-16 sm:py-24">
+        {/* Flowing Violet + Orange Brand Gradient Waves */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-24 -top-24 h-[480px] w-[560px] rounded-full bg-[#7C3AED]/25 blur-[130px]" />
+          <div className="absolute -bottom-24 right-10 h-[360px] w-[460px] rounded-full bg-[#FF7A3D]/20 blur-[120px]" />
+          <div className="absolute -left-24 top-1/3 h-[300px] w-[300px] rounded-full bg-[#7C3AED]/10 blur-[110px]" />
+        </div>
+
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-bold text-sky-800">
-                <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
+                <Sparkles className="h-3.5 w-3.5 text-[#FF7A3D]" />
                 Built for Doctors, Dentists, Vets &amp; Polyclinics
               </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-extrabold text-emerald-800">
-                7-Day Free Trial Available
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1.5 text-xs font-extrabold text-[#FF7A3D]">
+                7-Day Free Trial
               </div>
             </div>
 
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl leading-[1.08]">
-              Clear Practice Software &amp;{" "}
-              <span className="bg-gradient-to-r from-sky-600 to-teal-600 bg-clip-text text-transparent">
-                Effortless Clinic
-              </span>{" "}
-              Operations.
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[54px] leading-[1.08]">
+              Build, Manage &amp;{" "}
+              <span className="bg-gradient-to-r from-[#7C3AED] via-violet-400 to-[#FF7A3D] bg-clip-text text-transparent">
+                Grow Your Clinic
+              </span>
+              .
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-600">
-              VIKRAFT gives every clinic a calm, daylight-clear workspace for 30-second walk-in
-              bookings, OPD token queues, vitals &amp; digital prescriptions, and 1-page A4
-              combined Bill + Rx printing — synced live across Web, Mobile, and Windows.
+            <p className="max-w-xl text-base leading-relaxed text-[#9CA3AF]">
+              Modern software and digital clinical tools to simplify your practice — 30-second
+              walk-in bookings, OPD token queues, vitals &amp; 1-click Rx, 1-page A4 Bill + Rx, and
+              Hinglish WhatsApp AI.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition hover:bg-[#6D28D9]"
               >
-                <Stethoscope className="h-4 w-4 text-sky-400" />
-                Try Live Demo
+                <PlayCircle className="h-4 w-4" />
+                Get Started / Live Demo
                 <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/features"
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50"
-              >
-                Real Screenshots
               </Link>
               <a
                 href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20the%207-Day%20Free%20Trial%20of%20VIKRAFT%20for%20my%20clinic"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-900 shadow-sm transition hover:bg-emerald-100"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#FF7A3D]/25 transition hover:brightness-110"
               >
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
-                7-Day Free Trial
+                <MessageCircle className="h-4 w-4" />
+                Book a Demo
               </a>
+              <Link
+                href="/features"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-5 py-3.5 text-sm font-bold text-white transition hover:border-[#7C3AED]/50"
+              >
+                Real Screenshots
+              </Link>
             </div>
 
-            <div className="rounded-2xl border border-sky-200/80 bg-white/80 px-4 py-3 text-xs text-slate-700 shadow-sm">
-              <span className="font-bold text-slate-900">Want a 7-Day Free Trial for your clinic?</span>{" "}
+            <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821]/85 px-4 py-3 text-xs text-[#9CA3AF]">
+              <span className="font-bold text-white">Want a 7-Day Free Trial for your clinic?</span>{" "}
               Call{" "}
-              <a href="tel:+918818980001" className="font-mono font-extrabold text-sky-700 hover:underline">
+              <a href="tel:+918818980001" className="font-mono font-extrabold text-[#FF7A3D] hover:underline">
                 +91 88189 80001
               </a>{" "}
               or message on WhatsApp to get your trial portal ready in minutes.
             </div>
 
-            <div className="flex flex-wrap gap-4 pt-2 text-xs font-semibold text-slate-600">
+            <div className="flex flex-wrap gap-5 pt-1 text-xs font-semibold text-[#9CA3AF]">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
                 30-Sec Quick Walk-In
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 text-[#FF7A3D]" />
                 1-Page Bill + Rx A4 Print
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
                 Web &amp; Windows App
               </span>
             </div>
           </div>
 
           <div className="relative lg:col-span-6">
-            <div className="pointer-events-none absolute -left-8 -top-8 h-56 w-56 rounded-full bg-sky-400/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-8 -right-8 h-56 w-56 rounded-full bg-teal-400/20 blur-3xl" />
-            <div className="relative">
-              <VikraftHeroPreview />
-            </div>
+            <VikraftHeroPreview />
           </div>
         </div>
       </section>
@@ -123,50 +124,53 @@ export default function HomePage() {
 
       {/* Core Features Grid */}
       <section id="features" className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
-        <div className="mb-8 max-w-2xl">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
-            Everything A Modern Clinic Needs
-          </span>
-          <h2 className="font-display mt-1 text-3xl font-semibold tracking-tight text-slate-900">
-            Simple for Reception. Fast for Doctors.
-          </h2>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
+              Everything A Modern Clinic Needs
+            </span>
+            <h2 className="font-display mt-1 text-3xl font-semibold tracking-tight text-white">
+              Simple for Reception. Fast for Doctors.
+            </h2>
+          </div>
+          <Link
+            href="/features"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] hover:text-violet-300"
+          >
+            See Real App Screenshots
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
               icon: UserPlus,
-              color: "bg-emerald-50 text-emerald-700 border-emerald-200",
               title: "1-Click Quick Walk-In & Tokens",
               desc: "Register a new walk-in patient and confirm their slot in one screen with automatic daily token numbers (#1, #2, #3).",
             },
             {
               icon: CalendarCheck,
-              color: "bg-sky-50 text-sky-700 border-sky-200",
               title: "Flexible Time-Slot Scheduling",
               desc: "Book single or multiple patients in the same time slot with Today's Queue, Upcoming, and Doctor-scoped filters.",
             },
             {
               icon: ClipboardList,
-              color: "bg-teal-50 text-teal-700 border-teal-200",
               title: "Vitals, Notes & 1-Click Rx",
               desc: "Record BP, Temp, SpO2, and Weight, insert common Rx templates in 1 click, and maintain clean digital visit records.",
             },
             {
               icon: Printer,
-              color: "bg-indigo-50 text-indigo-700 border-indigo-200",
               title: "1-Page Combined Bill + Rx (A4)",
               desc: "Print a crisp full-page A4 sheet with both Prescription (or ruled writing space) and Tax Invoice together.",
             },
             {
               icon: ShieldCheck,
-              color: "bg-amber-50 text-amber-700 border-amber-200",
               title: "Role-Separated Dashboards",
               desc: "Doctors see schedules and revenue, while Front-Desk Staff handle check-ins and billing without seeing total revenue.",
             },
             {
               icon: Monitor,
-              color: "bg-cyan-50 text-cyan-700 border-cyan-200",
               title: "Cloud + Windows Desktop App",
               desc: "Access from any phone, browser, or dedicated Windows .exe software with instant live sync across all rooms.",
             },
@@ -175,17 +179,15 @@ export default function HomePage() {
             return (
               <div
                 key={item.title}
-                className="glass-card-light rounded-3xl p-6 transition hover:-translate-y-0.5 hover:border-sky-200"
+                className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:-translate-y-0.5 hover:border-[#7C3AED]/60"
               >
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${item.color}`}
-                >
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-display mt-4 text-lg font-semibold text-slate-900">
+                <h3 className="font-display mt-4 text-lg font-semibold text-white">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
                   {item.desc}
                 </p>
               </div>
@@ -197,14 +199,14 @@ export default function HomePage() {
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="border-y border-slate-200/80 bg-white/60 py-14"
+        className="border-y border-[#2A2D3A] bg-[#171821]/50 py-14"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="mb-8 text-center">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
               Smooth Daily Flow
             </span>
-            <h2 className="font-display mt-1 text-3xl font-semibold text-slate-900">
+            <h2 className="font-display mt-1 text-3xl font-semibold text-white">
               From Check-In to Printed Bill + Rx in 3 Steps
             </h2>
           </div>
@@ -229,37 +231,37 @@ export default function HomePage() {
             ].map((s) => (
               <div
                 key={s.step}
-                className="glass-card-light rounded-3xl p-6 space-y-2"
+                className="space-y-2 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6"
               >
-                <span className="inline-block rounded-xl bg-sky-100 px-2.5 py-1 font-mono text-xs font-extrabold text-sky-800">
+                <span className="inline-block rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-violet-300">
                   STEP {s.step}
                 </span>
-                <h3 className="font-display text-lg font-semibold text-slate-900">
+                <h3 className="font-display text-lg font-semibold text-white">
                   {s.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-slate-600">{s.desc}</p>
+                <p className="text-xs leading-relaxed text-[#9CA3AF]">{s.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Eye-Catching Contact + CTA & Footer */}
+      {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 p-8 text-white shadow-2xl sm:p-10">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-cyan-500/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-12 left-10 h-56 w-56 rounded-full bg-teal-500/15 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-gradient-to-br from-[#171821] via-[#1f1638] to-[#261614] p-8 shadow-2xl sm:p-10">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#7C3AED]/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-12 left-10 h-56 w-56 rounded-full bg-[#FF7A3D]/20 blur-3xl" />
 
           <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
                 <Sparkles className="h-3.5 w-3.5" />
                 7-Day Free Trial · For Your Own Software &amp; Website
               </span>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Launch Your Clinic&apos;s Own Branded Software &amp; Website
               </h2>
-              <p className="text-sm leading-relaxed text-slate-300">
+              <p className="text-sm leading-relaxed text-[#9CA3AF]">
                 Try VIKRAFT free for 7 days! Get your dedicated clinic portal, Windows Desktop software (.exe),
                 OPD token queue, and 1-page A4 Bill + Rx setup — contact us to start your trial.
               </p>
@@ -268,7 +270,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="tel:+918818980001"
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
               >
                 <Phone className="h-4 w-4" />
                 Call: 8818980001
@@ -277,16 +279,15 @@ export default function HomePage() {
                 href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20VIKRAFT%20software%20%26%20website%20for%20my%20clinic"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/20 px-5 py-3.5 text-sm font-bold text-emerald-200 transition hover:bg-emerald-500/30"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3.5 text-sm font-bold text-white transition hover:brightness-110"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp
               </a>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-5 py-3.5 text-sm font-bold text-white transition hover:border-[#7C3AED]/50"
               >
-                <Receipt className="h-4 w-4 text-cyan-300" />
                 Clinic Sign In
               </Link>
             </div>

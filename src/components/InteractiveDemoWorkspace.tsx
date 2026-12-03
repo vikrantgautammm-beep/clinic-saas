@@ -119,14 +119,12 @@ export function InteractiveDemoWorkspace() {
   const [queue, setQueue] = useState<QueueItem[]>(INITIAL_QUEUE);
   const [selectedId, setSelectedId] = useState<string>("q1");
 
-  // Walk-in form state
   const [walkName, setWalkName] = useState("");
   const [walkPhone, setWalkPhone] = useState("");
   const [walkDoctor, setWalkDoctor] = useState(DOCTORS[0].name);
   const [walkReason, setWalkReason] = useState("");
   const [walkNotice, setWalkNotice] = useState<string | null>(null);
 
-  // WhatsApp simulator state
   const [waInput, setWaInput] = useState("");
   const [waMessages, setWaMessages] = useState<
     { sender: "patient" | "ai"; text: string; time: string }[]
@@ -219,30 +217,30 @@ export function InteractiveDemoWorkspace() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl shadow-sky-900/5">
+    <div className="overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] shadow-2xl shadow-black/40">
       {/* Top Simulated App Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-900 px-5 py-3.5 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2A2D3A] bg-[#0B0C12] px-5 py-3.5 text-white">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-teal-500">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7C3AED]">
             <Activity className="h-4 w-4 text-white" />
           </div>
           <div>
             <div className="text-xs font-extrabold tracking-tight">
               Aarogya Care Polyclinic — Interactive Live Sandbox
             </div>
-            <div className="text-[10px] text-sky-300">
+            <div className="text-[10px] text-[#9CA3AF]">
               Try clicking tabs, adding a walk-in token, applying 1-click Rx, or chatting with WhatsApp AI
             </div>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FF7A3D]">
           <Sparkles className="h-3 w-3" />
           Interactive Demo
         </span>
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#2A2D3A] bg-[#0B0C12]/60 px-4 py-3">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -250,10 +248,10 @@ export function InteractiveDemoWorkspace() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                 active
-                  ? "bg-gradient-to-r from-sky-600 to-teal-600 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                  ? "bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25"
+                  : "border border-[#2A2D3A] bg-[#171821] text-[#9CA3AF] hover:text-white"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -270,26 +268,26 @@ export function InteractiveDemoWorkspace() {
             {/* Walk-in Form */}
             <form
               onSubmit={handleAddWalkIn}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 lg:col-span-5"
+              className="space-y-4 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-5 lg:col-span-5"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-semibold text-slate-900">
+                <h3 className="font-display text-base font-semibold text-white">
                   30-Second Quick Walk-In
                 </h3>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                <span className="rounded-full border border-[#FF7A3D]/35 bg-[#FF7A3D]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#FF7A3D]">
                   Auto Token #
                 </span>
               </div>
 
               {walkNotice && (
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <div className="flex items-center gap-2 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/20 px-3 py-2 text-xs font-bold text-violet-200">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF7A3D]" />
                   {walkNotice}
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                <label className="mb-1 block text-[11px] font-bold text-[#9CA3AF]">
                   Patient Full Name *
                 </label>
                 <input
@@ -298,12 +296,12 @@ export function InteractiveDemoWorkspace() {
                   value={walkName}
                   onChange={(e) => setWalkName(e.target.value)}
                   placeholder="e.g. Priya Deshmukh"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs text-white placeholder-[#9CA3AF]/50 outline-none focus:border-[#7C3AED]"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                <label className="mb-1 block text-[11px] font-bold text-[#9CA3AF]">
                   Mobile Number
                 </label>
                 <input
@@ -311,18 +309,18 @@ export function InteractiveDemoWorkspace() {
                   value={walkPhone}
                   onChange={(e) => setWalkPhone(e.target.value)}
                   placeholder="+91 98110 00000"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs text-white placeholder-[#9CA3AF]/50 outline-none focus:border-[#7C3AED]"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                <label className="mb-1 block text-[11px] font-bold text-[#9CA3AF]">
                   Assign Doctor
                 </label>
                 <select
                   value={walkDoctor}
                   onChange={(e) => setWalkDoctor(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
                 >
                   {DOCTORS.map((d) => (
                     <option key={d.name} value={d.name}>
@@ -333,7 +331,7 @@ export function InteractiveDemoWorkspace() {
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-slate-600">
+                <label className="mb-1 block text-[11px] font-bold text-[#9CA3AF]">
                   Chief Complaint
                 </label>
                 <input
@@ -341,15 +339,15 @@ export function InteractiveDemoWorkspace() {
                   value={walkReason}
                   onChange={(e) => setWalkReason(e.target.value)}
                   placeholder="e.g. Cough & mild fever"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-500"
+                  className="w-full rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs text-white placeholder-[#9CA3AF]/50 outline-none focus:border-[#7C3AED]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#6D28D9]"
               >
-                <UserPlus className="h-3.5 w-3.5 text-sky-400" />
+                <UserPlus className="h-3.5 w-3.5" />
                 Add Walk-In &amp; Assign Token
               </button>
             </form>
@@ -357,10 +355,10 @@ export function InteractiveDemoWorkspace() {
             {/* Live OPD Queue */}
             <div className="space-y-3 lg:col-span-7">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-semibold text-slate-900">
+                <h3 className="font-display text-base font-semibold text-white">
                   Today&apos;s Live OPD Token Queue ({queue.length})
                 </h3>
-                <span className="text-[11px] font-semibold text-slate-500">
+                <span className="text-[11px] font-semibold text-[#9CA3AF]">
                   Click any patient to open in Doctor Cabin
                 </span>
               </div>
@@ -375,19 +373,19 @@ export function InteractiveDemoWorkspace() {
                     }}
                     className={`flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition ${
                       selectedId === item.id
-                        ? "border-sky-300 bg-sky-50/50 shadow-sm"
-                        : "border-slate-200 bg-white hover:border-sky-200"
+                        ? "border-[#7C3AED] bg-[#7C3AED]/10"
+                        : "border-[#2A2D3A] bg-[#0B0C12] hover:border-[#7C3AED]/50"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 font-mono text-xs font-extrabold text-white">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7C3AED] font-mono text-xs font-extrabold text-white">
                         #{item.token}
                       </div>
                       <div>
-                        <div className="text-xs font-extrabold text-slate-900">
+                        <div className="text-xs font-extrabold text-white">
                           {item.patientName}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-[11px] text-[#9CA3AF]">
                           {item.doctor} · {item.slot} · {item.reason}
                         </div>
                       </div>
@@ -395,17 +393,17 @@ export function InteractiveDemoWorkspace() {
 
                     <div className="flex items-center gap-2">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase ${
+                        className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold uppercase ${
                           item.status === "IN_CABIN"
-                            ? "bg-sky-100 text-sky-800"
+                            ? "border-[#7C3AED]/40 bg-[#7C3AED]/20 text-violet-200"
                             : item.status === "COMPLETED"
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-amber-100 text-amber-800"
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                              : "border-[#FF7A3D]/40 bg-[#FF7A3D]/15 text-[#FF7A3D]"
                         }`}
                       >
                         {item.status.replace("_", " ")}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
                     </div>
                   </div>
                 ))}
@@ -417,12 +415,12 @@ export function InteractiveDemoWorkspace() {
         {activeTab === "rx" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-200 bg-sky-50/60 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#7C3AED]/40 bg-[#7C3AED]/10 px-4 py-3">
                 <div>
-                  <div className="text-xs font-extrabold text-slate-900">
+                  <div className="text-xs font-extrabold text-white">
                     Token #{selectedPatient.token} · {selectedPatient.patientName}
                   </div>
-                  <div className="text-[11px] text-slate-600">
+                  <div className="text-[11px] text-[#9CA3AF]">
                     {selectedPatient.doctor} · {selectedPatient.reason}
                   </div>
                 </div>
@@ -433,7 +431,7 @@ export function InteractiveDemoWorkspace() {
                       status: e.target.value as QueueItem["status"],
                     })
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800"
+                  className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-1.5 text-xs font-bold text-white"
                 >
                   <option value="WAITING">WAITING</option>
                   <option value="IN_CABIN">IN CABIN</option>
@@ -443,7 +441,7 @@ export function InteractiveDemoWorkspace() {
 
               {/* Vitals */}
               <div>
-                <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#9CA3AF]">
                   Patient Vitals
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -455,8 +453,8 @@ export function InteractiveDemoWorkspace() {
                       ["weight", "Weight"],
                     ] as const
                   ).map(([key, label]) => (
-                    <div key={key} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                      <label className="block text-[10px] font-bold text-slate-500">{label}</label>
+                    <div key={key} className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] p-2.5">
+                      <label className="block text-[10px] font-bold text-[#9CA3AF]">{label}</label>
                       <input
                         type="text"
                         value={selectedPatient.vitals[key]}
@@ -465,7 +463,7 @@ export function InteractiveDemoWorkspace() {
                             vitals: { ...selectedPatient.vitals, [key]: e.target.value },
                           })
                         }
-                        className="mt-1 w-full bg-transparent font-mono text-xs font-extrabold text-slate-900 outline-none"
+                        className="mt-1 w-full bg-transparent font-mono text-xs font-extrabold text-white outline-none"
                       />
                     </div>
                   ))}
@@ -474,7 +472,7 @@ export function InteractiveDemoWorkspace() {
 
               {/* 1-Click Rx Templates */}
               <div>
-                <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#9CA3AF]">
                   1-Click Rx Templates
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -483,28 +481,28 @@ export function InteractiveDemoWorkspace() {
                       key={tpl.label}
                       type="button"
                       onClick={() => updateSelected({ rx: tpl.items })}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-100"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1.5 text-xs font-bold text-violet-200 transition hover:bg-[#7C3AED]/30"
                     >
-                      <ClipboardList className="h-3.5 w-3.5" />
+                      <ClipboardList className="h-3.5 w-3.5 text-[#FF7A3D]" />
                       + {tpl.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <div className="mb-2 text-xs font-extrabold text-slate-800">
+              <div className="rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4">
+                <div className="mb-2 text-xs font-extrabold text-white">
                   Prescription Items ({selectedPatient.rx.length})
                 </div>
                 {selectedPatient.rx.length === 0 ? (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#9CA3AF]">
                     Click a 1-Click Rx Template above to populate medicines instantly.
                   </p>
                 ) : (
-                  <ul className="space-y-1.5 text-xs text-slate-700">
+                  <ul className="space-y-1.5 text-xs text-slate-200">
                     {selectedPatient.rx.map((line, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="font-mono font-bold text-sky-700">{i + 1}.</span>
+                        <span className="font-mono font-bold text-[#FF7A3D]">{i + 1}.</span>
                         <span>{line}</span>
                       </li>
                     ))}
@@ -513,13 +511,12 @@ export function InteractiveDemoWorkspace() {
               </div>
             </div>
 
-            {/* Right Quick Action */}
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-5 lg:col-span-5">
               <div className="space-y-3">
-                <h4 className="font-display text-base font-semibold text-slate-900">
+                <h4 className="font-display text-base font-semibold text-white">
                   Ready for Billing &amp; A4 Print?
                 </h4>
-                <p className="text-xs leading-relaxed text-slate-600">
+                <p className="text-xs leading-relaxed text-[#9CA3AF]">
                   Once the doctor saves vitals and Rx, reception immediately sees the updated
                   consultation fee (₹{selectedPatient.fee}) and can print the combined 1-page A4
                   Bill + Prescription.
@@ -528,7 +525,7 @@ export function InteractiveDemoWorkspace() {
               <button
                 type="button"
                 onClick={() => setActiveTab("bill")}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 px-4 py-3 text-xs font-bold text-white shadow-sm hover:brightness-105"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
               >
                 <Receipt className="h-4 w-4" />
                 Preview 1-Page A4 Bill + Rx
@@ -540,9 +537,9 @@ export function InteractiveDemoWorkspace() {
         {activeTab === "bill" && (
           <div className="mx-auto max-w-3xl space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs font-bold text-slate-600">
+              <div className="text-xs font-bold text-[#9CA3AF]">
                 Combined A4 Prescription + Tax Invoice for{" "}
-                <span className="text-slate-900">{selectedPatient.patientName}</span>
+                <span className="text-white">{selectedPatient.patientName}</span>
               </div>
               <div className="flex items-center gap-2">
                 <select
@@ -552,7 +549,7 @@ export function InteractiveDemoWorkspace() {
                       paymentMode: e.target.value as QueueItem["paymentMode"],
                     })
                   }
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold"
+                  className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-1.5 text-xs font-bold text-white"
                 >
                   <option value="UPI">UPI</option>
                   <option value="Cash">Cash</option>
@@ -561,7 +558,7 @@ export function InteractiveDemoWorkspace() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF7A3D] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   Print A4 Sheet
@@ -569,8 +566,8 @@ export function InteractiveDemoWorkspace() {
               </div>
             </div>
 
-            {/* Simulated A4 Paper */}
-            <div className="rounded-2xl border border-slate-300 bg-white p-6 shadow-sm sm:p-8">
+            {/* Crisp White Simulated A4 Paper */}
+            <div className="rounded-2xl border border-slate-300 bg-white p-6 text-slate-900 shadow-sm sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
                 <div>
                   <div className="font-display text-lg font-bold text-slate-900">
@@ -647,14 +644,14 @@ export function InteractiveDemoWorkspace() {
         {activeTab === "whatsapp" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-800">
-                <MessageCircle className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-[11px] font-extrabold text-violet-200">
+                <MessageCircle className="h-3.5 w-3.5 text-[#FF7A3D]" />
                 24/7 Hinglish + English AI Receptionist
               </div>
-              <h3 className="font-display text-lg font-semibold text-slate-900">
+              <h3 className="font-display text-lg font-semibold text-white">
                 Test WhatsApp AI Replies Live
               </h3>
-              <p className="text-xs leading-relaxed text-slate-600">
+              <p className="text-xs leading-relaxed text-[#9CA3AF]">
                 Patients message your clinic&apos;s official WhatsApp number in English or Hinglish.
                 Try clicking a sample message below or typing your own!
               </p>
@@ -670,7 +667,7 @@ export function InteractiveDemoWorkspace() {
                     key={prompt}
                     type="button"
                     onClick={() => handleWaSend(prompt)}
-                    className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50"
+                    className="block w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3.5 py-2 text-left text-xs font-semibold text-slate-200 transition hover:border-[#7C3AED]"
                   >
                     &ldquo;{prompt}&rdquo;
                   </button>
@@ -678,7 +675,7 @@ export function InteractiveDemoWorkspace() {
               </div>
             </div>
 
-            <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-[#efeae2] lg:col-span-7">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-[#2A2D3A] bg-[#efeae2] lg:col-span-7">
               <div className="flex items-center gap-2.5 bg-[#075e54] px-4 py-3 text-white">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
                   <Bot className="h-4 w-4" />
@@ -689,7 +686,7 @@ export function InteractiveDemoWorkspace() {
                 </div>
               </div>
 
-              <div className="flex-1 space-y-2.5 p-4 max-h-80 overflow-y-auto">
+              <div className="max-h-80 flex-1 space-y-2.5 overflow-y-auto p-4">
                 {waMessages.map((m, i) => (
                   <div
                     key={i}
@@ -714,7 +711,7 @@ export function InteractiveDemoWorkspace() {
                   e.preventDefault();
                   handleWaSend();
                 }}
-                className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5"
+                className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5 text-slate-900"
               >
                 <input
                   type="text"
@@ -737,14 +734,14 @@ export function InteractiveDemoWorkspace() {
       </div>
 
       {/* Bottom CTA Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
-        <div className="text-xs font-semibold text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2A2D3A] bg-[#0B0C12] px-5 py-4">
+        <div className="text-xs font-semibold text-[#9CA3AF]">
           Want to test the full database-backed portal with your own clinic?
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/login?demo=1"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-4 py-2 text-xs font-bold text-white hover:border-[#7C3AED]"
           >
             Open Full Portal Login
           </Link>
@@ -752,7 +749,7 @@ export function InteractiveDemoWorkspace() {
             href="https://wa.me/918818980001?text=Hi%2C%20I%20tried%20the%20VIKRAFT%20demo%20and%20want%20my%207-day%20free%20trial"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF7A3D] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
           >
             <CalendarCheck className="h-3.5 w-3.5" />
             Start 7-Day Free Trial

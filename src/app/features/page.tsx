@@ -17,7 +17,7 @@ import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
 export const metadata = {
   title: "Features & Real Screenshots | VIKRAFT Clinic Software",
   description:
-    "Explore real screenshots of VIKRAFT Practice Management Software: OPD Token Queue, Quick Walk-In Booking, Vitals & 1-Click Rx, 1-Page A4 Bill + Rx, WhatsApp AI Studio, and Agency Admin.",
+    "Explore real screenshots of VIKRAFT Practice Management Software: OPD Token Queue, Quick Walk-In Booking, Vitals & 1-Click Rx, 1-Page A4 Bill + Rx, and WhatsApp AI Studio.",
 };
 
 interface FeatureShowcase {
@@ -35,7 +35,7 @@ const SHOWCASES: FeatureShowcase[] = [
     badge: "Reception & Overview",
     title: "Live Clinic Overview & OPD Token Queue",
     subtitle:
-      "See today's walk-ins, scheduled appointments, in-cabin status, and daily collection at a glance in one daylight-clear dashboard.",
+      "See today's walk-ins, scheduled appointments, in-cabin status, and daily collection at a glance in one clean dashboard.",
     image: "/screenshots/overview.png",
     imageAlt: "VIKRAFT Clinic Overview and Live OPD Token Queue screenshot",
     icon: LayoutDashboard,
@@ -105,22 +105,28 @@ const SHOWCASES: FeatureShowcase[] = [
 
 export default function FeaturesPage() {
   return (
-    <div className="clinical-light-mesh min-h-screen text-slate-900">
+    <div className="min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="features" />
 
       {/* Hero */}
-      <section className="border-b border-slate-200/80 bg-white/60 py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <section className="relative overflow-hidden border-b border-[#2A2D3A] py-14">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 rounded-full bg-[#7C3AED]/20 blur-[120px]" />
+        <div className="pointer-events-none absolute -bottom-20 left-10 h-72 w-72 rounded-full bg-[#FF7A3D]/15 blur-[110px]" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-extrabold text-sky-800">
-                <Sparkles className="h-4 w-4 text-sky-600" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-1.5 text-xs font-extrabold text-violet-200">
+                <Sparkles className="h-4 w-4 text-[#FF7A3D]" />
                 Real Product Screenshots — Zero Stock Illustrations
               </div>
-              <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-                See Every Screen of VIKRAFT Before You Start.
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                See Every Screen of{" "}
+                <span className="bg-gradient-to-r from-[#7C3AED] to-[#FF7A3D] bg-clip-text text-transparent">
+                  VIKRAFT
+                </span>{" "}
+                Before You Start.
               </h1>
-              <p className="text-base leading-relaxed text-slate-600">
+              <p className="text-base leading-relaxed text-[#9CA3AF]">
                 Every screenshot below is captured directly from the live VIKRAFT application —
                 showing the exact reception queue, doctor cabin, 1-page A4 Bill + Rx, and WhatsApp
                 AI Studio your clinic gets.
@@ -129,14 +135,14 @@ export default function FeaturesPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-xs font-bold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
               >
-                <PlayCircle className="h-4 w-4 text-sky-400" />
+                <PlayCircle className="h-4 w-4" />
                 Try Interactive Demo
               </Link>
               <Link
                 href="/security"
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-5 py-3 text-xs font-bold text-white hover:border-[#7C3AED]/50"
               >
                 Security &amp; Privacy
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -147,32 +153,32 @@ export default function FeaturesPage() {
       </section>
 
       {/* Real Screenshot Showcases */}
-      <section className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-8">
+      <section className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-8">
         {SHOWCASES.map((item, idx) => {
           const Icon = item.icon;
           const reversed = idx % 2 === 1;
           return (
             <div
               key={item.title}
-              className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm lg:grid-cols-12 lg:p-8"
+              className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 lg:grid-cols-12 lg:p-8"
             >
               <div
                 className={`space-y-4 lg:col-span-5 ${
                   reversed ? "lg:order-2" : "lg:order-1"
                 }`}
               >
-                <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-sky-800">
-                  <Icon className="h-3.5 w-3.5 text-sky-600" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/35 bg-[#7C3AED]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-violet-200">
+                  <Icon className="h-3.5 w-3.5 text-[#FF7A3D]" />
                   {item.badge}
                 </div>
-                <h2 className="font-display text-2xl font-semibold tracking-tight text-slate-900">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
                   {item.title}
                 </h2>
-                <p className="text-sm leading-relaxed text-slate-600">{item.subtitle}</p>
-                <ul className="space-y-2.5 pt-1 text-xs text-slate-700">
+                <p className="text-sm leading-relaxed text-[#9CA3AF]">{item.subtitle}</p>
+                <ul className="space-y-2.5 pt-1 text-xs text-slate-200">
                   {item.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7A3D]" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -184,12 +190,12 @@ export default function FeaturesPage() {
                   reversed ? "lg:order-1" : "lg:order-2"
                 }`}
               >
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-lg shadow-slate-900/5">
-                  <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-3.5 py-2">
+                <div className="overflow-hidden rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] shadow-2xl shadow-black/50">
+                  <div className="flex items-center gap-1.5 border-b border-[#2A2D3A] bg-[#171821] px-3.5 py-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    <span className="ml-2 font-mono text-[10px] font-semibold text-slate-500">
+                    <span className="ml-2 font-mono text-[10px] font-semibold text-[#9CA3AF]">
                       vikraft.clinic · {item.badge}
                     </span>
                   </div>
@@ -206,14 +212,14 @@ export default function FeaturesPage() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-8">
-        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 p-8 text-white shadow-xl sm:p-10">
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-gradient-to-br from-[#171821] via-[#1f1638] to-[#261614] p-8 shadow-xl sm:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2">
-              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+              <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
                 Ready to Try These Screens Live?
               </h2>
-              <p className="text-sm text-slate-300">
+              <p className="text-sm text-[#9CA3AF]">
                 Launch our interactive browser demo or message us on WhatsApp to get a 7-day free
                 trial configured for your clinic.
               </p>
@@ -221,7 +227,7 @@ export default function FeaturesPage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-3 text-xs font-extrabold text-slate-950 hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-xs font-extrabold text-white hover:bg-[#6D28D9]"
               >
                 <PlayCircle className="h-4 w-4" />
                 Launch Interactive Demo
@@ -230,7 +236,7 @@ export default function FeaturesPage() {
                 href="https://wa.me/918818980001?text=Hi%2C%20I%20saw%20the%20VIKRAFT%20screenshots%20and%20want%20a%207-day%20free%20trial"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/20 px-5 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-5 py-3 text-xs font-bold text-white hover:brightness-110"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp: 8818980001
