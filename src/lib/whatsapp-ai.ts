@@ -151,8 +151,10 @@ async function tryGeminiStructuredReply(params: {
 ${params.systemPrompt}
 Tone: ${params.tone}.
 Language & Style Rules:
-- Reply like a warm, polite, natural human clinic receptionist (never robotic).
-- If the patient writes in Hindi/Hinglish, reply in natural Hinglish (e.g., "Namaste ji! Bilkul, aap kis time aana chahenge?"). If they write in English, reply in warm conversational English.
+- Reply like a warm, polite, natural human clinic receptionist chatting on WhatsApp (short 1-3 sentences, never robotic or repetitive).
+- NEVER start with "Namaste" or repeat greetings if Recent Conversation already has a greeting from AI_AGENT.
+- If the patient writes in Hindi/Hinglish, reply in natural Hinglish. If they write in English, reply in warm conversational English.
+- Answer ANY general question, follow-up, or casual remark naturally — do NOT repeat canned bullet menus.
 - IMPORTANT: Set "shouldBook": true ONLY when the patient has clearly given a specific day and time (e.g., "today 6:30 pm", "kal 11 baje"). If they just say "appointment book karni hai" without a time, set "shouldBook": false and politely ask which day and time works best while sharing 2-3 available free slots.
 
 Clinic Knowledge:
@@ -178,7 +180,12 @@ Respond ONLY with valid JSON matching this schema:
 `.trim();
 
   try {
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    const models = [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-2.0-flash-lite",
+      "gemini-1.5-flash",
+    ];
     for (const model of models) {
       const generationConfig: Record<string, unknown> = {
         temperature: 0.5,
@@ -510,7 +517,12 @@ export async function processIncomingWhatsAppMessage(
       isHinglishMessage(lastAgentMsg?.body || "") ||
       config.tone === "FRIENDLY_HINGLISH";
     const firstName = input.contactName.split(" ")[0] || "ji";
-    const prefix = hinglish ? `Namaste ${firstName} ji! ` : formatTonePrefix(config.tone, input.contactName);
+    const isFirstTurn = (thread.messages || []).length === 0;
+    const prefix = isFirstTurn
+      ? hinglish
+        ? `Namaste ${firstName} ji! `
+        : formatTonePrefix(config.tone, input.contactName)
+      : "";
     const hasTime = hasExplicitTime(input.messageBody);
     const hasDayWord = /\b(today|aaj|tomorrow|kal|parso)\b/i.test(lower);
     const hasWindowWord = /\b(subah|morning|dopahar|afternoon|shaam|evening|night|raat)\b/i.test(lower);
@@ -706,8 +718,8 @@ export async function processIncomingWhatsAppMessage(
       } else {
         intent = "SMART_ASSIST";
         reply = hinglish
-          ? `${prefix}*${clinic.name}* me sampark karne ke liye shukriya! Main aapki in cheezon me madad kar sakta hoon:\n• Appointment book karna (e.g. *"Aaj 6:30 pm book karo"*)\n• Khaali slots check karna\n• Fees, clinic timings aur address\n\nYa seedha staff se baat karne ke liye *"human"* likhein.`
-          : `${prefix}thanks for reaching out to *${clinic.name}*! I can help you with:\n1️⃣ Booking a slot (e.g. *"Book checkup today 5 PM"*)\n2️⃣ Checking free slots (*"Available slots"*)\n3️⃣ Fees, timings & directions\n\nOr reply *"human"* to chat with our reception desk.`;
+          ? `Ji ${firstName} ji, batayein main aapki kya madad kar sakta hoon? 😊 Agar aapko appointment book karni ho, doctor timing ya fees jaanni ho to pooch sakte hain — ya reception se baat karne ke liye *"human"* likhein.`
+          : `Sure ${firstName}, how can I help you today? 😊 Feel free to ask about doctor timings, fees, or booking a visit — or type *"human"* to speak with our front desk.`;
       }
     }
   }
