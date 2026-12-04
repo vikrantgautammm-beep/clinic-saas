@@ -25,6 +25,7 @@ import {
   VikraftBeforeAfterComparison,
   VikraftRoiCalculator,
 } from "@/components/VikraftRoiAndComparison";
+import { ClinicPricingSection } from "@/components/VikraftPricing";
 
 export const metadata = {
   title: "VIKRAFT Clinic Suite | Practice Management & WhatsApp AI",
@@ -261,6 +262,9 @@ export default function ClinicProductPage() {
 
       {/* Before vs After VIKRAFT Comparison */}
       <VikraftBeforeAfterComparison />
+
+      {/* Clinic Pricing Plans */}
+      <ClinicPricingSection />
 
       {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">

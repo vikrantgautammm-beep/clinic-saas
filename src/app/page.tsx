@@ -11,6 +11,7 @@ import {
   AgencySignalBeamWorkflow,
   AgencySpotlightServices,
 } from "@/components/VikraftAgencyExperience";
+import { AgencyPricingSection } from "@/components/VikraftPricing";
 
 export const metadata = {
   title: "VIKRAFT | Software Studio, Websites & AI Automation",
@@ -131,6 +132,9 @@ export default function VikraftAgencyHomePage() {
           </div>
         </div>
       </section>
+
+      {/* Agency Engagement Packages */}
+      <AgencyPricingSection />
 
       {/* Clean Final CTA */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
