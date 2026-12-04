@@ -438,29 +438,29 @@ export function AppointmentsTab({
         )
         .join("");
       billHtml = `
-        <div style="margin-top:16px;border-top:2px solid #0f172a;padding-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+        <div style="margin-top:10px;border-top:1.5px solid #0f172a;padding-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11.5px;">
             <strong>Bill / Receipt (${matchedInv.invoiceNumber})</strong>
             <span style="font-weight:800;color:#047857;">${matchedInv.status} (${matchedInv.paymentMethod})</span>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;">
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed;">
             <thead>
-              <tr style="background:#f1f5f9;border-y:1px solid #cbd5e1;">
-                <th style="width:32px;padding:6px 8px;text-align:left;">#</th>
-                <th style="padding:6px 8px;text-align:left;">Description</th>
-                <th style="width:50px;padding:6px 8px;text-align:right;">Qty</th>
-                <th style="width:95px;padding:6px 8px;text-align:right;">Amount</th>
+              <tr style="background:#f1f5f9;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;">
+                <th style="width:28px;padding:4px 6px;text-align:left;">#</th>
+                <th style="padding:4px 6px;text-align:left;">Description</th>
+                <th style="width:44px;padding:4px 6px;text-align:right;">Qty</th>
+                <th style="width:88px;padding:4px 6px;text-align:right;">Amount</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
-          <div style="text-align:right;font-size:14px;font-weight:800;margin-top:8px;">
+          <div style="text-align:right;font-size:13px;font-weight:800;margin-top:6px;">
             Grand Total: ${formatCurrency(matchedInv.totalAmount, clinic.currency)}
           </div>
         </div>`;
     } else if (appt.service) {
       billHtml = `
-        <div style="margin-top:16px;border-top:2px solid #0f172a;padding-top:10px;display:flex;justify-content:space-between;font-size:13px;">
+        <div style="margin-top:10px;border-top:1.5px solid #0f172a;padding-top:8px;display:flex;justify-content:space-between;font-size:12px;">
           <span><strong>Service:</strong> ${appt.service.name}</span>
           <span><strong>Fee:</strong> ${formatCurrency(appt.service.price, clinic.currency)}</span>
         </div>`;
@@ -481,25 +481,32 @@ export function AppointmentsTab({
   <meta charset="utf-8" />
   <title>Rx - ${appt.patient.name} - ${clinic.name}</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     * { box-sizing: border-box; }
-    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0 auto; padding: 0; width: 100%; max-width: 174mm; font-size: 13px; line-height: 1.55; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px; }
-    .clinic-name { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; }
-    .muted { color: #475569; font-size: 12px; }
+    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0 auto; padding: 0; width: 100%; max-width: 190mm; font-size: 12px; line-height: 1.45; }
+    .a4-sheet { width: 100%; min-height: 274mm; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; }
+    @media print {
+      html, body { width: 190mm; height: 276mm; overflow: hidden; }
+      .a4-sheet { height: 276mm; max-height: 276mm; overflow: hidden; }
+    }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+    .clinic-name { font-size: 20px; font-weight: 800; margin: 0 0 2px 0; }
+    .muted { color: #475569; font-size: 11px; }
     .doc-box { text-align: right; }
-    .doc-name { font-size: 15px; font-weight: 800; color: #0369a1; }
-    .patient-bar { display: flex; justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 14px; background: #f8fafc; margin-bottom: 16px; }
-    .vitals { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px; border: 1px dashed #94a3b8; border-radius: 6px; margin-bottom: 18px; font-size: 12px; font-weight: 600; }
-    .section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 6px; }
-    .notes { margin-bottom: 20px; white-space: pre-wrap; color: #1e293b; }
-    .rx-symbol { font-size: 26px; font-weight: 800; color: #0369a1; margin-bottom: 8px; }
-    .rx-body { white-space: pre-wrap; font-size: 14px; line-height: 1.75; min-height: 220px; border-left: 3px solid #0284c7; padding-left: 14px; }
-    .footer { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #cbd5e1; padding-top: 20px; margin-top: 40px; font-size: 12px; color: #64748b; }
-    .sig { border-top: 1px solid #64748b; width: 190px; text-align: center; padding-top: 6px; font-weight: 700; color: #0f172a; margin-top: 36px; }
+    .doc-name { font-size: 14px; font-weight: 800; color: #0369a1; }
+    .patient-bar { display: flex; justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; background: #f8fafc; margin-bottom: 10px; }
+    .vitals { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 10px; border: 1px dashed #94a3b8; border-radius: 6px; margin-bottom: 10px; font-size: 11.5px; font-weight: 600; }
+    .section-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 4px; }
+    .notes { margin-bottom: 10px; white-space: pre-wrap; color: #1e293b; font-size: 12px; }
+    .rx-symbol { font-size: 22px; font-weight: 800; color: #0369a1; margin-bottom: 4px; line-height: 1; }
+    .rx-body { white-space: pre-wrap; font-size: 12.5px; line-height: 1.55; min-height: 95px; border-left: 3px solid #0284c7; padding-left: 12px; }
+    .footer { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #cbd5e1; padding-top: 10px; margin-top: 14px; font-size: 11px; color: #64748b; }
+    .sig { border-top: 1px solid #64748b; width: 180px; text-align: center; padding-top: 4px; font-weight: 700; color: #0f172a; margin-top: 20px; }
   </style>
 </head>
 <body>
+<div class="a4-sheet">
+  <div>
   <div class="header">
     <div>
       <h1 class="clinic-name">${clinic.name}</h1>
@@ -531,18 +538,20 @@ export function AppointmentsTab({
   ${activeNotes.trim() ? `<div class="section-title">Clinical Findings / Diagnosis</div><div class="notes">${activeNotes}</div>` : ""}
 
   <div class="rx-symbol">℞</div>
-  <div class="rx-body" style="${activeRx ? "min-height:120px;" : "min-height:120px;background:repeating-linear-gradient(transparent,transparent 25px,#e2e8f0 26px);"}">${activeRx || ""}</div>
+  <div class="rx-body" style="${activeRx ? "min-height:95px;" : "min-height:110px;background:repeating-linear-gradient(transparent,transparent 21px,#e2e8f0 22px);"}">${activeRx || ""}</div>
 
   ${billHtml}
-
-  <div class="footer" style="margin-top:24px;padding-top:14px;">
-    <div>Get well soon · ${clinic.name}</div>
-    <div class="sig" style="margin-top:26px;">${appt.doctor?.name || "Doctor Signature"}</div>
   </div>
+
+  <div class="footer">
+    <div>Get well soon · ${clinic.name}</div>
+    <div class="sig">${appt.doctor?.name || "Doctor Signature"}</div>
+  </div>
+</div>
 </body>
 </html>`;
 
-    const printWin = window.open("", "_blank", "width=700,height=950");
+    const printWin = window.open("", "_blank", "width=840,height=1050");
     if (printWin) {
       printWin.document.open();
       printWin.document.write(html);

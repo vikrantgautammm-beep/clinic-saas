@@ -238,7 +238,7 @@ export function BillingTab({
   <meta charset="utf-8" />
   <title>${inv.invoiceNumber} - ${clinic.name}</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     * { box-sizing: border-box; }
     html, body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -247,58 +247,72 @@ export function BillingTab({
       margin: 0;
       padding: 0;
       width: 100%;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.45;
     }
-    .page { width: 100%; max-width: 174mm; margin: 0 auto; }
+    .page {
+      width: 100%;
+      max-width: 190mm;
+      min-height: 274mm;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-inside: avoid;
+    }
+    @media print {
+      html, body { width: 190mm; height: 276mm; overflow: hidden; }
+      .page { height: 276mm; max-height: 276mm; overflow: hidden; }
+    }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       border-bottom: 2px solid #0f172a;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .clinic-name { font-size: 22px; font-weight: 800; margin: 0 0 4px 0; color: #0f172a; }
-    .muted { color: #475569; font-size: 12px; margin: 2px 0; }
+    .clinic-name { font-size: 20px; font-weight: 800; margin: 0 0 2px 0; color: #0f172a; }
+    .muted { color: #475569; font-size: 11px; margin: 1px 0; }
     .inv-meta { text-align: right; }
-    .inv-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
-    .inv-no { font-size: 16px; font-weight: 800; font-family: monospace; margin: 2px 0; }
+    .inv-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
+    .inv-no { font-size: 15px; font-weight: 800; font-family: monospace; margin: 2px 0; }
     .bill-box {
       display: flex;
       justify-content: space-between;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       background: #f8fafc;
     }
-    .box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 4px; }
-    .patient-name { font-size: 15px; font-weight: 700; color: #0f172a; }
-    .status-paid { font-size: 14px; font-weight: 800; color: #047857; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; table-layout: fixed; word-break: break-word; }
+    .box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 2px; }
+    .patient-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .status-paid { font-size: 13px; font-weight: 800; color: #047857; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; table-layout: fixed; word-break: break-word; }
     th {
       background: #f1f5f9;
       color: #334155;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      padding: 10px 12px;
+      padding: 6px 8px;
       border-top: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
       text-align: left;
     }
+    td { padding: 6px 8px; font-size: 12px; }
     th.num { text-align: right; }
-    .totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 40px; }
-    .totals { width: 260px; }
-    .tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; color: #475569; }
+    .totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .totals { width: 250px; }
+    .tot-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 12px; color: #475569; }
     .tot-grand {
       display: flex;
       justify-content: space-between;
-      padding: 10px 0 0 0;
-      margin-top: 6px;
+      padding: 8px 0 0 0;
+      margin-top: 4px;
       border-top: 2px solid #0f172a;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #0f172a;
     }
@@ -307,16 +321,17 @@ export function BillingTab({
       justify-content: space-between;
       align-items: flex-end;
       border-top: 1px solid #cbd5e1;
-      padding-top: 20px;
-      margin-top: 40px;
-      font-size: 12px;
+      padding-top: 10px;
+      margin-top: 14px;
+      font-size: 11px;
       color: #64748b;
     }
-    .sig { border-top: 1px solid #64748b; width: 180px; text-align: center; padding-top: 6px; font-weight: 600; color: #334155; margin-top: 36px; }
+    .sig { border-top: 1px solid #64748b; width: 175px; text-align: center; padding-top: 4px; font-weight: 600; color: #334155; margin-top: 20px; }
   </style>
 </head>
 <body>
   <div class="page">
+    <div>
     <div class="header">
       <div>
         <h1 class="clinic-name">${clinic.name}</h1>
@@ -360,7 +375,7 @@ export function BillingTab({
       </tbody>
     </table>
 
-    <div class="totals-wrap" style="margin-bottom:20px;">
+    <div class="totals-wrap">
       <div class="totals">
         <div class="tot-row"><span>Subtotal</span><strong>${formatCurrency(inv.subtotal, clinic.currency)}</strong></div>
         ${inv.discount > 0 ? `<div class="tot-row" style="color:#047857;"><span>Discount</span><span>-${formatCurrency(inv.discount, clinic.currency)}</span></div>` : ""}
@@ -368,19 +383,20 @@ export function BillingTab({
         <div class="tot-grand"><span>Grand Total</span><span>${formatCurrency(inv.totalAmount, clinic.currency)}</span></div>
       </div>
     </div>
+    </div>
 
-    <div class="footer" style="margin-top:20px;padding-top:14px;">
+    <div class="footer">
       <div>
         <div style="font-weight:700;color:#334155;">Thank you for visiting ${clinic.name}.</div>
         <div>This is a computer-generated ${includeRx ? "prescription &amp; invoice" : "invoice"}.</div>
       </div>
-      <div class="sig" style="margin-top:26px;">${includeRx && doctor ? doctor.name : "Authorized Signatory"}</div>
+      <div class="sig">${includeRx && doctor ? doctor.name : "Authorized Signatory"}</div>
     </div>
   </div>
 </body>
 </html>`;
 
-    const printWin = window.open("", "_blank", "width=700,height=950");
+    const printWin = window.open("", "_blank", "width=840,height=1050");
     if (printWin) {
       printWin.document.open();
       printWin.document.write(html);
