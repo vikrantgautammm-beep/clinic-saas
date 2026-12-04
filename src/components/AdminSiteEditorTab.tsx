@@ -167,7 +167,7 @@ export function AdminSiteEditorTab() {
             <input
               value={config.contactPhone}
               onChange={(e) => setConfig({ ...config, contactPhone: e.target.value })}
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+              className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
@@ -177,7 +177,7 @@ export function AdminSiteEditorTab() {
             <input
               value={config.whatsappDigits}
               onChange={(e) => setConfig({ ...config, whatsappDigits: e.target.value })}
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm"
+              className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2.5 font-mono text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -187,7 +187,7 @@ export function AdminSiteEditorTab() {
             <input
               value={config.topBarText}
               onChange={(e) => setConfig({ ...config, topBarText: e.target.value })}
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+              className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -198,7 +198,7 @@ export function AdminSiteEditorTab() {
               value={config.announcementBanner}
               onChange={(e) => setConfig({ ...config, announcementBanner: e.target.value })}
               placeholder="e.g. 🎉 Limited Offer: Free Windows .exe & WhatsApp AI setup this week!"
-              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
+              className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
         </div>
@@ -215,7 +215,7 @@ export function AdminSiteEditorTab() {
                 <input
                   value={config.agencyBadge}
                   onChange={(e) => setConfig({ ...config, agencyBadge: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
               <div>
@@ -223,7 +223,7 @@ export function AdminSiteEditorTab() {
                 <input
                   value={config.agencyCtaTitle}
                   onChange={(e) => setConfig({ ...config, agencyCtaTitle: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -232,7 +232,7 @@ export function AdminSiteEditorTab() {
                   rows={2}
                   value={config.agencyHeroSubtitle}
                   onChange={(e) => setConfig({ ...config, agencyHeroSubtitle: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -241,7 +241,7 @@ export function AdminSiteEditorTab() {
                   rows={2}
                   value={config.agencyCtaSubtitle}
                   onChange={(e) => setConfig({ ...config, agencyCtaSubtitle: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
@@ -261,7 +261,7 @@ export function AdminSiteEditorTab() {
                     setConfig({ ...config, agencyPackages: next });
                   }}
                   placeholder="Package Name"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs font-bold"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs font-bold"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -272,7 +272,7 @@ export function AdminSiteEditorTab() {
                       setConfig({ ...config, agencyPackages: next });
                     }}
                     placeholder="Price"
-                    className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                    className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 font-mono text-xs"
                   />
                   <input
                     value={pkg.period}
@@ -282,7 +282,7 @@ export function AdminSiteEditorTab() {
                       setConfig({ ...config, agencyPackages: next });
                     }}
                     placeholder="Period"
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                    className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                   />
                 </div>
                 <input
@@ -293,7 +293,7 @@ export function AdminSiteEditorTab() {
                     setConfig({ ...config, agencyPackages: next });
                   }}
                   placeholder="Badge"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
                 <textarea
                   rows={2}
@@ -303,7 +303,7 @@ export function AdminSiteEditorTab() {
                     next[idx] = { ...pkg, desc: e.target.value };
                     setConfig({ ...config, agencyPackages: next });
                   }}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
                 <textarea
                   rows={4}
@@ -320,7 +320,7 @@ export function AdminSiteEditorTab() {
                     setConfig({ ...config, agencyPackages: next });
                   }}
                   placeholder="One feature per line"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
             ))}
@@ -339,7 +339,7 @@ export function AdminSiteEditorTab() {
                 <input
                   value={config.clinicBadge}
                   onChange={(e) => setConfig({ ...config, clinicBadge: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
               <div>
@@ -347,7 +347,7 @@ export function AdminSiteEditorTab() {
                 <input
                   value={config.trialBadge}
                   onChange={(e) => setConfig({ ...config, trialBadge: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -356,7 +356,7 @@ export function AdminSiteEditorTab() {
                   rows={2}
                   value={config.clinicHeroSubtitle}
                   onChange={(e) => setConfig({ ...config, clinicHeroSubtitle: e.target.value })}
-                  className="glass-input w-full rounded-xl px-3.5 py-2 text-sm"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
@@ -375,7 +375,7 @@ export function AdminSiteEditorTab() {
                     next[idx] = { ...plan, name: e.target.value };
                     setConfig({ ...config, clinicPlans: next });
                   }}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs font-bold"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs font-bold"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -385,7 +385,7 @@ export function AdminSiteEditorTab() {
                       next[idx] = { ...plan, price: e.target.value };
                       setConfig({ ...config, clinicPlans: next });
                     }}
-                    className="glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
+                    className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 font-mono text-xs"
                   />
                   <input
                     value={plan.period}
@@ -394,7 +394,7 @@ export function AdminSiteEditorTab() {
                       next[idx] = { ...plan, period: e.target.value };
                       setConfig({ ...config, clinicPlans: next });
                     }}
-                    className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                    className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                   />
                 </div>
                 <input
@@ -404,7 +404,7 @@ export function AdminSiteEditorTab() {
                     next[idx] = { ...plan, badge: e.target.value };
                     setConfig({ ...config, clinicPlans: next });
                   }}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
                 <textarea
                   rows={2}
@@ -414,7 +414,7 @@ export function AdminSiteEditorTab() {
                     next[idx] = { ...plan, desc: e.target.value };
                     setConfig({ ...config, clinicPlans: next });
                   }}
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
                 <textarea
                   rows={4}
@@ -431,7 +431,7 @@ export function AdminSiteEditorTab() {
                     setConfig({ ...config, clinicPlans: next });
                   }}
                   placeholder="One feature per line"
-                  className="glass-input w-full rounded-xl px-3 py-2 text-xs"
+                  className="border border-[#2A2D3A] bg-[#0B0C12] text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none w-full rounded-xl px-3 py-2 text-xs"
                 />
               </div>
             ))}

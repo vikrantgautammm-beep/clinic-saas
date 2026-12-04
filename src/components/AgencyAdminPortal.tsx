@@ -41,8 +41,6 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
 import { AdminSiteEditorTab } from "@/components/AdminSiteEditorTab";
-import { BrandBackdrop } from "@/components/BrandBackdrop";
-import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 import {
   getRenewalDaysRemaining,
   mergeClinicMeta,
@@ -488,30 +486,28 @@ export function AgencyAdminPortal({
       : "https://clinic-saas-zeta-six.vercel.app";
 
   return (
-    <div className="vikraft-public-shell relative min-h-screen bg-[#0B0C12] text-white">
-      <BrandBackdrop variant="hero" />
-      <header className="sticky top-0 z-30 border-b border-[#2A2D3A] bg-[#0B0C12]/85 backdrop-blur-2xl">
+    <div className="min-h-screen bg-[#0B0C12] text-white">
+      <header className="sticky top-0 z-30 border-b border-[#2A2D3A] bg-[#0B0C12]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-6 w-auto sm:h-7" />
-            <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-violet-200">
-              YODDHA ADMIN
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-6 w-auto sm:h-7" />
+            <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/20 px-3 py-1 text-xs font-extrabold tracking-wider text-violet-200">
+              ADMIN CONSOLE
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <div className="hidden text-right sm:block mr-1">
-              <div className="text-xs font-bold text-white">{currentUser.name}</div>
-              <div className="text-[10px] text-[#9CA3AF]">{currentUser.email}</div>
+              <div className="text-sm font-bold text-white">{currentUser.name}</div>
+              <div className="text-xs text-[#9CA3AF]">{currentUser.email}</div>
             </div>
-            <VikraftThemeToggle />
             <button
               onClick={() => {
                 setCopiedDemoUrl(false);
                 setShowDemoLinkModal(true);
               }}
               title="Generate Personalized Demo Link for Prospects"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-[#7C3AED]/30"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-2 text-xs font-bold text-violet-200 hover:bg-[#7C3AED]/30"
             >
               <Share2 className="h-3.5 w-3.5 text-[#FF7A3D]" />
               <span className="hidden md:inline">Demo Link</span>
@@ -524,14 +520,14 @@ export function AgencyAdminPortal({
                 setShowAdminPwdModal(true);
               }}
               title="Agency Admin Settings"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs font-bold text-white hover:border-[#7C3AED]/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3.5 py-2 text-xs font-bold text-white hover:border-[#7C3AED]/60"
             >
               <Settings2 className="h-3.5 w-3.5 text-[#7C3AED]" />
               <span className="hidden sm:inline">Settings</span>
             </button>
             <button
               onClick={() => setShowOnboardModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Onboard Clinic</span>
@@ -539,7 +535,7 @@ export function AgencyAdminPortal({
             <button
               onClick={handleLogout}
               title="Sign Out"
-              className="rounded-xl border border-[#2A2D3A] bg-[#171821] p-2 text-[#9CA3AF] hover:border-[#FF7A3D]/50 hover:text-white"
+              className="rounded-xl border border-[#2A2D3A] bg-[#171821] p-2 text-[#9CA3AF] hover:border-[#FF7A3D]/60 hover:text-white"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -715,25 +711,25 @@ export function AgencyAdminPortal({
             return (
               <div
                 key={c.id}
-                className="glass-card flex flex-col justify-between rounded-3xl p-6 transition hover:border-[#7C3AED]/35"
+                className="flex flex-col justify-between rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/25 bg-[#7C3AED]/15 text-[#FF7A3D]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7C3AED]/35 bg-[#7C3AED]/15 text-[#FF7A3D]">
                         <Building2 className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-display text-lg font-semibold text-white">
+                        <h3 className="font-display text-lg font-bold text-white">
                           {c.name}
                         </h3>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs font-medium text-[#9CA3AF]">
                           {tpl.shortLabel} · {c.city || "India"}
                         </p>
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-violet-200 tabular-nums">
+                      <span className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-2.5 py-1 text-xs font-bold text-violet-200 tabular-nums">
                         {c.planTier} · {formatCurrency(c.monthlyFee || 4999)}/mo
                       </span>
                       {c.setupStatus === "TRIAL" && (
@@ -759,56 +755,56 @@ export function AgencyAdminPortal({
                     </div>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.06] bg-black/30 p-3 text-center">
+                  <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-3.5 text-center">
                     <div>
-                      <div className="text-sm font-bold tabular-nums text-white">
+                      <div className="text-base font-extrabold tabular-nums text-white">
                         {c._count.doctors}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-xs font-medium text-[#9CA3AF]">
                         {tpl.practitionerLabel}s
                       </div>
                     </div>
                     <div>
-                      <div className="text-sm font-bold tabular-nums text-white">
+                      <div className="text-base font-extrabold tabular-nums text-white">
                         {c._count.patients}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-xs font-medium text-[#9CA3AF]">
                         {tpl.patientPluralLabel}
                       </div>
                     </div>
                     <div>
-                      <div className="text-sm font-bold tabular-nums text-white">
+                      <div className="text-base font-extrabold tabular-nums text-white">
                         {c._count.appointments}
                       </div>
-                      <div className="text-[10px] text-slate-400">Bookings</div>
+                      <div className="text-xs font-medium text-[#9CA3AF]">Bookings</div>
                     </div>
                   </div>
 
-                  <div className="mt-4 space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5 text-xs">
+                  <div className="mt-4 space-y-2.5 rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] p-4 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Portal URL</span>
+                      <span className="font-medium text-[#9CA3AF]">Portal URL</span>
                       <button
                         onClick={() => {
                           navigator.clipboard?.writeText(portalUrl);
                           setCopiedSlug(c.slug);
                           setTimeout(() => setCopiedSlug(null), 1600);
                         }}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FF7A3D] hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#FF7A3D] hover:underline"
                       >
                         /c/{c.slug}
                         {copiedSlug === c.slug ? (
-                          <Check className="h-3 w-3" />
+                          <Check className="h-3.5 w-3.5" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-slate-400">
-                        <KeyRound className="h-3 w-3" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1 font-medium text-[#9CA3AF]">
+                        <KeyRound className="h-3.5 w-3.5" />
                         Admin Login
                       </span>
-                      <span className="font-mono text-[11px] text-slate-200">
+                      <span className="truncate font-mono text-xs text-slate-200">
                         {primaryLogin}
                       </span>
                     </div>
@@ -926,7 +922,7 @@ export function AgencyAdminPortal({
                     </button>
                     <Link
                       href={`/c/${c.slug}`}
-                      className="inline-flex items-center gap-1 rounded-xl bg-white/95 px-2.5 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-cyan-300"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#7C3AED] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#6D28D9]"
                     >
                       Enter
                       <ArrowUpRight className="h-3.5 w-3.5" />
