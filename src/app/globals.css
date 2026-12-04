@@ -220,3 +220,40 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .text-orange-200 {
 html[data-vikraft-theme="light"] .vikraft-public-shell .vikraft-logo-img {
   filter: brightness(0);
 }
+
+/* --- VIKRAFT Live Motion & Effects --- */
+@keyframes vikraftFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes vikraftMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.vikraft-float-slow {
+  animation: vikraftFloat 11s ease-in-out infinite;
+}
+
+.vikraft-float-reverse {
+  animation: vikraftFloat 14s ease-in-out infinite reverse;
+}
+
+.vikraft-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vikraftMarquee 26s linear infinite;
+}
+
+.vikraft-marquee-track:hover {
+  animation-play-state: paused;
+}
