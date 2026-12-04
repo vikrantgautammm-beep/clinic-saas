@@ -3,13 +3,15 @@ import Link from "next/link";
 import { ArrowRight, KeyRound, MessageCircle, Phone } from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
-type ActiveNav = "home" | "features" | "demo" | "security";
+type ActiveNav = "home" | "clinic" | "features" | "demo" | "security";
 
 export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
   const navLinks: { id: ActiveNav; href: string; label: string }[] = [
+    { id: "home", href: "/", label: "Agency" },
+    { id: "clinic", href: "/clinic", label: "Clinic Suite" },
     { id: "features", href: "/features", label: "Features" },
     { id: "demo", href: "/demo", label: "Live Demo" },
-    { id: "security", href: "/security", label: "Security & Privacy" },
+    { id: "security", href: "/security", label: "Security" },
   ];
 
   return (
@@ -18,7 +20,7 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
       <div className="border-b border-[#2A2D3A] bg-[#0B0C12] px-4 py-2.5 text-center text-sm text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span className="font-medium text-[#9CA3AF]">
-            For your own Clinic Software &amp; Website:
+            Custom Software, Websites &amp; AI Automation:
           </span>
           <a
             href="tel:+918818980001"
@@ -104,6 +106,9 @@ export function MarketingFooter() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
             <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-5 w-auto sm:h-6" />
+          </Link>
+          <Link href="/clinic" className="font-medium hover:text-white">
+            Clinic Suite
           </Link>
           <Link href="/features" className="font-medium hover:text-white">
             Features
