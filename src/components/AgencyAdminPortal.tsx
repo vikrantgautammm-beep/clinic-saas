@@ -23,6 +23,7 @@ import {
   Plus,
   Printer,
   Settings2,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -108,6 +109,24 @@ export function AgencyAdminPortal({
   const [broadcastText, setBroadcastText] = useState("");
   const [broadcasting, setBroadcasting] = useState(false);
   const [broadcastStatus, setBroadcastStatus] = useState("");
+
+  // Personalized Demo Link Generator (Admin-only)
+  const [showDemoLinkModal, setShowDemoLinkModal] = useState(false);
+  const [demoClinicName, setDemoClinicName] = useState("");
+  const [demoDoctorName, setDemoDoctorName] = useState("");
+  const [demoCity, setDemoCity] = useState("");
+  const [copiedDemoUrl, setCopiedDemoUrl] = useState(false);
+
+  function buildPersonalizedDemoUrl() {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://vikraft.clinic";
+    const params = new URLSearchParams();
+    if (demoClinicName.trim()) params.set("clinic", demoClinicName.trim());
+    if (demoDoctorName.trim()) params.set("doctor", demoDoctorName.trim());
+    if (demoCity.trim()) params.set("city", demoCity.trim());
+    const qs = params.toString();
+    return qs ? `${origin}/demo?${qs}` : `${origin}/demo`;
+  }
 
   async function refreshClinics() {
     const res = await fetch("/api/clinics", { cache: "no-store" });
@@ -491,6 +510,17 @@ export function AgencyAdminPortal({
               <div className="text-xs font-bold text-white">{currentUser.name}</div>
               <div className="text-[10px] text-slate-400">{currentUser.email}</div>
             </div>
+            <button
+              onClick={() => {
+                setCopiedDemoUrl(false);
+                setShowDemoLinkModal(true);
+              }}
+              title="Generate Personalized Demo Link for Prospects"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-violet-400/30 bg-violet-500/15 px-3.5 py-2 text-xs font-bold text-violet-200 hover:bg-violet-500/25"
+            >
+              <Share2 className="h-3.5 w-3.5 text-violet-300" />
+              <span className="hidden md:inline">Demo Link</span>
+            </button>
             <button
               onClick={() => {
                 setPwdMsg("");
@@ -1403,6 +1433,110 @@ export function AgencyAdminPortal({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Personalized Demo Link Modal (Admin Only) */}
+      {showDemoLinkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-slate-950 p-6 text-white shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-200">
+                  <Share2 className="h-3 w-3" />
+                  Sales Outreach Tool
+                </div>
+                <h3 className="font-display mt-2 text-xl font-semibold">
+                  Send Personalized Demo Link
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-400">
+                  Prospect opens the link and sees their own Clinic Name, Doctor Name, A4 Bill + Rx
+                  and WhatsApp AI.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDemoLinkModal(false)}
+                className="rounded-xl border border-white/10 p-1.5 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-300">
+                  Clinic Name
+                </label>
+                <input
+                  type="text"
+                  value={demoClinicName}
+                  onChange={(e) => setDemoClinicName(e.target.value)}
+                  placeholder="e.g. Verma ENT Clinic"
+                  className="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-300">
+                  Doctor Name
+                </label>
+                <input
+                  type="text"
+                  value={demoDoctorName}
+                  onChange={(e) => setDemoDoctorName(e.target.value)}
+                  placeholder="e.g. Dr. Amit Verma"
+                  className="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-300">
+                  City / Address
+                </label>
+                <input
+                  type="text"
+                  value={demoCity}
+                  onChange={(e) => setDemoCity(e.target.value)}
+                  placeholder="e.g. Civil Lines, Raipur"
+                  className="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-black/40 p-3">
+                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Generated Link Preview
+                </div>
+                <div className="break-all font-mono text-[11px] text-cyan-300">
+                  {buildPersonalizedDemoUrl()}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(buildPersonalizedDemoUrl());
+                  setCopiedDemoUrl(true);
+                  setTimeout(() => setCopiedDemoUrl(false), 2500);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-violet-500"
+              >
+                {copiedDemoUrl ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedDemoUrl ? "Copied!" : "Copy Link"}
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Namaste ${demoDoctorName || "Doctor"}, aapke ${demoClinicName || "clinic"} ke liye VIKRAFT clinic software ka live demo ready kiya hai. Yahan dekhein: ${buildPersonalizedDemoUrl()}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Send on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       )}

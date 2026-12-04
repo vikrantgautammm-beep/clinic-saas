@@ -7,15 +7,12 @@ import {
   ArrowRight,
   Bot,
   CalendarCheck,
-  Check,
   CheckCircle2,
   ClipboardList,
-  Copy,
   MessageCircle,
   Printer,
   Receipt,
   Send,
-  Share2,
   Sparkles,
   Stethoscope,
   UserPlus,
@@ -150,13 +147,6 @@ export function InteractiveDemoWorkspace({
   const [walkReason, setWalkReason] = useState("");
   const [walkNotice, setWalkNotice] = useState<string | null>(null);
 
-  // Shareable personalized link builder
-  const [showShareBuilder, setShowShareBuilder] = useState(false);
-  const [shareClinic, setShareClinic] = useState(clinicName);
-  const [shareDoctor, setShareDoctor] = useState(primaryDoctor);
-  const [shareCity, setShareCity] = useState(clinicCity);
-  const [copiedLink, setCopiedLink] = useState(false);
-
   const [waInput, setWaInput] = useState("");
   const [waMessages, setWaMessages] = useState<
     { sender: "patient" | "ai"; text: string; time: string }[]
@@ -248,25 +238,6 @@ export function InteractiveDemoWorkspace({
     { id: "whatsapp", label: "4. WhatsApp AI Demo", icon: Bot },
   ];
 
-  function buildShareUrl() {
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "https://vikraft.clinic";
-    const params = new URLSearchParams();
-    if (shareClinic.trim()) params.set("clinic", shareClinic.trim());
-    if (shareDoctor.trim()) params.set("doctor", shareDoctor.trim());
-    if (shareCity.trim()) params.set("city", shareCity.trim());
-    return `${origin}/demo?${params.toString()}`;
-  }
-
-  function handleCopyShareUrl() {
-    const url = buildShareUrl();
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    }
-  }
-
   return (
     <div className="overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] shadow-2xl shadow-black/40">
       {/* Top Simulated App Bar */}
@@ -284,79 +255,11 @@ export function InteractiveDemoWorkspace({
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowShareBuilder((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-violet-200 transition hover:bg-[#7C3AED]/30"
-          >
-            <Share2 className="h-3 w-3" />
-            Create Custom Demo Link
-          </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FF7A3D]">
-            <Sparkles className="h-3 w-3" />
-            Interactive Demo
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FF7A3D]">
+          <Sparkles className="h-3 w-3" />
+          Interactive Demo
+        </span>
       </div>
-
-      {/* Personalized Shareable Demo Link Builder */}
-      {showShareBuilder && (
-        <div className="border-b border-[#2A2D3A] bg-[#171821] px-5 py-4">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-extrabold text-white">
-              Generate a Personalized Demo Link for Any Doctor
-            </div>
-            <span className="text-[11px] text-[#9CA3AF]">
-              Doctor opens link → sees their own Clinic Name, Letterhead &amp; AI Receptionist!
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <input
-              type="text"
-              value={shareClinic}
-              onChange={(e) => setShareClinic(e.target.value)}
-              placeholder="Clinic Name (e.g. Verma ENT Clinic)"
-              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
-            />
-            <input
-              type="text"
-              value={shareDoctor}
-              onChange={(e) => setShareDoctor(e.target.value)}
-              placeholder="Doctor Name (e.g. Dr. Amit Verma)"
-              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
-            />
-            <input
-              type="text"
-              value={shareCity}
-              onChange={(e) => setShareCity(e.target.value)}
-              placeholder="Address / City (e.g. Raipur)"
-              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
-            />
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyShareUrl}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
-            >
-              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedLink ? "Link Copied!" : "Copy Personalized Link"}
-            </button>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(
-                `Namaste ${shareDoctor || "Doctor"}, aapke ${shareClinic || "clinic"} ke liye VIKRAFT clinic software ka live demo ready kiya hai. Yahan dekhein: ${buildShareUrl()}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF7A3D] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              Share on WhatsApp
-            </a>
-          </div>
-        </div>
-      )}
 
       {/* Tab Switcher */}
       <div className="flex flex-wrap gap-2 border-b border-[#2A2D3A] bg-[#0B0C12]/60 px-4 py-3">
