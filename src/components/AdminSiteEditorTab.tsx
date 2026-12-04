@@ -72,7 +72,7 @@ export function AdminSiteEditorTab() {
 
   if (loading) {
     return (
-      <div className="glass-card rounded-3xl p-8 text-center text-sm text-slate-400">
+      <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-8 text-center text-sm text-slate-400">
         Loading Website CMS...
       </div>
     );

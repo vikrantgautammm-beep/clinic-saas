@@ -41,6 +41,8 @@ import {
 import { formatCurrency } from "@/lib/utils";
 import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
 import { AdminSiteEditorTab } from "@/components/AdminSiteEditorTab";
+import { BrandBackdrop } from "@/components/BrandBackdrop";
+import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 import {
   getRenewalDaysRemaining,
   mergeClinicMeta,
@@ -486,30 +488,32 @@ export function AgencyAdminPortal({
       : "https://clinic-saas-zeta-six.vercel.app";
 
   return (
-    <div className="obsidian-mesh min-h-screen text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0C12]/85 backdrop-blur-2xl">
+    <div className="vikraft-public-shell relative min-h-screen bg-[#0B0C12] text-white">
+      <BrandBackdrop variant="hero" />
+      <header className="sticky top-0 z-30 border-b border-[#2A2D3A] bg-[#0B0C12]/85 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-6 w-auto sm:h-7" />
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-6 w-auto sm:h-7" />
             <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-violet-200">
               YODDHA ADMIN
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <div className="hidden text-right sm:block mr-1">
               <div className="text-xs font-bold text-white">{currentUser.name}</div>
-              <div className="text-[10px] text-slate-400">{currentUser.email}</div>
+              <div className="text-[10px] text-[#9CA3AF]">{currentUser.email}</div>
             </div>
+            <VikraftThemeToggle />
             <button
               onClick={() => {
                 setCopiedDemoUrl(false);
                 setShowDemoLinkModal(true);
               }}
               title="Generate Personalized Demo Link for Prospects"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-violet-400/30 bg-violet-500/15 px-3.5 py-2 text-xs font-bold text-violet-200 hover:bg-violet-500/25"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-[#7C3AED]/30"
             >
-              <Share2 className="h-3.5 w-3.5 text-violet-300" />
+              <Share2 className="h-3.5 w-3.5 text-[#FF7A3D]" />
               <span className="hidden md:inline">Demo Link</span>
             </button>
             <button
@@ -520,22 +524,22 @@ export function AgencyAdminPortal({
                 setShowAdminPwdModal(true);
               }}
               title="Agency Admin Settings"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/15"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs font-bold text-white hover:border-[#7C3AED]/50"
             >
-              <Settings2 className="h-3.5 w-3.5 text-cyan-300" />
-              <span>Settings</span>
+              <Settings2 className="h-3.5 w-3.5 text-[#7C3AED]" />
+              <span className="hidden sm:inline">Settings</span>
             </button>
             <button
               onClick={() => setShowOnboardModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/20 hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg shadow-[#7C3AED]/25 hover:bg-[#6D28D9]"
             >
               <Plus className="h-4 w-4" />
-              Onboard Clinic
+              <span className="hidden sm:inline">Onboard Clinic</span>
             </button>
             <button
               onClick={handleLogout}
               title="Sign Out"
-              className="rounded-2xl border border-white/10 bg-white/5 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-xl border border-[#2A2D3A] bg-[#171821] p-2 text-[#9CA3AF] hover:border-[#FF7A3D]/50 hover:text-white"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -573,26 +577,26 @@ export function AgencyAdminPortal({
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8">
+      <main className="relative z-10 mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8">
         {adminSection === "cms" ? (
           <AdminSiteEditorTab />
         ) : (
           <>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="glass-card rounded-3xl p-5">
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
               <span>Agency Monthly Revenue</span>
-              <IndianRupee className="h-4 w-4 text-cyan-400" />
+              <IndianRupee className="h-4 w-4 text-[#7C3AED]" />
             </div>
             <div className="font-display mt-3 text-3xl font-semibold tabular-nums text-white">
               {formatCurrency(totalMrr, "INR")}
             </div>
-            <div className="mt-1 text-xs text-cyan-300">
+            <div className="mt-1 text-xs text-[#FF7A3D]">
               {clinics.length} active client subscription(s)
             </div>
           </div>
 
-          <div className="glass-card rounded-3xl p-5">
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
               <span>Active Clinic Portals</span>
               <Bot className="h-4 w-4 text-sky-400" />
@@ -605,7 +609,7 @@ export function AgencyAdminPortal({
             </div>
           </div>
 
-          <div className="glass-card rounded-3xl p-5">
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
               <span>Network Appointments</span>
               <Sparkles className="h-4 w-4 text-blue-400" />
@@ -618,7 +622,7 @@ export function AgencyAdminPortal({
             </div>
           </div>
 
-          <div className="glass-card rounded-3xl p-5">
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
               <span>Total Patients & Pets</span>
               <Users className="h-4 w-4 text-indigo-400" />
@@ -633,10 +637,10 @@ export function AgencyAdminPortal({
         </div>
 
         {provisioned && (
-          <div className="glass-card rounded-3xl border-cyan-400/40 bg-cyan-500/10 p-5">
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 border-[#7C3AED]/40 bg-[#7C3AED]/15 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-sm font-bold text-cyan-200">
+                <div className="flex items-center gap-2 text-sm font-bold text-violet-200">
                   <ShieldCheck className="h-4 w-4" />
                   Client Portal & AI Bot Ready: {provisioned.clinicName}
                 </div>
@@ -644,7 +648,7 @@ export function AgencyAdminPortal({
                   Share these dedicated credentials with the doctor/clinic:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2.5 font-mono text-xs">
-                  <span className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-cyan-200">
+                  <span className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-violet-200">
                     Portal: {origin}{provisioned.portalPath}
                   </span>
                   <span className="rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-white">
@@ -691,7 +695,7 @@ export function AgencyAdminPortal({
                   onClick={() => setFilterType(pt)}
                   className={`rounded-2xl px-3.5 py-1.5 text-xs font-bold transition ${
                     filterType === pt
-                      ? "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950"
+                      ? "bg-[#7C3AED] text-white"
                       : "border border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                   }`}
                 >
@@ -711,12 +715,12 @@ export function AgencyAdminPortal({
             return (
               <div
                 key={c.id}
-                className="glass-card flex flex-col justify-between rounded-3xl p-6 transition hover:border-cyan-400/35"
+                className="glass-card flex flex-col justify-between rounded-3xl p-6 transition hover:border-[#7C3AED]/35"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-400/15 text-cyan-300">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/25 bg-[#7C3AED]/15 text-[#FF7A3D]">
                         <Building2 className="h-5 w-5" />
                       </div>
                       <div>
@@ -729,7 +733,7 @@ export function AgencyAdminPortal({
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-cyan-200 tabular-nums">
+                      <span className="rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[10px] font-bold text-violet-200 tabular-nums">
                         {c.planTier} · {formatCurrency(c.monthlyFee || 4999)}/mo
                       </span>
                       {c.setupStatus === "TRIAL" && (
@@ -789,7 +793,7 @@ export function AgencyAdminPortal({
                           setCopiedSlug(c.slug);
                           setTimeout(() => setCopiedSlug(null), 1600);
                         }}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-cyan-300 hover:underline"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#FF7A3D] hover:underline"
                       >
                         /c/{c.slug}
                         {copiedSlug === c.slug ? (
@@ -836,7 +840,7 @@ export function AgencyAdminPortal({
                             </div>
                           )}
                           {meta.adminNotice && (
-                            <div className="truncate text-[10px] text-cyan-200">
+                            <div className="truncate text-[10px] text-violet-200">
                               📢 {meta.adminNotice}
                             </div>
                           )}
@@ -895,7 +899,7 @@ export function AgencyAdminPortal({
                           className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
                             isMaint
                               ? "border-amber-400/40 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
-                              : "border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
+                              : "border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-200 hover:bg-[#7C3AED]/25"
                           }`}
                         >
                           <Bot className="h-3.5 w-3.5" />
@@ -909,13 +913,13 @@ export function AgencyAdminPortal({
                     <button
                       onClick={() => openManageModal(c)}
                       title="Configure APIs, Plan & Reset Password"
-                      className="rounded-xl border border-white/15 bg-white/[0.06] p-1.5 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200"
+                      className="rounded-xl border border-white/15 bg-white/[0.06] p-1.5 text-slate-300 hover:border-[#7C3AED]/50 hover:text-violet-200"
                     >
                       <Settings2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => setDistributeClinic(c)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-bold text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-400/15"
+                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-bold text-violet-200 hover:border-[#7C3AED]/50 hover:bg-[#7C3AED]/15"
                     >
                       <PackageCheck className="h-3.5 w-3.5" />
                       Distribute
@@ -953,7 +957,7 @@ export function AgencyAdminPortal({
           <div className="glass-card max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-[#090f1e]/95 p-6 text-white shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7A3D]">
                   Client Handover & Software Distribution
                 </div>
                 <h3 className="font-display text-xl font-semibold">
@@ -975,7 +979,7 @@ export function AgencyAdminPortal({
                 </div>
                 <button
                   onClick={() => handlePrintWelcomeKit(distributeClinic)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] text-white px-3 py-1.5 text-[11px] font-extrabold text-slate-950 hover:brightness-110"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   Print / Save Welcome PDF
@@ -990,7 +994,7 @@ export function AgencyAdminPortal({
                   className="h-16 w-16 rounded-xl border border-white/15 bg-white p-1"
                 />
                 <div className="flex flex-1 items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2 min-w-[200px]">
-                  <code className="truncate font-mono text-xs text-cyan-300">
+                  <code className="truncate font-mono text-xs text-[#FF7A3D]">
                     {origin}/c/{distributeClinic.slug}
                   </code>
                   <button
@@ -1006,15 +1010,15 @@ export function AgencyAdminPortal({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-200">
+            <div className="rounded-2xl border border-[#7C3AED]/25 bg-cyan-400/10 p-4 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-violet-200">
                 <Monitor className="h-4 w-4" />
                 2. Windows Desktop Software (.exe Installer)
               </div>
               <p className="text-xs text-slate-300">
-                Give doctors the VIKRAFT Desktop Setup (in <code className="text-cyan-200">dist-desktop/</code>), or build a dedicated `.exe` locked straight to {distributeClinic.name}:
+                Give doctors the VIKRAFT Desktop Setup (in <code className="text-violet-200">dist-desktop/</code>), or build a dedicated `.exe` locked straight to {distributeClinic.name}:
               </p>
-              <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-cyan-300">
+              <code className="block rounded-xl bg-black/60 p-2.5 font-mono text-[11px] text-[#FF7A3D]">
                 node scripts/build-clinic-exe.mjs --clinic={distributeClinic.slug} --url={origin}
               </code>
             </div>
@@ -1056,7 +1060,7 @@ export function AgencyAdminPortal({
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 className="font-display flex items-center gap-2 text-lg font-semibold">
-                  <Settings2 className="h-4 w-4 text-cyan-300" />
+                  <Settings2 className="h-4 w-4 text-[#FF7A3D]" />
                   Agency Admin Settings
                 </h3>
                 <p className="text-[11px] text-slate-400">
@@ -1088,7 +1092,7 @@ export function AgencyAdminPortal({
                   onClick={() => setSettingsTab(t.id)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                     settingsTab === t.id
-                      ? "border border-cyan-400/30 bg-cyan-500/20 text-cyan-200"
+                      ? "border border-[#7C3AED]/30 bg-[#7C3AED]/25 text-violet-200"
                       : "border border-white/10 bg-white/5 text-slate-400 hover:text-white"
                   }`}
                 >
@@ -1122,7 +1126,7 @@ export function AgencyAdminPortal({
                 {pwdMsg && (
                   <div
                     className={`text-xs font-bold ${
-                      pwdMsg.startsWith("Error") ? "text-rose-300" : "text-cyan-300"
+                      pwdMsg.startsWith("Error") ? "text-rose-300" : "text-[#FF7A3D]"
                     }`}
                   >
                     {pwdMsg}
@@ -1131,7 +1135,7 @@ export function AgencyAdminPortal({
                 <div className="flex justify-end gap-2 pt-1">
                   <button
                     type="submit"
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                    className="rounded-xl bg-[#7C3AED] text-white px-5 py-2 text-xs font-extrabold text-slate-950"
                   >
                     Update Password
                   </button>
@@ -1243,7 +1247,7 @@ export function AgencyAdminPortal({
                       setShowAdminPwdModal(false);
                       setShowBroadcastModal(false);
                     }}
-                    className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950"
+                    className="rounded-xl bg-[#7C3AED] text-white px-5 py-2 text-xs font-extrabold text-slate-950"
                   >
                     Done
                   </button>
@@ -1288,7 +1292,7 @@ export function AgencyAdminPortal({
                       onClick={() => setPracticeType(pt)}
                       className={`rounded-2xl border p-2.5 text-left text-xs transition ${
                         practiceType === pt
-                          ? "border-cyan-400 bg-cyan-400/20 font-bold text-cyan-200"
+                          ? "border-[#7C3AED] bg-cyan-400/20 font-bold text-violet-200"
                           : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                       }`}
                     >
@@ -1433,7 +1437,7 @@ export function AgencyAdminPortal({
                       onClick={() => setTrialOption(opt.id)}
                       className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
                         trialOption === opt.id
-                          ? "border-cyan-400 bg-cyan-400/20 text-cyan-200"
+                          ? "border-[#7C3AED] bg-cyan-400/20 text-violet-200"
                           : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                       }`}
                     >
@@ -1454,7 +1458,7 @@ export function AgencyAdminPortal({
                 <button
                   type="submit"
                   disabled={creating}
-                  className="rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2 text-xs font-extrabold text-slate-950 hover:brightness-110"
+                  className="rounded-xl bg-[#7C3AED] text-white px-5 py-2 text-xs font-extrabold text-slate-950 hover:brightness-110"
                 >
                   {creating ? "Provisioning..." : "Create Portal & Credentials"}
                 </button>
@@ -1533,7 +1537,7 @@ export function AgencyAdminPortal({
                 <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Generated Link Preview
                 </div>
-                <div className="break-all font-mono text-[11px] text-cyan-300">
+                <div className="break-all font-mono text-[11px] text-[#FF7A3D]">
                   {buildPersonalizedDemoUrl()}
                 </div>
               </div>
