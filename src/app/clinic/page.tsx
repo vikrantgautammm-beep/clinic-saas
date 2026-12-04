@@ -26,6 +26,9 @@ import {
   VikraftRoiCalculator,
 } from "@/components/VikraftRoiAndComparison";
 import { ClinicPricingSection } from "@/components/VikraftPricing";
+import { getSiteConfig } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "VIKRAFT Clinic Suite | Practice Management & WhatsApp AI",
@@ -33,10 +36,12 @@ export const metadata = {
     "30-second walk-in bookings, OPD token queues, vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and 24/7 Hinglish WhatsApp AI for clinics.",
 };
 
-export default function ClinicProductPage() {
+export default async function ClinicProductPage() {
+  const site = await getSiteConfig();
+
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
-      <MarketingHeader active="clinic" />
+      <MarketingHeader active="clinic" site={site} />
 
       {/* Split Hero + Brand Wave Backdrop + Interactive Preview */}
       <section className="relative overflow-hidden border-b border-[#2A2D3A] py-16 sm:py-24">
@@ -47,10 +52,10 @@ export default function ClinicProductPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
                 <Sparkles className="h-3.5 w-3.5 text-[#FF7A3D]" />
-                Built for Doctors, Dentists, Vets &amp; Polyclinics
+                {site.clinicBadge}
               </div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1.5 text-xs font-extrabold text-[#FF7A3D]">
-                7-Day Free Trial
+                {site.trialBadge}
               </div>
             </div>
 
@@ -63,9 +68,7 @@ export default function ClinicProductPage() {
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
-              Modern software and digital clinical tools to simplify your practice — 30-second
-              walk-in bookings, OPD token queues, vitals &amp; 1-click Rx, 1-page A4 Bill + Rx, and
-              Hinglish WhatsApp AI.
+              {site.clinicHeroSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -264,7 +267,7 @@ export default function ClinicProductPage() {
       <VikraftBeforeAfterComparison />
 
       {/* Clinic Pricing Plans */}
-      <ClinicPricingSection />
+      <ClinicPricingSection plans={site.clinicPlans} whatsappDigits={site.whatsappDigits} />
 
       {/* Brand Gradient CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
@@ -314,7 +317,7 @@ export default function ClinicProductPage() {
         </div>
       </section>
 
-      <MarketingFooter />
+      <MarketingFooter site={site} />
     </div>
   );
 }

@@ -196,3 +196,9 @@ model WhatsAppMessage {
   metadataJson String         @default("{}")
   createdAt    DateTime       @default(now())
 }
+
+model SiteConfig {
+  id         String   @id @default("default")
+  configJson String   @default("{}")
+  updatedAt  DateTime @updatedAt
+}

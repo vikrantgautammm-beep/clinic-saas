@@ -1,61 +1,14 @@
 import React from "react";
 import { ArrowRight, CheckCircle2, MessageCircle, Sparkles } from "lucide-react";
+import { DEFAULT_SITE_CONFIG, type PricingCardConfig } from "@/lib/site-config";
 
-export function ClinicPricingSection() {
-  const plans = [
-    {
-      name: "Starter Clinic",
-      price: "₹1,999",
-      period: "/ month",
-      badge: "7-Day Free Trial",
-      featured: false,
-      desc: "Everything a single-doctor clinic needs for fast OPD, Rx, and A4 billing.",
-      features: [
-        "30-Sec Quick Walk-In & Token Queue",
-        "Vitals, Notes & 1-Click Rx Templates",
-        "1-Page Combined A4 Bill + Rx Print",
-        "Doctor + Front-Desk Staff Role Logins",
-        "Web, Mobile & Windows Desktop (.exe)",
-      ],
-      cta: "Start 7-Day Free Trial",
-      waText: "Hi, I want to start the 7-Day Free Trial for VIKRAFT Starter Clinic plan.",
-    },
-    {
-      name: "Pro + WhatsApp AI",
-      price: "₹3,499",
-      period: "/ month",
-      badge: "Most Popular",
-      featured: true,
-      desc: "Full clinic automation with our 24/7 Hinglish WhatsApp AI receptionist.",
-      features: [
-        "Everything in Starter Clinic",
-        "24/7 Hinglish & English WhatsApp AI",
-        "Auto Slot Booking, Cancel & Reschedule",
-        "1-Click & Auto 15-Min Leave-Home Alerts",
-        "AI Patient Profile Intake (Age, Blood Group, Allergies)",
-      ],
-      cta: "Start 7-Day Free Trial",
-      waText: "Hi, I want to start the 7-Day Free Trial for VIKRAFT Pro + WhatsApp AI plan.",
-    },
-    {
-      name: "Multi-Doctor Polyclinic",
-      price: "₹5,999",
-      period: "/ month",
-      badge: "Polyclinics & Hospitals",
-      featured: false,
-      desc: "Built for multi-specialist clinics, dental studios, and busy polyclinics.",
-      features: [
-        "Multiple Doctors & Scoped Schedules",
-        "Custom Clinic Letterhead & Branding",
-        "Dedicated WhatsApp AI & Cloud Backups",
-        "Priority Setup & Staff Training",
-        "Windows (.exe) Setup on All Reception PCs",
-      ],
-      cta: "Book Polyclinic Demo",
-      waText: "Hi, I want a demo for the VIKRAFT Multi-Doctor Polyclinic plan.",
-    },
-  ];
-
+export function ClinicPricingSection({
+  plans = DEFAULT_SITE_CONFIG.clinicPlans,
+  whatsappDigits = DEFAULT_SITE_CONFIG.whatsappDigits,
+}: {
+  plans?: PricingCardConfig[];
+  whatsappDigits?: string;
+}) {
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
       <div className="mb-10 max-w-2xl space-y-2">
@@ -117,7 +70,7 @@ export function ClinicPricingSection() {
             </div>
 
             <a
-              href={`https://wa.me/918818980001?text=${encodeURIComponent(p.waText)}`}
+              href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(p.waText)}`}
               target="_blank"
               rel="noopener noreferrer"
               className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold text-white transition ${
@@ -127,7 +80,7 @@ export function ClinicPricingSection() {
               }`}
             >
               <MessageCircle className="h-4 w-4" />
-              {p.cta}
+              {p.cta || "Start 7-Day Free Trial"}
               <ArrowRight className="h-4 w-4" />
             </a>
           </div>
@@ -137,55 +90,13 @@ export function ClinicPricingSection() {
   );
 }
 
-export function AgencyPricingSection() {
-  const packages = [
-    {
-      name: "Branded Website",
-      price: "₹14,999",
-      period: "onwards",
-      badge: "5–7 Days Delivery",
-      featured: false,
-      desc: "High-converting modern website with Dark/Light mode and WhatsApp lead capture.",
-      features: [
-        "Custom Design Around Your Brand Kit",
-        "Interactive Sections & Mobile-First UI",
-        "SEO-Ready + Custom Domain Setup",
-        "Direct WhatsApp & Call Integration",
-      ],
-      waText: "Hi VIKRAFT, I want to get a Branded Website built (₹14,999 onwards).",
-    },
-    {
-      name: "Custom SaaS / Portal",
-      price: "₹34,999",
-      period: "onwards",
-      badge: "Most Popular",
-      featured: true,
-      desc: "Full-stack business software with database, role logins, billing & dashboards.",
-      features: [
-        "Admin, Staff & Client Role Dashboards",
-        "PostgreSQL Database + Daily Backups",
-        "Automated Invoicing & A4 PDF Print",
-        "7–14 Days Rapid MVP Launch",
-      ],
-      waText: "Hi VIKRAFT, I want to discuss a Custom SaaS / Web Portal project.",
-    },
-    {
-      name: "AI + Desktop Suite",
-      price: "Custom",
-      period: "quote",
-      badge: "Full Automation",
-      featured: false,
-      desc: "24/7 Hinglish WhatsApp AI bot + Windows (.exe) desktop software synced to cloud.",
-      features: [
-        "Meta WhatsApp Cloud API + AI Setup",
-        "Auto Booking, Reminders & CRM Sync",
-        "Signed Windows Desktop App (.exe)",
-        "Dedicated Developer Support",
-      ],
-      waText: "Hi VIKRAFT, I want a custom quote for WhatsApp AI + Desktop Software.",
-    },
-  ];
-
+export function AgencyPricingSection({
+  packages = DEFAULT_SITE_CONFIG.agencyPackages,
+  whatsappDigits = DEFAULT_SITE_CONFIG.whatsappDigits,
+}: {
+  packages?: PricingCardConfig[];
+  whatsappDigits?: string;
+}) {
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
       <div className="mb-10 max-w-2xl space-y-2">
@@ -247,7 +158,7 @@ export function AgencyPricingSection() {
             </div>
 
             <a
-              href={`https://wa.me/918818980001?text=${encodeURIComponent(p.waText)}`}
+              href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(p.waText)}`}
               target="_blank"
               rel="noopener noreferrer"
               className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold text-white transition ${

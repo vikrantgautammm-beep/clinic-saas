@@ -10,6 +10,7 @@ import {
   Building2,
   Check,
   Copy,
+  Globe,
   IndianRupee,
   KeyRound,
   Lock,
@@ -39,6 +40,7 @@ import {
 } from "@/lib/practice-templates";
 import { formatCurrency } from "@/lib/utils";
 import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
+import { AdminSiteEditorTab } from "@/components/AdminSiteEditorTab";
 import {
   getRenewalDaysRemaining,
   mergeClinicMeta,
@@ -75,6 +77,7 @@ export function AgencyAdminPortal({
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string>("ALL");
+  const [adminSection, setAdminSection] = useState<"clinics" | "cms">("clinics");
 
   // Onboarding form
   const [name, setName] = useState("");
@@ -484,25 +487,13 @@ export function AgencyAdminPortal({
 
   return (
     <div className="obsidian-mesh min-h-screen text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#050811]/75 backdrop-blur-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0C12]/85 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 shadow-lg shadow-cyan-500/20">
-              <Activity className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-base font-semibold tracking-tight text-white">
-                  VIKRAFT
-                </span>
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200">
-                  AGENCY ADMIN
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Master Control Panel · Client Portals, AI APIs & Subscriptions
-              </p>
-            </div>
+            <img src="/vikraft-logo.png" alt="VIKRAFT" className="h-6 w-auto sm:h-7" />
+            <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-violet-200">
+              YODDHA ADMIN
+            </span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -550,9 +541,43 @@ export function AgencyAdminPortal({
             </button>
           </div>
         </div>
+
+        {/* Master Command Tabs */}
+        <div className="border-t border-white/[0.06] bg-[#0B0C12]/90 px-4 py-2 sm:px-8">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAdminSection("clinics")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                adminSection === "clinics"
+                  ? "bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25"
+                  : "text-slate-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Building2 className="h-3.5 w-3.5" />
+              Clinics &amp; Revenue ({clinics.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdminSection("cms")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                adminSection === "cms"
+                  ? "bg-[#FF7A3D] text-white shadow-md shadow-[#FF7A3D]/25"
+                  : "text-slate-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              Website Editor (Live CMS)
+            </button>
+          </div>
+        </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8">
+        {adminSection === "cms" ? (
+          <AdminSiteEditorTab />
+        ) : (
+          <>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="glass-card rounded-3xl p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
@@ -908,6 +933,8 @@ export function AgencyAdminPortal({
             );
           })}
         </div>
+          </>
+        )}
       </main>
 
       {/* Full Clinic Control Modal (Clinic, Doctors, Services, Users, Patients & Appts) */}

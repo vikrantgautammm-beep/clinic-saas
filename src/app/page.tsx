@@ -12,6 +12,9 @@ import {
   AgencySpotlightServices,
 } from "@/components/VikraftAgencyExperience";
 import { AgencyPricingSection } from "@/components/VikraftPricing";
+import { getSiteConfig } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "VIKRAFT | Software Studio, Websites & AI Automation",
@@ -19,10 +22,12 @@ export const metadata = {
     "VIKRAFT builds custom business software, modern websites, Windows desktop apps, and 24/7 WhatsApp AI automation.",
 };
 
-export default function VikraftAgencyHomePage() {
+export default async function VikraftAgencyHomePage() {
+  const site = await getSiteConfig();
+
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
-      <MarketingHeader active="home" />
+      <MarketingHeader active="home" site={site} />
 
       {/* Interactive Hero with Cursor Spotlight + Live Auto-Cycling Showcase */}
       <AgencyHeroSpotlight>
@@ -36,7 +41,7 @@ export default function VikraftAgencyHomePage() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF7A3D] opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF7A3D]" />
                 </span>
-                VIKRAFT · Software, Websites &amp; AI Studio
+                {site.agencyBadge}
               </div>
 
               <h1 className="font-display text-[32px] font-bold leading-[1.12] tracking-tight text-white sm:text-6xl sm:leading-[1.06]">
@@ -46,13 +51,12 @@ export default function VikraftAgencyHomePage() {
               </h1>
 
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-lg">
-                We craft fast, modern software, branded websites, and 24/7 WhatsApp AI systems —
-                designed cleanly and built to scale your operations effortlessly.
+                {site.agencyHeroSubtitle}
               </p>
 
               <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:items-center sm:gap-3.5">
                 <a
-                  href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20build%20software%20%2F%20website%20with%20VIKRAFT"
+                  href={`https://wa.me/${site.whatsappDigits}?text=Hi%2C%20I%20want%20to%20build%20software%20%2F%20website%20with%20VIKRAFT`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6D28D9]"
@@ -134,7 +138,7 @@ export default function VikraftAgencyHomePage() {
       </section>
 
       {/* Agency Engagement Packages */}
-      <AgencyPricingSection />
+      <AgencyPricingSection packages={site.agencyPackages} whatsappDigits={site.whatsappDigits} />
 
       {/* Clean Final CTA */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
@@ -143,24 +147,23 @@ export default function VikraftAgencyHomePage() {
 
           <div className="relative z-10 mx-auto max-w-2xl space-y-5">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Ready to Build Something Great?
+              {site.agencyCtaTitle}
             </h2>
             <p className="text-base leading-relaxed text-[#9CA3AF]">
-              Let&apos;s talk about your website, custom software, or clinic setup. Reach us
-              directly on WhatsApp or call.
+              {site.agencyCtaSubtitle}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <a
-                href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT"
+                href={`https://wa.me/${site.whatsappDigits}?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:-translate-y-0.5 hover:bg-[#6D28D9]"
               >
                 <MessageCircle className="h-4 w-4" />
-                WhatsApp: +91 88189 80001
+                WhatsApp: {site.contactPhone}
               </a>
               <a
-                href="tel:+918818980001"
+                href={`tel:+${site.whatsappDigits}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#FF7A3D] px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:brightness-110"
               >
                 <Phone className="h-4 w-4" />
@@ -171,7 +174,7 @@ export default function VikraftAgencyHomePage() {
         </div>
       </section>
 
-      <MarketingFooter />
+      <MarketingFooter site={site} />
     </div>
   );
 }

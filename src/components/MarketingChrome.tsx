@@ -16,9 +16,28 @@ import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
 type ActiveNav = "home" | "clinic" | "features" | "demo" | "security";
 
-export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
+interface HeaderSiteProps {
+  contactPhone?: string;
+  whatsappDigits?: string;
+  topBarText?: string;
+  announcementBanner?: string;
+}
+
+export function MarketingHeader({
+  active = "home",
+  site,
+}: {
+  active?: ActiveNav;
+  site?: HeaderSiteProps;
+}) {
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const phoneDisplay = site?.contactPhone || "+91 88189 80001";
+  const waDigits = site?.whatsappDigits || "918818980001";
+  const telHref = `tel:+${waDigits}`;
+  const topText = site?.topBarText || "Custom Software, Websites & AI Automation:";
+  const banner = site?.announcementBanner?.trim() || "";
 
   const isClinicContext =
     active === "clinic" || active === "features" || active === "demo" || active === "security";
@@ -41,21 +60,26 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
 
   return (
     <>
+      {banner && (
+        <div className="bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#FF7A3D] px-4 py-2 text-center text-xs font-extrabold text-white sm:text-sm">
+          {banner}
+        </div>
+      )}
       {/* Top Contact Strip */}
       <div className="border-b border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-center text-xs text-white sm:px-4 sm:text-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span className="hidden font-medium text-[#9CA3AF] sm:inline">
-            Custom Software, Websites &amp; AI Automation:
+            {topText}
           </span>
           <a
-            href="tel:+918818980001"
+            href={telHref}
             className="inline-flex items-center gap-1.5 font-mono font-bold text-[#FF7A3D] transition hover:text-white"
           >
             <Phone className="h-3 w-3" />
-            +91 88189 80001
+            {phoneDisplay}
           </a>
           <a
-            href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT"
+            href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-200 transition hover:bg-[#7C3AED]/30 sm:text-xs"
@@ -293,7 +317,9 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
   );
 }
 
-export function MarketingFooter() {
+export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
+  const phoneDisplay = site?.contactPhone || "+91 88189 80001";
+  const waDigits = site?.whatsappDigits || "918818980001";
   return (
     <footer className="border-t border-[#2A2D3A] bg-[#0B0C12] px-4 py-10 sm:px-8">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-[#9CA3AF] sm:flex-row sm:items-center">
@@ -323,10 +349,10 @@ export function MarketingFooter() {
         <span>
           Talk to VIKRAFT:{" "}
           <a
-            href="tel:+918818980001"
+            href={`tel:+${waDigits}`}
             className="font-mono font-bold text-[#FF7A3D] hover:underline"
           >
-            +91 88189 80001
+            {phoneDisplay}
           </a>
         </span>
       </div>
