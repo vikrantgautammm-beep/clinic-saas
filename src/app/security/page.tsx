@@ -188,7 +188,27 @@ export default function SecurityPage() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-[#2A2D3A] bg-[#171821]">
+          {/* Mobile Stacked Cards */}
+          <div className="space-y-4 md:hidden">
+            {roleMatrix.map((row) => (
+              <div
+                key={row.role}
+                className="space-y-2.5 rounded-2xl border border-[#2A2D3A] bg-[#171821] p-5 text-sm"
+              >
+                <div className="text-base font-extrabold text-white">{row.role}</div>
+                <div className="grid grid-cols-1 gap-1.5 text-xs text-[#9CA3AF]">
+                  <div><strong className="text-white">Queue:</strong> {row.walkin}</div>
+                  <div><strong className="text-white">Vitals &amp; Rx:</strong> {row.rx}</div>
+                  <div><strong className="text-white">Billing:</strong> {row.billing}</div>
+                  <div><strong className="text-white">WhatsApp AI:</strong> {row.whatsapp}</div>
+                  <div><strong className="text-white">Settings:</strong> {row.settings}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto rounded-3xl border border-[#2A2D3A] bg-[#171821] md:block">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-[#2A2D3A] bg-[#0B0C12] text-xs font-extrabold uppercase tracking-wider text-[#9CA3AF]">
                 <tr>

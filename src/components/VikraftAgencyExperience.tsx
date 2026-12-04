@@ -275,16 +275,16 @@ export function AgencyShowcaseFrame() {
       </div>
 
       {/* Sleek Browser Frame with Ambient Hover Glow */}
-      <div className="group relative rounded-3xl p-[1px] bg-gradient-to-b from-[#7C3AED]/40 via-[#2A2D3A] to-[#FF7A3D]/30 shadow-2xl shadow-black/60 transition duration-300 hover:shadow-[#7C3AED]/20">
-        <div className="overflow-hidden rounded-[23px] bg-[#171821]">
-          <div className="flex items-center justify-between border-b border-[#2A2D3A] bg-[#0B0C12] px-5 py-3">
-            <div className="flex items-center gap-1.5">
+      <div className="group relative rounded-2xl sm:rounded-3xl p-[1px] bg-gradient-to-b from-[#7C3AED]/40 via-[#2A2D3A] to-[#FF7A3D]/30 shadow-2xl shadow-black/60 transition duration-300 hover:shadow-[#7C3AED]/20">
+        <div className="overflow-hidden rounded-[15px] sm:rounded-[23px] bg-[#171821]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#2A2D3A] bg-[#0B0C12] px-3.5 py-2.5 sm:px-5 sm:py-3">
+            <div className="flex shrink-0 items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
             </div>
-            <span className="font-mono text-xs font-medium text-[#9CA3AF]">{current.url}</span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#FF7A3D]">
+            <span className="truncate font-mono text-[11px] font-medium text-[#9CA3AF] sm:text-xs">{current.url}</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-[#FF7A3D]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />

@@ -126,8 +126,8 @@ export function VikraftRoiCalculator() {
                 </span>
                 <TrendingUp className="h-5 w-5 text-[#FF7A3D]" />
               </div>
-              <div className="mt-2 flex items-baseline gap-1 font-mono text-4xl font-extrabold text-white">
-                <IndianRupee className="h-7 w-7 text-[#FF7A3D]" />
+              <div className="mt-2 flex flex-wrap items-baseline gap-1 font-mono text-3xl font-extrabold text-white sm:text-4xl">
+                <IndianRupee className="h-6 w-6 text-[#FF7A3D] sm:h-7 sm:w-7" />
                 {recoveredMonthlyRevenue.toLocaleString("en-IN")}
                 <span className="text-sm font-semibold text-[#9CA3AF]">/ month</span>
               </div>
@@ -228,7 +228,28 @@ export function VikraftBeforeAfterComparison() {
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-3xl border border-[#2A2D3A] bg-[#171821]">
+        {/* Mobile Stacked Cards */}
+        <div className="space-y-4 md:hidden">
+          {rows.map((r) => (
+            <div
+              key={r.area}
+              className="space-y-3 rounded-2xl border border-[#2A2D3A] bg-[#171821] p-5"
+            >
+              <div className="text-base font-bold text-white">{r.area}</div>
+              <div className="flex items-start gap-2 text-sm text-[#9CA3AF]">
+                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <span>{r.before}</span>
+              </div>
+              <div className="flex items-start gap-2 text-sm font-semibold text-white">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7A3D]" />
+                <span>{r.after}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto rounded-3xl border border-[#2A2D3A] bg-[#171821] md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-[#2A2D3A] bg-[#0B0C12] text-xs font-extrabold uppercase tracking-wider">
               <tr>

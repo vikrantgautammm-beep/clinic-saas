@@ -161,6 +161,11 @@
 }
 
 /* --- VIKRAFT Brand Kit Light Mode (Public Website & Login Only) --- */
+.vikraft-public-shell {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
 html[data-vikraft-theme="light"] .vikraft-public-shell,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\] {
   background-color: #f8f7fc !important;

@@ -39,23 +39,23 @@ export default function VikraftAgencyHomePage() {
                 VIKRAFT · Software, Websites &amp; AI Studio
               </div>
 
-              <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-6xl">
+              <h1 className="font-display text-[32px] font-bold leading-[1.12] tracking-tight text-white sm:text-6xl sm:leading-[1.06]">
                 Build, Manage &amp; Grow{" "}
-                <br className="hidden sm:inline" />
+                <br />
                 <AgencyMorphingWord />.
               </h1>
 
-              <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
+              <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-lg">
                 We craft fast, modern software, branded websites, and 24/7 WhatsApp AI systems —
                 designed cleanly and built to scale your operations effortlessly.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:items-center sm:gap-3.5">
                 <a
                   href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20build%20software%20%2F%20website%20with%20VIKRAFT"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6D28D9]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6D28D9]"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Start a Project
@@ -63,7 +63,7 @@ export default function VikraftAgencyHomePage() {
                 </a>
                 <Link
                   href="/clinic"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-6 py-3.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#FF7A3D]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-6 py-3.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#FF7A3D]"
                 >
                   <Stethoscope className="h-4 w-4 text-[#FF7A3D]" />
                   Explore Clinic Suite
