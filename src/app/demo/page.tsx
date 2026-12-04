@@ -11,7 +11,19 @@ export const metadata = {
     "Try VIKRAFT live in your browser: 30-second walk-in tokens, doctor vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and Hinglish WhatsApp AI.",
 };
 
-export default function DemoPage() {
+export default async function DemoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    clinic?: string;
+    doctor?: string;
+    city?: string;
+    specialty?: string;
+  }>;
+}) {
+  const params = await searchParams;
+  const customClinic = params.clinic?.trim();
+
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="demo" />
@@ -25,11 +37,16 @@ export default function DemoPage() {
               Working Product Demonstration
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              Try{" "}
-              <span className="text-[#7C3AED]">
-                VIKRAFT Live
-              </span>{" "}
-              — No Login Required.
+              {customClinic ? (
+                <>
+                  Live Demo for{" "}
+                  <span className="text-[#7C3AED]">{customClinic}</span>
+                </>
+              ) : (
+                <>
+                  Try <span className="text-[#7C3AED]">VIKRAFT Live</span> — No Login Required.
+                </>
+              )}
             </h1>
             <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
               Test the complete clinic workflow right here: add a walk-in patient, assign a token,
@@ -57,7 +74,12 @@ export default function DemoPage() {
         </div>
 
         <div className="relative z-10">
-          <InteractiveDemoWorkspace />
+          <InteractiveDemoWorkspace
+            initialClinicName={params.clinic}
+            initialDoctorName={params.doctor}
+            initialCity={params.city}
+            initialSpecialty={params.specialty}
+          />
         </div>
 
         {/* Guided Trial Banner */}

@@ -7,12 +7,15 @@ import {
   ArrowRight,
   Bot,
   CalendarCheck,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Copy,
   MessageCircle,
   Printer,
   Receipt,
   Send,
+  Share2,
   Sparkles,
   Stethoscope,
   UserPlus,
@@ -35,11 +38,12 @@ interface QueueItem {
   paymentMode: "UPI" | "Cash" | "Card";
 }
 
-const DOCTORS = [
-  { name: "Dr. Rohan Sharma", specialty: "General Physician", fee: 500 },
-  { name: "Dr. Priya Nair", specialty: "Pediatrician", fee: 600 },
-  { name: "Dr. Kabir Mehta", specialty: "Dental Surgeon", fee: 450 },
-];
+export interface InteractiveDemoProps {
+  initialClinicName?: string;
+  initialDoctorName?: string;
+  initialCity?: string;
+  initialSpecialty?: string;
+}
 
 const RX_TEMPLATES: { label: string; items: string[] }[] = [
   {
@@ -114,16 +118,44 @@ const INITIAL_QUEUE: QueueItem[] = [
   },
 ];
 
-export function InteractiveDemoWorkspace() {
+export function InteractiveDemoWorkspace({
+  initialClinicName,
+  initialDoctorName,
+  initialCity,
+  initialSpecialty,
+}: InteractiveDemoProps) {
+  const clinicName = initialClinicName?.trim() || "Aarogya Care Polyclinic";
+  const primaryDoctor = initialDoctorName?.trim() || "Dr. Rohan Sharma";
+  const clinicCity = initialCity?.trim() || "42, MG Road, Indiranagar, Bengaluru";
+  const primarySpecialty = initialSpecialty?.trim() || "General Physician";
+
+  const doctorsList = [
+    { name: primaryDoctor, specialty: primarySpecialty, fee: 500 },
+    ...(primaryDoctor !== "Dr. Priya Nair"
+      ? [{ name: "Dr. Priya Nair", specialty: "Specialist Consultant", fee: 600 }]
+      : []),
+  ];
+
   const [activeTab, setActiveTab] = useState<DemoTab>("queue");
-  const [queue, setQueue] = useState<QueueItem[]>(INITIAL_QUEUE);
+  const [queue, setQueue] = useState<QueueItem[]>(() =>
+    INITIAL_QUEUE.map((item, idx) =>
+      idx === 0 || idx === 2 ? { ...item, doctor: primaryDoctor } : item
+    )
+  );
   const [selectedId, setSelectedId] = useState<string>("q1");
 
   const [walkName, setWalkName] = useState("");
   const [walkPhone, setWalkPhone] = useState("");
-  const [walkDoctor, setWalkDoctor] = useState(DOCTORS[0].name);
+  const [walkDoctor, setWalkDoctor] = useState(primaryDoctor);
   const [walkReason, setWalkReason] = useState("");
   const [walkNotice, setWalkNotice] = useState<string | null>(null);
+
+  // Shareable personalized link builder
+  const [showShareBuilder, setShowShareBuilder] = useState(false);
+  const [shareClinic, setShareClinic] = useState(clinicName);
+  const [shareDoctor, setShareDoctor] = useState(primaryDoctor);
+  const [shareCity, setShareCity] = useState(clinicCity);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [waInput, setWaInput] = useState("");
   const [waMessages, setWaMessages] = useState<
@@ -131,7 +163,7 @@ export function InteractiveDemoWorkspace() {
   >([
     {
       sender: "ai",
-      text: "Hello! Welcome to Aarogya Care Polyclinic. How can I help you today? You can ask about doctor timings, fees, or book an appointment.",
+      text: `Hello! Welcome to ${clinicName}. How can I help you today? You can ask about ${primaryDoctor}'s timings, fees, or book an appointment.`,
       time: "10:02 AM",
     },
   ]);
@@ -141,7 +173,7 @@ export function InteractiveDemoWorkspace() {
   function handleAddWalkIn(e: React.FormEvent) {
     e.preventDefault();
     if (!walkName.trim()) return;
-    const docObj = DOCTORS.find((d) => d.name === walkDoctor) || DOCTORS[0];
+    const docObj = doctorsList.find((d) => d.name === walkDoctor) || doctorsList[0];
     const nextToken = queue.reduce((max, q) => Math.max(max, q.token), 0) + 1;
     const newItem: QueueItem = {
       id: `q-${Date.now()}`,
@@ -179,14 +211,14 @@ export function InteractiveDemoWorkspace() {
     const lower = text.toLowerCase();
 
     let reply =
-      "Sure! Dr. Rohan Sharma (General Physician) and Dr. Priya Nair (Pediatrician) are available today from 9:30 AM to 8:00 PM. Would you like me to book a slot for you? Please share your name and preferred time.";
+      `Sure! ${primaryDoctor} (${primarySpecialty}) is available today from 9:30 AM to 8:00 PM at ${clinicName}. Would you like me to book a slot? Please share your name and preferred time.`;
 
     if (lower.includes("fee") || lower.includes("kitni") || lower.includes("charge")) {
       reply =
-        "Consultation fee is ₹500 for Dr. Rohan Sharma (General Physician) and ₹600 for Dr. Priya Nair (Pediatrician). Shall I book an appointment for you?";
+        `Consultation fee at ${clinicName} is ₹500 for ${primaryDoctor}. Shall I book an appointment for you?`;
     } else if (lower.includes("timing") || lower.includes("open") || lower.includes("kab")) {
       reply =
-        "Our clinic is open Mon–Sat: 9:30 AM – 8:00 PM, and Sunday: 10:00 AM – 1:30 PM. Today's 11:15 AM and 11:45 AM slots are open!";
+        `${clinicName} is open Mon–Sat: 9:30 AM – 8:00 PM, and Sunday: 10:00 AM – 1:30 PM. Today's 11:15 AM and 11:45 AM slots are open!`;
     } else if (
       lower.includes("book") ||
       lower.includes("kal") ||
@@ -195,10 +227,10 @@ export function InteractiveDemoWorkspace() {
       lower.includes("milna")
     ) {
       reply =
-        "Great! I have 11:15 AM available with Dr. Rohan Sharma. Shall I confirm your booking for 11:15 AM? Just reply with your full name to get your Token #.";
+        `Great! I have 11:15 AM available with ${primaryDoctor}. Shall I confirm your booking for 11:15 AM? Just reply with your full name to get your Token #.`;
     } else if (lower.includes("confirm") || lower.includes("haan") || lower.includes("yes")) {
       reply =
-        "Confirmed! Your appointment with Dr. Rohan Sharma is booked for 11:15 AM (Token #14). Please arrive 10 mins early at 42, MG Road, Indiranagar.";
+        `Confirmed! Your appointment with ${primaryDoctor} at ${clinicName} is booked for 11:15 AM (Token #14). Please arrive 10 mins early at ${clinicCity}.`;
     }
 
     setWaMessages((prev) => [
@@ -216,6 +248,25 @@ export function InteractiveDemoWorkspace() {
     { id: "whatsapp", label: "4. WhatsApp AI Demo", icon: Bot },
   ];
 
+  function buildShareUrl() {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://vikraft.clinic";
+    const params = new URLSearchParams();
+    if (shareClinic.trim()) params.set("clinic", shareClinic.trim());
+    if (shareDoctor.trim()) params.set("doctor", shareDoctor.trim());
+    if (shareCity.trim()) params.set("city", shareCity.trim());
+    return `${origin}/demo?${params.toString()}`;
+  }
+
+  function handleCopyShareUrl() {
+    const url = buildShareUrl();
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    }
+  }
+
   return (
     <div className="overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] shadow-2xl shadow-black/40">
       {/* Top Simulated App Bar */}
@@ -226,18 +277,86 @@ export function InteractiveDemoWorkspace() {
           </div>
           <div>
             <div className="text-xs font-extrabold tracking-tight">
-              Aarogya Care Polyclinic — Interactive Live Sandbox
+              {clinicName} — Interactive Live Sandbox
             </div>
             <div className="text-[10px] text-[#9CA3AF]">
               Try clicking tabs, adding a walk-in token, applying 1-click Rx, or chatting with WhatsApp AI
             </div>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FF7A3D]">
-          <Sparkles className="h-3 w-3" />
-          Interactive Demo
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowShareBuilder((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-violet-200 transition hover:bg-[#7C3AED]/30"
+          >
+            <Share2 className="h-3 w-3" />
+            Create Custom Demo Link
+          </button>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#FF7A3D]">
+            <Sparkles className="h-3 w-3" />
+            Interactive Demo
+          </span>
+        </div>
       </div>
+
+      {/* Personalized Shareable Demo Link Builder */}
+      {showShareBuilder && (
+        <div className="border-b border-[#2A2D3A] bg-[#171821] px-5 py-4">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-extrabold text-white">
+              Generate a Personalized Demo Link for Any Doctor
+            </div>
+            <span className="text-[11px] text-[#9CA3AF]">
+              Doctor opens link → sees their own Clinic Name, Letterhead &amp; AI Receptionist!
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <input
+              type="text"
+              value={shareClinic}
+              onChange={(e) => setShareClinic(e.target.value)}
+              placeholder="Clinic Name (e.g. Verma ENT Clinic)"
+              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
+            />
+            <input
+              type="text"
+              value={shareDoctor}
+              onChange={(e) => setShareDoctor(e.target.value)}
+              placeholder="Doctor Name (e.g. Dr. Amit Verma)"
+              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
+            />
+            <input
+              type="text"
+              value={shareCity}
+              onChange={(e) => setShareCity(e.target.value)}
+              placeholder="Address / City (e.g. Raipur)"
+              className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyShareUrl}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedLink ? "Link Copied!" : "Copy Personalized Link"}
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Namaste ${shareDoctor || "Doctor"}, aapke ${shareClinic || "clinic"} ke liye VIKRAFT clinic software ka live demo ready kiya hai. Yahan dekhein: ${buildShareUrl()}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF7A3D] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Share on WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Tab Switcher */}
       <div className="flex flex-wrap gap-2 border-b border-[#2A2D3A] bg-[#0B0C12]/60 px-4 py-3">
@@ -322,7 +441,7 @@ export function InteractiveDemoWorkspace() {
                   onChange={(e) => setWalkDoctor(e.target.value)}
                   className="w-full rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs text-white outline-none focus:border-[#7C3AED]"
                 >
-                  {DOCTORS.map((d) => (
+                  {doctorsList.map((d) => (
                     <option key={d.name} value={d.name}>
                       {d.name} ({d.specialty} · ₹{d.fee})
                     </option>
@@ -571,10 +690,10 @@ export function InteractiveDemoWorkspace() {
               <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
                 <div>
                   <div className="font-display text-lg font-bold text-slate-900">
-                    Aarogya Care Polyclinic
+                    {clinicName}
                   </div>
                   <div className="text-[11px] text-slate-600">
-                    42, MG Road, Indiranagar, Bengaluru · +91 98110 44221
+                    {clinicCity} · +91 98110 44221
                   </div>
                 </div>
                 <div className="text-right text-[11px]">
@@ -659,7 +778,7 @@ export function InteractiveDemoWorkspace() {
               <div className="space-y-2 pt-2">
                 {[
                   "Clinic timing kya hai?",
-                  "Dr. Sharma ki fees kitni hai?",
+                  `${primaryDoctor} ki fees kitni hai?`,
                   "Kal subah 11 baje appointment book karna hai",
                   "Haan confirm kar dijiye",
                 ].map((prompt) => (
@@ -681,7 +800,7 @@ export function InteractiveDemoWorkspace() {
                   <Bot className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold">Aarogya Care AI Receptionist</div>
+                  <div className="text-xs font-bold">{clinicName} AI Receptionist</div>
                   <div className="text-[10px] text-emerald-200">Online · Official WhatsApp Bot</div>
                 </div>
               </div>
