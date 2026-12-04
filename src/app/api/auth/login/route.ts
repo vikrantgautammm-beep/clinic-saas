@@ -5,6 +5,7 @@ import {
   signSessionToken,
   verifyPassword,
 } from "@/lib/auth";
+import { ensureDemoShowcaseClinic } from "@/lib/demo-showcase-seed";
 
 export async function POST(request: Request) {
   try {
@@ -16,8 +17,13 @@ export async function POST(request: Request) {
       );
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (normalizedEmail === "demo@vikraft.in" || normalizedEmail === "staff.demo@vikraft.in") {
+      await ensureDemoShowcaseClinic();
+    }
+
     const user = await prisma.user.findUnique({
-      where: { email: String(email).trim().toLowerCase() },
+      where: { email: normalizedEmail },
       include: {
         clinic: { select: { id: true, slug: true, name: true } },
       },
