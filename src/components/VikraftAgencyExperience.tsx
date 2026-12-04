@@ -292,13 +292,18 @@ export function AgencyShowcaseFrame() {
               Live Product
             </span>
           </div>
-          <div className="overflow-hidden bg-[#0B0C12]">
-            <img
-              key={current.id}
-              src={current.image}
-              alt={current.label}
-              className="h-auto w-full object-cover object-top transition duration-500 group-hover:scale-[1.01]"
-            />
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B0C12]">
+            {TABS.map((t) => (
+              <img
+                key={t.id}
+                src={t.image}
+                alt={t.label}
+                loading="eager"
+                className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 group-hover:scale-[1.01] ${
+                  active === t.id ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </div>
