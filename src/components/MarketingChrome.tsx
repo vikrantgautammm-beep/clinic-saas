@@ -8,9 +8,6 @@ import {
   KeyRound,
   MessageCircle,
   Phone,
-  PlayCircle,
-  ShieldCheck,
-  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
@@ -30,30 +27,13 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
       sub: "Practice Management & WhatsApp AI",
       icon: Stethoscope,
     },
-    {
-      href: "/features",
-      title: "Features & Screenshots",
-      sub: "Real screens of OPD, Rx & Billing",
-      icon: Sparkles,
-    },
-    {
-      href: "/demo",
-      title: "Interactive Live Demo",
-      sub: "Try the clinic sandbox in browser",
-      icon: PlayCircle,
-    },
-    {
-      href: "/security",
-      title: "Security & Privacy",
-      sub: "Data isolation, roles & backups",
-      icon: ShieldCheck,
-    },
-    {
-      href: "/login",
-      title: "Clinic Portal Sign In",
-      sub: "For existing doctors & staff",
-      icon: KeyRound,
-    },
+  ];
+
+  const clinicSubNav: { id: ActiveNav; href: string; label: string }[] = [
+    { id: "clinic", href: "/clinic", label: "Overview" },
+    { id: "features", href: "/features", label: "Features & Screenshots" },
+    { id: "demo", href: "/demo", label: "Live Demo" },
+    { id: "security", href: "/security", label: "Security & Privacy" },
   ];
 
   return (
@@ -149,6 +129,9 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
                         </Link>
                       );
                     })}
+                    <div className="mt-1 border-t border-[#2A2D3A] px-3 py-2 text-[11px] font-medium text-[#9CA3AF]">
+                      More industry products coming soon
+                    </div>
                   </div>
                 </div>
               )}
@@ -187,6 +170,32 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
             )}
           </nav>
         </div>
+
+        {/* Clinic Product Sub-Nav (shown only inside VIKRAFT Clinic Suite pages) */}
+        {isClinicContext && (
+          <div className="border-t border-[#2A2D3A]/80 bg-[#0B0C12]/90 px-4 py-2 sm:px-8">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#FF7A3D]">
+                VIKRAFT Clinic Suite
+              </span>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-bold sm:gap-6">
+                {clinicSubNav.map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={sub.href}
+                    className={`transition ${
+                      active === sub.id
+                        ? "text-white underline decoration-[#7C3AED] decoration-2 underline-offset-4"
+                        : "text-[#9CA3AF] hover:text-white"
+                    }`}
+                  >
+                    {sub.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
     </>
   );
