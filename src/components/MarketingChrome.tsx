@@ -1,23 +1,65 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, KeyRound, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  KeyRound,
+  MessageCircle,
+  Phone,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+} from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
 type ActiveNav = "home" | "clinic" | "features" | "demo" | "security";
 
 export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
-  const navLinks: { id: ActiveNav; href: string; label: string }[] = [
-    { id: "home", href: "/", label: "Agency" },
-    { id: "clinic", href: "/clinic", label: "Clinic Suite" },
-    { id: "features", href: "/features", label: "Features" },
-    { id: "demo", href: "/demo", label: "Live Demo" },
-    { id: "security", href: "/security", label: "Security" },
+  const [productsOpen, setProductsOpen] = useState(false);
+
+  const isClinicContext =
+    active === "clinic" || active === "features" || active === "demo" || active === "security";
+
+  const productItems = [
+    {
+      href: "/clinic",
+      title: "VIKRAFT Clinic Suite",
+      sub: "Practice Management & WhatsApp AI",
+      icon: Stethoscope,
+    },
+    {
+      href: "/features",
+      title: "Features & Screenshots",
+      sub: "Real screens of OPD, Rx & Billing",
+      icon: Sparkles,
+    },
+    {
+      href: "/demo",
+      title: "Interactive Live Demo",
+      sub: "Try the clinic sandbox in browser",
+      icon: PlayCircle,
+    },
+    {
+      href: "/security",
+      title: "Security & Privacy",
+      sub: "Data isolation, roles & backups",
+      icon: ShieldCheck,
+    },
+    {
+      href: "/login",
+      title: "Clinic Portal Sign In",
+      sub: "For existing doctors & staff",
+      icon: KeyRound,
+    },
   ];
 
   return (
     <>
       {/* Top Contact Strip */}
-      <div className="border-b border-[#2A2D3A] bg-[#0B0C12] px-4 py-2.5 text-center text-sm text-white">
+      <div className="border-b border-[#2A2D3A] bg-[#0B0C12] px-4 py-2 text-center text-xs text-white sm:text-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span className="font-medium text-[#9CA3AF]">
             Custom Software, Websites &amp; AI Automation:
@@ -30,10 +72,10 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
             +91 88189 80001
           </a>
           <a
-            href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20VIKRAFT%20software%20%26%20website%20for%20my%20clinic"
+            href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-200 transition hover:bg-[#7C3AED]/30"
+            className="inline-flex items-center gap-1 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-2.5 py-0.5 text-xs font-bold text-violet-200 transition hover:bg-[#7C3AED]/30"
           >
             <MessageCircle className="h-3 w-3 text-[#FF7A3D]" />
             WhatsApp Now
@@ -52,47 +94,98 @@ export function MarketingHeader({ active = "home" }: { active?: ActiveNav }) {
             />
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-5">
-            {navLinks.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`hidden text-sm font-semibold transition sm:inline ${
-                  active === item.id
+          <nav className="flex items-center gap-3 sm:gap-6">
+            <Link
+              href="/#services"
+              className={`hidden text-sm font-semibold transition sm:inline ${
+                active === "home"
+                  ? "text-white"
+                  : "text-[#9CA3AF] hover:text-white"
+              }`}
+            >
+              Services
+            </Link>
+
+            {/* Products Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setProductsOpen(true)}
+              onMouseLeave={() => setProductsOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setProductsOpen((v) => !v)}
+                className={`inline-flex items-center gap-1 text-sm font-semibold transition ${
+                  isClinicContext
                     ? "text-white underline decoration-[#7C3AED] decoration-2 underline-offset-8"
                     : "text-[#9CA3AF] hover:text-white"
                 }`}
               >
-                {item.label}
-              </Link>
-            ))}
-            <VikraftThemeToggle />
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Clinic Sign In
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </nav>
-        </div>
+                <span>Products</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition ${productsOpen ? "rotate-180" : ""}`}
+                />
+              </button>
 
-        {/* Mobile sub-nav */}
-        <div className="flex items-center justify-center gap-5 border-t border-[#2A2D3A]/80 bg-[#0B0C12] px-4 py-2.5 text-xs font-semibold sm:hidden">
-          {navLinks.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={
-                active === item.id
-                  ? "text-white underline decoration-[#7C3AED] underline-offset-4"
-                  : "text-[#9CA3AF]"
-              }
+              {productsOpen && (
+                <div className="absolute right-0 top-full z-50 pt-3 sm:left-0 sm:right-auto">
+                  <div className="w-72 rounded-2xl border border-[#2A2D3A] bg-[#171821] p-2 shadow-2xl shadow-black/50">
+                    {productItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setProductsOpen(false)}
+                          className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#0B0C12]"
+                        >
+                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
+                            <Icon className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-bold text-white">{item.title}</div>
+                            <div className="text-xs text-[#9CA3AF]">{item.sub}</div>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <a
+              href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden text-sm font-semibold text-[#9CA3AF] transition hover:text-white sm:inline"
             >
-              {item.label}
-            </Link>
-          ))}
+              Contact
+            </a>
+
+            <VikraftThemeToggle />
+
+            {isClinicContext ? (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
+              >
+                <KeyRound className="h-3.5 w-3.5" />
+                Clinic Sign In
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <a
+                href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
+              >
+                Start a Project
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </nav>
         </div>
       </header>
     </>
@@ -107,6 +200,9 @@ export function MarketingFooter() {
           <Link href="/" className="flex items-center gap-2">
             <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-5 w-auto sm:h-6" />
           </Link>
+          <Link href="/#services" className="font-medium hover:text-white">
+            Services
+          </Link>
           <Link href="/clinic" className="font-medium hover:text-white">
             Clinic Suite
           </Link>
@@ -117,14 +213,11 @@ export function MarketingFooter() {
             Live Demo
           </Link>
           <Link href="/security" className="font-medium hover:text-white">
-            Security &amp; Privacy
-          </Link>
-          <Link href="/login" className="font-medium hover:text-white">
-            Clinic Sign In
+            Security
           </Link>
         </div>
         <span>
-          For your own software &amp; website:{" "}
+          Talk to VIKRAFT:{" "}
           <a
             href="tel:+918818980001"
             className="font-mono font-bold text-[#FF7A3D] hover:underline"
