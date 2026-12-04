@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bot, Code2, Globe } from "lucide-react";
+import { Bot, CheckCircle2, Code2, Cpu, Globe, MessageCircle } from "lucide-react";
 
 const TABS = [
   {
@@ -29,6 +29,172 @@ const TABS = [
     url: "vikraft.in/appointments",
   },
 ];
+
+export function AgencyMorphingWord() {
+  const words = ["Your Business", "Your Clinic", "Your SaaS", "Your AI Agent"];
+  const [wordIdx, setWordIdx] = useState(0);
+  const [charCount, setCharCount] = useState(words[0].length);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentWord = words[wordIdx];
+
+    if (!deleting && charCount === currentWord.length) {
+      const pause = setTimeout(() => setDeleting(true), 1700);
+      return () => clearTimeout(pause);
+    }
+
+    if (deleting && charCount === 0) {
+      setDeleting(false);
+      setWordIdx((i) => (i + 1) % words.length);
+      return;
+    }
+
+    const speed = deleting ? 42 : 72;
+    const timer = setTimeout(() => {
+      setCharCount((c) => c + (deleting ? -1 : 1));
+    }, speed);
+    return () => clearTimeout(timer);
+  }, [charCount, deleting, wordIdx]);
+
+  const text = words[wordIdx].slice(0, charCount);
+
+  return (
+    <span className="inline-flex items-baseline text-[#7C3AED]">
+      <span>{text}</span>
+      <span
+        aria-hidden="true"
+        className="ml-1 inline-block h-[0.85em] w-[3px] animate-pulse rounded-full bg-[#FF7A3D]"
+      />
+    </span>
+  );
+}
+
+export function AgencySignalBeamWorkflow() {
+  const [activeNode, setActiveNode] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveNode((n) => (n + 1) % 3);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, []);
+
+  const nodes = [
+    {
+      icon: MessageCircle,
+      badge: "01 · Input",
+      title: "Patient / Client Message",
+      desc: "WhatsApp, web inquiry, or walk-in arrives in English or Hinglish.",
+    },
+    {
+      icon: Cpu,
+      badge: "02 · VIKRAFT AI Core",
+      title: "Instant Intent & Slot Check",
+      desc: "AI understands context, verifies live calendar, and collects missing details.",
+    },
+    {
+      icon: CheckCircle2,
+      badge: "03 · Live Execution",
+      title: "Booked + A4 Bill + 15m Alert",
+      desc: "Saved to Cloud & Windows .exe with automated 15-min WhatsApp alerts.",
+    },
+  ];
+
+  return (
+    <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 sm:p-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
+            Live Signal Workflow
+          </span>
+          <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+            How VIKRAFT Connects Everything in Real Time
+          </h2>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-1 text-xs font-bold text-violet-200">
+          <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+          &lt; 1.2s End-to-End Sync
+        </span>
+      </div>
+
+      {/* Desktop Animated SVG Signal Beams + 3 Nodes */}
+      <div className="relative">
+        <svg
+          viewBox="0 0 1000 60"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute left-0 right-0 top-12 hidden h-12 w-full md:block"
+        >
+          <defs>
+            <linearGradient id="beamGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#7C3AED" />
+              <stop offset="100%" stopColor="#FF7A3D" />
+            </linearGradient>
+          </defs>
+          {/* Base dim track */}
+          <path d="M 180 30 L 820 30" stroke="#2A2D3A" strokeWidth="2.5" strokeLinecap="round" />
+          {/* Animated glowing pulse beams */}
+          <path
+            d="M 180 30 L 820 30"
+            stroke="url(#beamGrad1)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            className="vikraft-beam-line"
+          />
+          <path
+            d="M 180 30 L 820 30"
+            stroke="#FF7A3D"
+            strokeWidth="3"
+            strokeLinecap="round"
+            className="vikraft-beam-line-delay"
+          />
+        </svg>
+
+        <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {nodes.map((n, idx) => {
+            const Icon = n.icon;
+            const isLit = activeNode === idx;
+            return (
+              <div
+                key={n.title}
+                onMouseEnter={() => setActiveNode(idx)}
+                className={`rounded-2xl border p-6 transition duration-300 ${
+                  isLit
+                    ? "border-[#7C3AED] bg-[#0B0C12] shadow-xl shadow-[#7C3AED]/15 -translate-y-1"
+                    : "border-[#2A2D3A] bg-[#0B0C12]/80 hover:border-[#7C3AED]/50"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl border transition duration-300 ${
+                      isLit
+                        ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-lg shadow-[#7C3AED]/30"
+                        : "border-[#2A2D3A] bg-[#171821] text-violet-300"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                      isLit
+                        ? "border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 text-[#FF7A3D]"
+                        : "border border-[#2A2D3A] bg-[#171821] text-[#9CA3AF]"
+                    }`}
+                  >
+                    {n.badge}
+                  </span>
+                </div>
+                <h3 className="font-display mt-4 text-lg font-semibold text-white">{n.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#9CA3AF]">{n.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function AgencyHeroSpotlight({ children }: { children: React.ReactNode }) {
   const [pos, setPos] = useState<{ x: number; y: number; active: boolean }>({

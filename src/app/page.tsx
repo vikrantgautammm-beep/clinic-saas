@@ -6,7 +6,9 @@ import { BrandBackdrop } from "@/components/BrandBackdrop";
 import {
   AgencyHeroSpotlight,
   AgencyMarqueeStrip,
+  AgencyMorphingWord,
   AgencyShowcaseFrame,
+  AgencySignalBeamWorkflow,
   AgencySpotlightServices,
 } from "@/components/VikraftAgencyExperience";
 
@@ -37,8 +39,9 @@ export default function VikraftAgencyHomePage() {
               </div>
 
               <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-white sm:text-6xl">
-                Build, Manage &amp;{" "}
-                <span className="text-[#7C3AED]">Grow Your Business</span>.
+                Build, Manage &amp; Grow{" "}
+                <br className="hidden sm:inline" />
+                <AgencyMorphingWord />.
               </h1>
 
               <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
@@ -88,6 +91,10 @@ export default function VikraftAgencyHomePage() {
         </div>
 
         <AgencySpotlightServices />
+
+        <div className="mt-14">
+          <AgencySignalBeamWorkflow />
+        </div>
       </section>
 
       {/* Flagship Product Highlight */}
