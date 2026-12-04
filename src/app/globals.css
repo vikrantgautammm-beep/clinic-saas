@@ -162,7 +162,7 @@
 
 /* --- VIKRAFT Brand Kit Light Mode (Public Website & Login Only) --- */
 .vikraft-public-shell {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
@@ -172,18 +172,30 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\] {
   color: #0b0c12 !important;
 }
 
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/90,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/85,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/80,
-html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/60 {
-  background-color: rgba(248, 247, 252, 0.9) !important;
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/60,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#0B0C12\]\/50 {
+  background-color: rgba(248, 247, 252, 0.94) !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .hover\:bg-\[\#0B0C12\]:hover,
+html[data-vikraft-theme="light"] .vikraft-public-shell .hover\:bg-\[\#0B0C12\]\/50:hover {
+  background-color: #f1effa !important;
 }
 
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\],
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/95,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/85,
-html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/50 {
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/50,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#171821\]\/40 {
   background-color: #ffffff !important;
   box-shadow: 0 8px 28px -12px rgba(11, 12, 18, 0.08);
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .hover\:bg-\[\#171821\]:hover {
+  background-color: #f3f1fb !important;
 }
 
 html[data-vikraft-theme="light"] .vikraft-public-shell .border-\[\#2A2D3A\],
@@ -192,20 +204,29 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .divide-\[\#2A2D3A\] > :n
   border-color: #e2e0ec !important;
 }
 
-html[data-vikraft-theme="light"] .vikraft-public-shell .text-white:not(.bg-\[\#7C3AED\]):not(.bg-\[\#FF7A3D\]):not(.bg-\[\#075e54\]) {
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-white:not(.bg-\[\#7C3AED\]):not(.bg-\[\#FF7A3D\]):not(.bg-\[\#075e54\]):not(.from-\[\#7C3AED\]) {
+  color: #0b0c12 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .hover\:text-white:hover {
   color: #0b0c12 !important;
 }
 
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#7C3AED\],
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#7C3AED\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#7C3AED\]:hover,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\],
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\]:hover,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\],
-html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\] * {
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .from-\[\#7C3AED\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .from-\[\#7C3AED\] * {
   color: #ffffff !important;
 }
 
-html[data-vikraft-theme="light"] .vikraft-public-shell .text-\[\#9CA3AF\] {
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-\[\#9CA3AF\],
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-slate-400 {
   color: #4b5563 !important;
 }
 
@@ -220,6 +241,20 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .text-violet-300 {
 
 html[data-vikraft-theme="light"] .vikraft-public-shell .text-orange-200 {
   color: #c2410c !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-emerald-200,
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .shadow-black\/60,
+html[data-vikraft-theme="light"] .vikraft-public-shell .shadow-black\/50 {
+  --tw-shadow-color: rgba(11, 12, 18, 0.14) !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-public-shell .vikraft-backdrop {
+  opacity: 0.42 !important;
 }
 
 html[data-vikraft-theme="light"] .vikraft-public-shell .vikraft-logo-img {

@@ -208,7 +208,7 @@ export function MarketingHeader({
           <div className="flex items-center gap-2 sm:hidden">
             <Link
               href="/login"
-              className="inline-flex items-center gap-1 rounded-xl border border-[#2A2D3A] bg-[#171821] px-2.5 py-2 text-xs font-bold text-white"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#2A2D3A] bg-[#171821] px-2.5 text-xs font-bold text-white"
             >
               <KeyRound className="h-3.5 w-3.5 text-[#FF7A3D]" />
               Sign In

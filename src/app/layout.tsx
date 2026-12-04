@@ -24,7 +24,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('vikraft_theme');if(t==='light'||t==='dark'){document.documentElement.dataset.vikraftTheme=t;}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[#f5f8fc] font-sans text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950">
         {children}
       </body>

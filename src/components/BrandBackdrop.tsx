@@ -2,7 +2,7 @@ import React from "react";
 
 export function BrandBackdrop({ variant = "hero" }: { variant?: "hero" | "cta" }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+    <div className="vikraft-backdrop pointer-events-none absolute inset-0 overflow-hidden select-none">
       {/* Atmospheric Violet & Orange glows with smooth live drift */}
       <div
         className={`vikraft-float-slow absolute rounded-full blur-[110px] ${

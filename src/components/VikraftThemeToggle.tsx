@@ -42,7 +42,7 @@ export function VikraftThemeToggle() {
       onClick={toggle}
       aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
       title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2 text-xs font-bold text-[#9CA3AF] transition hover:border-[#7C3AED] hover:text-white"
+      className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-2.5 text-xs font-bold text-[#9CA3AF] transition hover:border-[#7C3AED] hover:text-white sm:px-3"
     >
       {theme === "dark" ? (
         <>
