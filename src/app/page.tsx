@@ -5,99 +5,69 @@ import {
   Bot,
   CheckCircle2,
   Code2,
+  Cpu,
   Globe,
   Layers,
   MessageCircle,
   Monitor,
   Phone,
   PlayCircle,
-  ShieldCheck,
   Sparkles,
   Stethoscope,
+  Zap,
 } from "lucide-react";
 import { MarketingFooter, MarketingHeader } from "@/components/MarketingChrome";
 import { BrandBackdrop } from "@/components/BrandBackdrop";
+import {
+  AgencyFlagshipProductShowcase,
+  AgencyHeroConsole,
+  AgencyProjectScopeBuilder,
+} from "@/components/VikraftAgencyExperience";
 
 export const metadata = {
   title: "VIKRAFT | Software Studio, Websites & AI Automation",
   description:
-    "VIKRAFT builds custom business software, modern websites, Windows desktop apps, and 24/7 WhatsApp AI automation — home of VIKRAFT Clinic Suite.",
+    "VIKRAFT is a developer-led software studio building custom SaaS portals, modern websites, Windows desktop apps, and 24/7 WhatsApp AI automation — home of VIKRAFT Clinic Suite.",
 };
 
 export default function VikraftAgencyHomePage() {
-  const services = [
-    {
-      icon: Code2,
-      title: "Custom SaaS & Business Portals",
-      desc: "Multi-tenant cloud dashboards, role-based staff access, automated billing, and real-time analytics tailored to your workflow.",
-    },
-    {
-      icon: Globe,
-      title: "Modern Branded Websites",
-      desc: "Fast, mobile-first Next.js websites with custom brand identity, Dark/Light themes, and conversion-focused interactive tools.",
-    },
-    {
-      icon: Bot,
-      title: "24/7 WhatsApp AI Agents",
-      desc: "Intelligent Hinglish & English AI receptionists that answer queries, check live availability, book slots, and send alerts automatically.",
-    },
-    {
-      icon: Monitor,
-      title: "Windows Desktop Apps (.exe)",
-      desc: "Lightweight installable Windows software synced live with your cloud portal and mobile devices — zero local server needed.",
-    },
-    {
-      icon: Layers,
-      title: "Brand Identity & UI Systems",
-      desc: "Cohesive logos, color systems, typography, and intuitive interfaces designed so your team and customers love using them.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Cloud Hosting & Maintenance",
-      desc: "Automated daily database backups, SSL security, zero-downtime updates, and dedicated WhatsApp & phone support.",
-    },
-  ];
-
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
       <MarketingHeader active="home" />
 
-      {/* Agency Hero */}
+      {/* Developer-Grade Agency Hero */}
       <section className="relative overflow-hidden border-b border-[#2A2D3A] py-16 sm:py-24">
         <BrandBackdrop variant="hero" />
 
         <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+          <div className="space-y-6 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
                 <Sparkles className="h-3.5 w-3.5 text-[#FF7A3D]" />
-                Software Studio · Websites · AI Automation
+                Developer-Led Software &amp; AI Studio
               </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1.5 text-xs font-extrabold text-[#FF7A3D]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#FF7A3D]">
                 vikraft.in
               </div>
             </div>
 
-            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[56px] leading-[1.08]">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[56px] leading-[1.06]">
               Build, Manage &amp;{" "}
               <span className="text-[#7C3AED]">Grow Your Business</span>.
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
-              VIKRAFT is a modern technology brand building custom software, high-converting
-              websites, Windows desktop apps, and 24/7 WhatsApp AI tools that help businesses
-              operate faster and grow effortlessly.
+            <p className="max-w-xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
+              We engineer high-speed SaaS portals, modern brand websites, Windows desktop apps, and
+              24/7 Hinglish WhatsApp AI agents — built to ship fast and scale cleanly.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20build%20custom%20software%20%2F%20website%20with%20VIKRAFT"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#scope-builder"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition hover:bg-[#6D28D9]"
               >
-                <MessageCircle className="h-4 w-4" />
-                Start a Project
+                <Zap className="h-4 w-4" />
+                Scope Your Project
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
@@ -116,211 +86,168 @@ export default function VikraftAgencyHomePage() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap gap-5 pt-2 text-sm font-semibold text-[#9CA3AF]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
-                Custom SaaS &amp; Portals
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#FF7A3D]" />
-                Hinglish WhatsApp AI
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
-                Web + Windows (.exe)
-              </span>
+            {/* Proof Metrics Strip */}
+            <div className="grid grid-cols-3 gap-3 pt-2">
+              {[
+                { val: "7–14 Days", label: "MVP Launch" },
+                { val: "Web + .exe", label: "Multi-Platform" },
+                { val: "24/7 AI", label: "Hinglish + English" },
+              ].map((m) => (
+                <div
+                  key={m.label}
+                  className="rounded-2xl border border-[#2A2D3A] bg-[#171821]/85 px-3.5 py-3"
+                >
+                  <div className="font-mono text-sm font-extrabold text-white sm:text-base">
+                    {m.val}
+                  </div>
+                  <div className="text-xs font-medium text-[#9CA3AF]">{m.label}</div>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Right Studio & Flagship Product Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821]/95 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-[#2A2D3A] pb-4">
-                <div>
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#FF7A3D]">
-                    Flagship Product
-                  </div>
-                  <div className="font-display mt-0.5 text-xl font-semibold text-white">
-                    VIKRAFT Clinic Suite
-                  </div>
-                </div>
-                <span className="rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-xs font-bold text-violet-200">
-                  Live SaaS
-                </span>
-              </div>
-
-              <div className="mt-4 overflow-hidden rounded-2xl border border-[#2A2D3A] bg-[#0B0C12]">
-                <img
-                  src="/screenshots/overview.png"
-                  alt="VIKRAFT Clinic Suite Overview"
-                  className="h-auto w-full object-cover object-top"
-                />
-              </div>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#9CA3AF]">
-                Complete practice management for Doctors, Dentists, Vets &amp; Polyclinics —
-                30-sec walk-ins, 1-page A4 Bill + Rx, Windows `.exe`, and 24/7 WhatsApp AI.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                <Link
-                  href="/clinic"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9]"
-                >
-                  Open Clinic Suite
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/features"
-                  className="inline-flex items-center justify-center rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-4 py-2.5 text-sm font-bold text-white hover:border-[#7C3AED]/50"
-                >
-                  Screenshots
-                </Link>
-              </div>
-            </div>
+          {/* Interactive Developer Studio Console */}
+          <div className="lg:col-span-6">
+            <AgencyHeroConsole />
           </div>
         </div>
       </section>
 
-      {/* Agency Services */}
+      {/* Bento Grid Engineering Capabilities */}
       <section id="services" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
-        <div className="mb-10 max-w-2xl space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
-            What VIKRAFT Builds
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
+              Engineering Capabilities
+            </span>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Built Like a Product Company. Shipped Like an Agency.
+            </h2>
+          </div>
+          <span className="rounded-full border border-[#2A2D3A] bg-[#171821] px-4 py-1.5 font-mono text-xs font-bold text-[#9CA3AF]">
+            Next.js · TypeScript · PostgreSQL · Electron · AI
           </span>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            End-to-End Software, Websites &amp; AI Systems
-          </h2>
-          <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
-            Whether you need a custom business portal, a high-converting website, or an automated
-            WhatsApp AI system — we design, build, and host everything under one roof.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:-translate-y-0.5 hover:border-[#7C3AED]/60"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="font-display mt-4 text-xl font-semibold text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{item.desc}</p>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Bento Wide Card 1: WhatsApp AI */}
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60 sm:p-7 lg:col-span-7">
+            <div className="flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
+                <Bot className="h-5 w-5" />
               </div>
-            );
-          })}
+              <span className="rounded-full border border-[#FF7A3D]/35 bg-[#FF7A3D]/15 px-3 py-1 text-xs font-extrabold text-[#FF7A3D]">
+                Most Requested
+              </span>
+            </div>
+            <h3 className="font-display mt-4 text-2xl font-semibold text-white">
+              24/7 WhatsApp AI Agents &amp; Workflow Automation
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+              We connect Meta WhatsApp Cloud API with Groq / Gemini / OpenAI so your business
+              replies naturally in English &amp; Hinglish, checks live slots, books/cancels
+              appointments, collects customer data, and triggers automated reminders.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs">
+              {["1. Incoming Msg", "→", "2. AI Intent + DB Check", "→", "3. Auto-Book & Alert"].map(
+                (step, i) =>
+                  step === "→" ? (
+                    <span key={i} className="text-[#FF7A3D] font-bold">
+                      →
+                    </span>
+                  ) : (
+                    <span
+                      key={step}
+                      className="rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-1.5 font-semibold text-white"
+                    >
+                      {step}
+                    </span>
+                  )
+              )}
+            </div>
+          </div>
+
+          {/* Bento Card 2: Full-Stack SaaS */}
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60 sm:p-7 lg:col-span-5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
+              <Code2 className="h-5 w-5" />
+            </div>
+            <h3 className="font-display mt-4 text-2xl font-semibold text-white">
+              Multi-Tenant SaaS &amp; Portals
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+              Role-separated dashboards (Admin, Manager, Staff, Client), GST/UPI invoicing, A4 PDF
+              printing, and isolated PostgreSQL databases.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[11px]">
+              {["Next.js 15", "Prisma", "Supabase", "RBAC Auth"].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-lg border border-[#2A2D3A] bg-[#0B0C12] px-2.5 py-1 text-violet-200"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Bento Card 3: Brand Websites */}
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60 lg:col-span-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#FF7A3D]/30 bg-[#FF7A3D]/15 text-[#FF7A3D]">
+              <Globe className="h-5 w-5" />
+            </div>
+            <h3 className="font-display mt-4 text-xl font-semibold text-white">
+              Conversion Websites
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+              Custom brand identity, Dark/Light mode, interactive ROI calculators, and personalized
+              outreach demo links.
+            </p>
+          </div>
+
+          {/* Bento Card 4: Windows Desktop */}
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60 lg:col-span-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 text-violet-300">
+              <Monitor className="h-5 w-5" />
+            </div>
+            <h3 className="font-display mt-4 text-xl font-semibold text-white">
+              Windows Desktop (.exe)
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+              Installable `.exe` software for counters &amp; offices — synced live with cloud and
+              mobile every few seconds.
+            </p>
+          </div>
+
+          {/* Bento Card 5: Brand & Cloud */}
+          <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 transition hover:border-[#7C3AED]/60 lg:col-span-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#FF7A3D]/30 bg-[#FF7A3D]/15 text-[#FF7A3D]">
+              <Layers className="h-5 w-5" />
+            </div>
+            <h3 className="font-display mt-4 text-xl font-semibold text-white">
+              UI Systems &amp; Hosting
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+              Clean typography, SSL security, daily cloud backups, and zero-downtime GitHub-to-Vercel
+              pipelines.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Flagship Product Spotlight */}
+      {/* Flagship Product Interactive Switcher */}
       <section className="border-y border-[#2A2D3A] bg-[#171821]/50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 sm:p-10 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#FF7A3D]">
-                <Stethoscope className="h-3.5 w-3.5" />
-                Product #01 · Ready To Deploy
-              </span>
-              <h2 className="font-display text-3xl font-semibold text-white">
-                VIKRAFT Clinic Suite
-              </h2>
-              <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
-                Our dedicated SaaS + Windows Desktop software built specifically for Indian Doctors,
-                Dentists, Vets, and Polyclinics — with 7-Day Free Trial.
-              </p>
-              <ul className="space-y-2.5 text-sm text-slate-200">
-                {[
-                  "30-Sec Quick Walk-In & Automatic OPD Token Queue",
-                  "Vitals, Clinical Notes & 1-Click Specialty Rx Templates",
-                  "1-Page Combined A4 Bill + Rx Printing",
-                  "24/7 Hinglish WhatsApp AI + 15-Min Patient Alerts",
-                ].map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  href="/clinic"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-3 text-sm font-bold text-white hover:bg-[#6D28D9]"
-                >
-                  Explore Clinic Suite
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-5 py-3 text-sm font-bold text-white hover:border-[#7C3AED]/50"
-                >
-                  Try Interactive Demo
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-[#2A2D3A] bg-[#0B0C12] shadow-2xl">
-                <img
-                  src="/screenshots/whatsapp-ai.png"
-                  alt="VIKRAFT Clinic Suite WhatsApp AI Studio"
-                  className="h-auto w-full object-cover object-top"
-                />
-              </div>
-            </div>
-          </div>
+          <AgencyFlagshipProductShowcase />
         </div>
       </section>
 
-      {/* How We Work */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
-        <div className="mb-10 text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
-            Simple &amp; Fast Delivery
-          </span>
-          <h2 className="font-display mt-1 text-3xl font-semibold text-white sm:text-4xl">
-            From Idea to Live Launch in 3 Steps
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {[
-            {
-              step: "01",
-              title: "Discovery & Quick Scope",
-              desc: "Tell us your business workflow or product idea on WhatsApp or call — we map out screens and features in 15 minutes.",
-            },
-            {
-              step: "02",
-              title: "Custom Build & AI Integration",
-              desc: "We build your branded web portal, website, Windows app, and WhatsApp AI with clean modern UI.",
-            },
-            {
-              step: "03",
-              title: "Launch & Ongoing Support",
-              desc: "We deploy on fast cloud servers with daily backups, custom domain, and direct WhatsApp support.",
-            },
-          ].map((s) => (
-            <div
-              key={s.step}
-              className="space-y-2 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6"
-            >
-              <span className="inline-block rounded-xl border border-[#7C3AED]/30 bg-[#7C3AED]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-violet-300">
-                STEP {s.step}
-              </span>
-              <h3 className="font-display text-xl font-semibold text-white">{s.title}</h3>
-              <p className="text-sm leading-relaxed text-[#9CA3AF]">{s.desc}</p>
-            </div>
-          ))}
-        </div>
+      {/* Interactive Project Scope Builder */}
+      <section id="scope-builder" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
+        <AgencyProjectScopeBuilder />
       </section>
 
-      {/* Agency Contact CTA */}
+      {/* Direct Contact Strip */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 shadow-2xl sm:p-10">
           <BrandBackdrop variant="cta" />
@@ -328,15 +255,16 @@ export default function VikraftAgencyHomePage() {
           <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
-                <Sparkles className="h-3.5 w-3.5" />
-                Work With VIKRAFT
+                <Cpu className="h-3.5 w-3.5" />
+                Direct Engineering Desk
               </span>
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                Need Custom Software, a Website, or Clinic SaaS?
+                Talk Directly With the Developer Building Your Product
               </h2>
               <p className="text-base leading-relaxed text-[#9CA3AF]">
-                Talk directly with our team on call or WhatsApp. Get a working prototype or start
-                your 7-day free trial of VIKRAFT Clinic Suite today.
+                No middlemen, no slow agency layers — call or WhatsApp{" "}
+                <strong className="text-white">+91 88189 80001</strong> to discuss your software,
+                website, or clinic trial.
               </p>
             </div>
 
@@ -361,6 +289,7 @@ export default function VikraftAgencyHomePage() {
                 href="/clinic"
                 className="inline-flex items-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-5 py-3.5 text-sm font-bold text-white transition hover:border-[#7C3AED]/50"
               >
+                <CheckCircle2 className="h-4 w-4 text-[#7C3AED]" />
                 Clinic Suite
               </Link>
             </div>
