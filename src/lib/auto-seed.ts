@@ -18,11 +18,11 @@ export async function ensureDatabaseSeeded(): Promise<void> {
     if (existing > 0) return;
 
     await prisma.user.upsert({
-      where: { email: "admin@clinicflow.ai" },
+      where: { email: "admin@vikraft.com" },
       update: {},
       create: {
-        email: "admin@clinicflow.ai",
-        passwordHash: hashPassword("admin123"),
+        email: "admin@vikraft.com",
+        passwordHash: hashPassword("vg1234vg"),
         name: "Founder (Agency Admin)",
         role: "AGENCY_ADMIN",
       },

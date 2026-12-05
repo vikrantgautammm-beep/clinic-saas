@@ -26,8 +26,8 @@ async function main() {
   // 0. Agency Super-Admin Account
   await prisma.user.create({
     data: {
-      email: "admin@clinicflow.ai",
-      passwordHash: hashPassword("admin123"),
+      email: "admin@vikraft.com",
+      passwordHash: hashPassword("vg1234vg"),
       name: "Founder (Agency Admin)",
       role: "AGENCY_ADMIN",
     },

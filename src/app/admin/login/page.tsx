@@ -87,7 +87,7 @@ export default function AdminLoginPage() {
                 spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@clinicflow.ai"
+                placeholder="admin@vikraft.com"
                 className="glass-input w-full rounded-2xl py-2.5 pl-10 pr-3.5 text-sm"
               />
             </div>
