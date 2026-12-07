@@ -2,37 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-export function ScrollProgressBar() {
-  const [pct, setPct] = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      if (max <= 0) {
-        setPct(0);
-        return;
-      }
-      setPct(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
-    >
-      <div
-        className="h-full origin-left bg-gradient-to-r from-[#7C3AED] via-[#A855F7] to-[#FF7A3D] transition-[width] duration-75"
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
-}
-
 export function ScrollReveal({
   children,
   variant = "up",
@@ -58,7 +27,7 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
     );
 
     observer.observe(el);
@@ -67,21 +36,21 @@ export function ScrollReveal({
 
   const hiddenTransform =
     variant === "zoom"
-      ? "translate-y-8 scale-[0.96]"
+      ? "translate-y-10 scale-[0.93]"
       : variant === "left"
-        ? "-translate-x-8"
+        ? "-translate-x-10 scale-[0.97]"
         : variant === "right"
-          ? "translate-x-8"
-          : "translate-y-9";
+          ? "translate-x-10 scale-[0.97]"
+          : "translate-y-12 scale-[0.97]";
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+      className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
         visible
-          ? "opacity-100 translate-x-0 translate-y-0 scale-100 blur-0"
-          : `opacity-0 ${hiddenTransform} blur-[3px]`
+          ? "opacity-100 translate-x-0 translate-y-0 scale-100"
+          : `opacity-0 ${hiddenTransform}`
       } ${className}`}
     >
       {children}
@@ -95,7 +64,7 @@ export function ScrollPerspectiveFrame({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState(1); // 1 = tilted, 0 = flat facing user
+  const [tilt, setTilt] = useState(1);
 
   useEffect(() => {
     const update = () => {
@@ -103,8 +72,7 @@ export function ScrollPerspectiveFrame({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      // Smoothly unfold from tilted (at bottom of viewport) to flat (at center/top)
-      const progress = Math.min(1, Math.max(0, (vh * 0.9 - rect.top) / (vh * 0.45)));
+      const progress = Math.min(1, Math.max(0, (vh * 0.92 - rect.top) / (vh * 0.45)));
       setTilt(1 - progress);
     };
     update();
@@ -116,8 +84,8 @@ export function ScrollPerspectiveFrame({
     };
   }, []);
 
-  const rotateX = (tilt * 9).toFixed(2);
-  const scale = (1 - tilt * 0.045).toFixed(4);
+  const rotateX = (tilt * 10).toFixed(2);
+  const scale = (1 - tilt * 0.05).toFixed(4);
 
   return (
     <div ref={ref} style={{ perspective: "1400px" }}>

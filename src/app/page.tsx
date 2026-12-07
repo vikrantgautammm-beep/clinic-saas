@@ -19,7 +19,7 @@ import {
   VikraftFaqSection,
   VikraftProcessSection,
 } from "@/components/VikraftProcessAndFaq";
-import { ScrollProgressBar, ScrollReveal } from "@/components/VikraftScrollMotion";
+import { ScrollReveal } from "@/components/VikraftScrollMotion";
 import { getSiteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,6 @@ export default async function VikraftAgencyHomePage() {
 
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
-      <ScrollProgressBar />
       <VikraftIntroSplash />
       <MarketingHeader active="home" site={site} />
 
