@@ -109,11 +109,22 @@ export async function POST(request: Request) {
       where: { clinicId: resolution.clinicId },
     });
 
+    const isPureClinicSelection =
+      resolution.matchedBy === "MESSAGE_CLINIC" &&
+      (/^(?:(?:option|clinic|number|no\.?)\s*)?[1-8](?:st|nd|rd|th)?(?:\s*(?:wala|wale|clinic|option))?$/i.test(
+        messageBody.trim()
+      ) ||
+        /^(?:book\s+)?[@a-z0-9-]+$/i.test(messageBody.trim()));
+
+    const aiMessageBody = isPureClinicSelection
+      ? `Hi, I selected ${resolution.clinicName}. Please greet me warmly for ${resolution.clinicName} and ask how you can help (appointment slot, doctor fee, or timings).`
+      : messageBody;
+
     const result = await processIncomingWhatsAppMessage({
       clinicId: resolution.clinicId,
       contactPhone,
       contactName,
-      messageBody,
+      messageBody: aiMessageBody,
     });
 
     const accessToken =
