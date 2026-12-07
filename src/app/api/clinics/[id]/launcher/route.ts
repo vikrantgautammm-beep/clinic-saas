@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireClinicAccess } from "@/lib/auth";
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const auth = await requireClinicAccess(id);
+  if (auth.error) return auth.error;
   const clinic = await prisma.clinic.findFirst({
     where: { OR: [{ id }, { slug: id }] },
     select: { name: true, slug: true },

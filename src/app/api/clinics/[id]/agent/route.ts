@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireClinicAccess } from "@/lib/auth";
 
 export async function PATCH(
   request: Request,
@@ -7,6 +8,11 @@ export async function PATCH(
 ) {
   try {
     const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId, {
+      allowRoles: ["AGENCY_ADMIN", "CLINIC_ADMIN", "DOCTOR"],
+    });
+    if (auth.error) return auth.error;
+
     const body = await request.json();
 
     const allowed = [

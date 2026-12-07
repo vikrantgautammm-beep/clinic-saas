@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAvailableSlotsForDate } from "@/lib/slots";
+import { requireClinicAccess } from "@/lib/auth";
 
 export async function GET(
   request: Request,
@@ -7,6 +8,8 @@ export async function GET(
 ) {
   try {
     const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
     const { searchParams } = new URL(request.url);
     const dateStr =
       searchParams.get("date") || new Date().toISOString().slice(0, 10);

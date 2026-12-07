@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateInvoiceNumber } from "@/lib/utils";
+import { requireClinicAccess } from "@/lib/auth";
 
 interface InvoiceItem {
   name: string;
@@ -15,6 +16,9 @@ export async function POST(
 ) {
   try {
     const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
 
     if (!body.patientId || !Array.isArray(body.items) || body.items.length === 0) {
@@ -73,11 +77,26 @@ export async function POST(
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     if (!body.id) {
       return NextResponse.json({ error: "Invoice id required" }, { status: 400 });
+    }
+
+    const existing = await prisma.invoice.findFirst({
+      where: { id: body.id, clinicId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
     const data: Record<string, unknown> = {};
@@ -101,14 +120,26 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const invoiceId = searchParams.get("invoiceId");
     if (!invoiceId) {
       return NextResponse.json({ error: "invoiceId required" }, { status: 400 });
     }
-    await prisma.invoice.delete({ where: { id: invoiceId } });
+    const deleted = await prisma.invoice.deleteMany({
+      where: { id: invoiceId, clinicId },
+    });
+    if (deleted.count === 0) {
+      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/clinics/[id]/invoices error:", error);

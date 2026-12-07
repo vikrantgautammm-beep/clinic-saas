@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireAgencyAdmin, requireClinicAccess } from "@/lib/auth";
 
 export async function GET(
   _request: Request,
@@ -7,6 +8,8 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
+    const auth = await requireClinicAccess(id);
+    if (auth.error) return auth.error;
     const clinic = await prisma.clinic.findUnique({
       where: { id },
       include: {
@@ -46,6 +49,11 @@ export async function GET(
       return NextResponse.json({ error: "Clinic not found" }, { status: 404 });
     }
 
+    if (auth.session.role === "RECEPTIONIST" && clinic.agentConfig) {
+      clinic.agentConfig.whatsappAccessToken = "";
+      clinic.agentConfig.geminiApiKey = "";
+    }
+
     return NextResponse.json({ clinic });
   } catch (error) {
     console.error("GET /api/clinics/[id] error:", error);
@@ -59,10 +67,15 @@ export async function PATCH(
 ) {
   try {
     const { id } = await context.params;
+    const auth = await requireClinicAccess(id, {
+      allowRoles: ["AGENCY_ADMIN", "CLINIC_ADMIN", "DOCTOR"],
+    });
+    if (auth.error) return auth.error;
+
     const body = await request.json();
 
     const allowedFields: Record<string, unknown> = {};
-    const keys = [
+    const clinicEditableKeys = [
       "name",
       "practiceType",
       "tagline",
@@ -73,11 +86,13 @@ export async function PATCH(
       "currency",
       "taxRate",
       "brandColor",
-      "monthlyFee",
       "workingHoursJson",
-      "setupStatus",
-      "planTier",
     ];
+    const agencyOnlyKeys = ["monthlyFee", "setupStatus", "planTier"];
+    const keys =
+      auth.session.role === "AGENCY_ADMIN"
+        ? [...clinicEditableKeys, ...agencyOnlyKeys]
+        : clinicEditableKeys;
     for (const k of keys) {
       if (body[k] !== undefined) allowedFields[k] = body[k];
     }
@@ -99,6 +114,9 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireAgencyAdmin();
+    if (auth.error) return auth.error;
+
     const { id } = await context.params;
     await prisma.clinic.delete({ where: { id } });
     return NextResponse.json({ ok: true });

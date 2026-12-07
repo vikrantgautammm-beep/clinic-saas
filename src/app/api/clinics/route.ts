@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPracticeTemplate } from "@/lib/practice-templates";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, requireAgencyAdmin } from "@/lib/auth";
 
 const BRAND_COLORS: Record<string, string> = {
   GENERAL_CLINIC: "#0f766e",
@@ -13,6 +13,9 @@ const BRAND_COLORS: Record<string, string> = {
 
 export async function GET() {
   try {
+    const auth = await requireAgencyAdmin();
+    if (auth.error) return auth.error;
+
     const clinics = await prisma.clinic.findMany({
       orderBy: { createdAt: "asc" },
       include: {
@@ -40,6 +43,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAgencyAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const {
       name,

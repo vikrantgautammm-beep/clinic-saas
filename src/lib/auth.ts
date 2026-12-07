@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const SESSION_COOKIE_NAME = "clinicflow_session";
@@ -102,4 +103,63 @@ export async function getCurrentSession() {
     clinic: user.clinic,
     doctor: user.doctor,
   };
+}
+
+export async function requireAgencyAdmin() {
+  const session = await getCurrentSession();
+  if (!session) {
+    return {
+      session: null,
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    };
+  }
+  if (session.role !== "AGENCY_ADMIN") {
+    return {
+      session: null,
+      error: NextResponse.json(
+        { error: "Forbidden: Agency Admin access required" },
+        { status: 403 }
+      ),
+    };
+  }
+  return { session, error: null };
+}
+
+export async function requireClinicAccess(
+  clinicIdOrSlug: string,
+  opts?: { allowRoles?: string[] }
+) {
+  const session = await getCurrentSession();
+  if (!session) {
+    return {
+      session: null,
+      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    };
+  }
+
+  if (session.role !== "AGENCY_ADMIN") {
+    const matchesId = session.clinicId === clinicIdOrSlug;
+    const matchesSlug = session.clinic?.slug === clinicIdOrSlug;
+    if (!matchesId && !matchesSlug) {
+      return {
+        session: null,
+        error: NextResponse.json(
+          { error: "Forbidden: Cross-clinic access denied" },
+          { status: 403 }
+        ),
+      };
+    }
+  }
+
+  if (opts?.allowRoles && !opts.allowRoles.includes(session.role)) {
+    return {
+      session: null,
+      error: NextResponse.json(
+        { error: "Forbidden: Insufficient role permissions" },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { session, error: null };
 }

@@ -25,6 +25,7 @@ export async function generateMetadata({
     title: `${clinic.name} — Practice Portal`,
     description: clinic.tagline || `${clinic.name} Operations & AI Reception`,
     manifest: `/api/clinics/${slug}/manifest`,
+    robots: { index: false, follow: false },
   };
 }
 
@@ -88,6 +89,10 @@ export default async function ClinicPortalPage({
   }
 
   const serializedClinic = JSON.parse(JSON.stringify(clinic)) as ClinicDetail;
+  if (session.role === "RECEPTIONIST" && serializedClinic.agentConfig) {
+    serializedClinic.agentConfig.whatsappAccessToken = "";
+    serializedClinic.agentConfig.geminiApiKey = "";
+  }
 
   return (
     <ClinicPortalShell initialClinic={serializedClinic} currentUser={session} />

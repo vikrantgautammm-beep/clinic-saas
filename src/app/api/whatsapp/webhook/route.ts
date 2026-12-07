@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { processIncomingWhatsAppMessage } from "@/lib/whatsapp-ai";
@@ -19,7 +20,22 @@ export async function GET(request: Request) {
 // Meta WhatsApp Cloud API incoming message handler (1 dedicated number per clinic)
 export async function POST(request: Request) {
   try {
-    const payload = await request.json();
+    const rawBody = await request.text();
+    const appSecret = process.env.WHATSAPP_APP_SECRET?.trim();
+    if (appSecret) {
+      const sigHeader = request.headers.get("x-hub-signature-256") || "";
+      const expected =
+        "sha256=" +
+        crypto.createHmac("sha256", appSecret).update(rawBody, "utf8").digest("hex");
+      const valid =
+        sigHeader.length === expected.length &&
+        crypto.timingSafeEqual(Buffer.from(sigHeader), Buffer.from(expected));
+      if (!valid) {
+        return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
+      }
+    }
+
+    const payload = JSON.parse(rawBody);
     const entry = payload?.entry?.[0];
     const change = entry?.changes?.[0]?.value ?? payload?.value;
     const rawPhoneNumberId = change?.metadata?.phone_number_id;

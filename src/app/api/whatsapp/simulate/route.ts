@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { processIncomingWhatsAppMessage } from "@/lib/whatsapp-ai";
+import { getCurrentSession, requireClinicAccess } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
@@ -13,6 +14,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
 
     const result = await processIncomingWhatsAppMessage({
       clinicId,
@@ -42,11 +46,33 @@ export async function POST(request: Request) {
 // Human staff reply or status toggle on an active WhatsApp thread
 export async function PATCH(request: Request) {
   try {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
     const { threadId, staffReply, status } = body;
 
     if (!threadId) {
       return NextResponse.json({ error: "threadId is required" }, { status: 400 });
+    }
+
+    const existingThread = await prisma.whatsAppThread.findUnique({
+      where: { id: threadId },
+      select: { clinicId: true },
+    });
+    if (!existingThread) {
+      return NextResponse.json({ error: "Thread not found" }, { status: 404 });
+    }
+    if (
+      session.role !== "AGENCY_ADMIN" &&
+      session.clinicId !== existingThread.clinicId
+    ) {
+      return NextResponse.json(
+        { error: "Forbidden: Cross-clinic access denied" },
+        { status: 403 }
+      );
     }
 
     if (staffReply && typeof staffReply === "string" && staffReply.trim()) {

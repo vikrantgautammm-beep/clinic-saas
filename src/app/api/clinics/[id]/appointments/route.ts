@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isSlotAvailable } from "@/lib/slots";
+import { requireClinicAccess } from "@/lib/auth";
 
 export async function POST(
   request: Request,
@@ -8,6 +9,9 @@ export async function POST(
 ) {
   try {
     const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
 
     if (!body.patientId || !body.scheduledAt) {
@@ -68,11 +72,26 @@ export async function POST(
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     if (!body.id) {
       return NextResponse.json({ error: "Appointment id required" }, { status: 400 });
+    }
+
+    const existing = await prisma.appointment.findFirst({
+      where: { id: body.id, clinicId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
     }
 
     const data: Record<string, unknown> = {};
@@ -109,14 +128,26 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id: clinicId } = await context.params;
+    const auth = await requireClinicAccess(clinicId);
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const appointmentId = searchParams.get("appointmentId");
     if (!appointmentId) {
       return NextResponse.json({ error: "appointmentId required" }, { status: 400 });
     }
-    await prisma.appointment.delete({ where: { id: appointmentId } });
+    const deleted = await prisma.appointment.deleteMany({
+      where: { id: appointmentId, clinicId },
+    });
+    if (deleted.count === 0) {
+      return NextResponse.json({ error: "Appointment not found" }, { status: 404 });
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("DELETE /api/clinics/[id]/appointments error:", error);
