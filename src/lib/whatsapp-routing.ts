@@ -104,9 +104,33 @@ export async function resolveClinicForIncomingMessage(params: {
     }
   }
 
-  // 3. Recent WhatsAppThread memory by last 10 phone digits
+  // 2c. Detect explicit "other clinic / switch clinic / clinic list" intent before falling back to old thread
+  const switchClinicPatterns = [
+    "dusre clinic",
+    "doosre clinic",
+    "dusra clinic",
+    "doosra clinic",
+    "alag clinic",
+    "other clinic",
+    "another clinic",
+    "different clinic",
+    "change clinic",
+    "switch clinic",
+    "clinic list",
+    "clinics list",
+    "all clinics",
+    "sabhi clinic",
+    "konsa clinic",
+    "kaunsa clinic",
+    "kaunse clinic",
+  ];
+  const wantsClinicDirectory = switchClinicPatterns.some((p) =>
+    bodyLower.includes(p)
+  );
+
+  // 3. Recent WhatsAppThread memory by last 10 phone digits (skip if user asked for another clinic)
   const tail10 = normalizePhoneDigits(params.contactPhone);
-  if (tail10.length >= 10) {
+  if (!wantsClinicDirectory && tail10.length >= 10) {
     const recentThread = await prisma.whatsAppThread.findFirst({
       where: {
         contactPhone: { endsWith: tail10 },
