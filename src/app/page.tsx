@@ -19,6 +19,7 @@ import {
   VikraftFaqSection,
   VikraftProcessSection,
 } from "@/components/VikraftProcessAndFaq";
+import { VikraftFounderSection } from "@/components/VikraftFounderSection";
 import { ScrollReveal } from "@/components/VikraftScrollMotion";
 import { getSiteConfig } from "@/lib/site-config";
 
@@ -192,9 +193,12 @@ export default async function VikraftAgencyHomePage() {
         <AgencyPricingSection packages={site.agencyPackages} whatsappDigits={site.whatsappDigits} />
       </ScrollReveal>
 
-      {/* 4-Step Process & Interactive FAQ */}
+      {/* 4-Step Process, Founder Section & Interactive FAQ */}
       <ScrollReveal variant="up">
         <VikraftProcessSection />
+      </ScrollReveal>
+      <ScrollReveal variant="up">
+        <VikraftFounderSection whatsappDigits={site.whatsappDigits} />
       </ScrollReveal>
       <ScrollReveal variant="up">
         <VikraftFaqSection />
