@@ -36,18 +36,19 @@ export async function resolveClinicForIncomingMessage(params: {
   const envPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || "";
   const incomingPhoneId = params.phoneNumberId?.trim() || "";
 
-  // 1. Dedicated Pro Clinic Phone Number ID (only if different from shared central bot ID)
+  // 1. Dedicated Pro Clinic Phone Number ID (only if different from shared central bot ID AND unique to 1 clinic)
   if (incomingPhoneId && incomingPhoneId !== envPhoneId) {
-    const dedicated = await prisma.whatsAppAgentConfig.findFirst({
+    const dedicatedMatches = await prisma.whatsAppAgentConfig.findMany({
       where: { phoneNumberId: incomingPhoneId },
       include: { clinic: { select: { id: true, name: true, slug: true } } },
+      take: 2,
     });
-    if (dedicated?.clinic) {
+    if (dedicatedMatches.length === 1 && dedicatedMatches[0]?.clinic) {
       return {
         matched: true,
-        clinicId: dedicated.clinic.id,
-        clinicName: dedicated.clinic.name,
-        clinicSlug: dedicated.clinic.slug,
+        clinicId: dedicatedMatches[0].clinic.id,
+        clinicName: dedicatedMatches[0].clinic.name,
+        clinicSlug: dedicatedMatches[0].clinic.slug,
         matchedBy: "DEDICATED_PHONE_ID",
       };
     }
@@ -140,4 +141,102 @@ export async function resolveClinicForIncomingMessage(params: {
     matched: false,
     directoryReply,
   };
+}
+
+export interface SharedWhatsAppCredentials {
+  whatsappNumber: string;
+  phoneNumberId: string;
+  whatsappAccessToken: string;
+  geminiApiKey: string;
+  providerMode: string;
+  sourceClinicName?: string;
+}
+
+/**
+ * Reads the master WhatsApp & AI credentials from Dhwani clinic first (or any configured clinic / env fallback).
+ */
+export async function getSharedMasterWhatsAppConfig(): Promise<SharedWhatsAppCredentials | null> {
+  const configs = await prisma.whatsAppAgentConfig.findMany({
+    include: { clinic: { select: { name: true, slug: true } } },
+  });
+
+  // Prefer Dhwani clinic if it has credentials filled
+  const dhwani = configs.find(
+    (c) =>
+      (c.clinic.slug.toLowerCase().includes("dhwani") ||
+        c.clinic.name.toLowerCase().includes("dhwani")) &&
+      (c.phoneNumberId.trim() || c.whatsappAccessToken.trim() || c.geminiApiKey.trim())
+  );
+
+  // Otherwise pick the first clinic that has Meta Cloud API credentials filled
+  const fallbackClinic = configs.find(
+    (c) => c.phoneNumberId.trim() && c.whatsappAccessToken.trim()
+  );
+
+  const source = dhwani || fallbackClinic;
+
+  const phoneNumberId =
+    source?.phoneNumberId.trim() || process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || "";
+  const whatsappAccessToken =
+    source?.whatsappAccessToken.trim() || process.env.WHATSAPP_ACCESS_TOKEN?.trim() || "";
+  const geminiApiKey =
+    source?.geminiApiKey.trim() || process.env.GEMINI_API_KEY?.trim() || "";
+  const whatsappNumber =
+    source?.whatsappNumber.trim() || CENTRAL_BOT_DISPLAY;
+  const providerMode =
+    phoneNumberId && whatsappAccessToken
+      ? "META_CLOUD_API"
+      : source?.providerMode || "SIMULATOR";
+
+  if (!phoneNumberId && !whatsappAccessToken && !geminiApiKey) {
+    return null;
+  }
+
+  return {
+    whatsappNumber,
+    phoneNumberId,
+    whatsappAccessToken,
+    geminiApiKey,
+    providerMode,
+    sourceClinicName: source?.clinic.name,
+  };
+}
+
+/**
+ * Auto-fills WhatsApp Number, Meta Phone Number ID, Cloud API Token & Gemini AI Key
+ * from the master (Dhwani) config into all other clinics.
+ */
+export async function syncSharedWhatsAppConfigToAllClinics(opts?: {
+  onlyMissing?: boolean;
+}): Promise<{ updated: number; sourceClinicName?: string }> {
+  const master = await getSharedMasterWhatsAppConfig();
+  if (!master) return { updated: 0 };
+
+  const allConfigs = await prisma.whatsAppAgentConfig.findMany();
+  let updated = 0;
+
+  for (const cfg of allConfigs) {
+    const needsPhoneId = !cfg.phoneNumberId.trim() && Boolean(master.phoneNumberId);
+    const needsToken = !cfg.whatsappAccessToken.trim() && Boolean(master.whatsappAccessToken);
+    const needsGemini = !cfg.geminiApiKey.trim() && Boolean(master.geminiApiKey);
+    const needsMode = cfg.providerMode !== master.providerMode && master.providerMode === "META_CLOUD_API";
+
+    if (opts?.onlyMissing && !needsPhoneId && !needsToken && !needsGemini && !needsMode) {
+      continue;
+    }
+
+    await prisma.whatsAppAgentConfig.update({
+      where: { id: cfg.id },
+      data: {
+        whatsappNumber: master.whatsappNumber || cfg.whatsappNumber,
+        phoneNumberId: master.phoneNumberId || cfg.phoneNumberId,
+        whatsappAccessToken: master.whatsappAccessToken || cfg.whatsappAccessToken,
+        geminiApiKey: master.geminiApiKey || cfg.geminiApiKey,
+        providerMode: master.providerMode || cfg.providerMode,
+      },
+    });
+    updated++;
+  }
+
+  return { updated, sourceClinicName: master.sourceClinicName };
 }
