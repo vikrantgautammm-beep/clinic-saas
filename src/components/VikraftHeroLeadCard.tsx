@@ -36,7 +36,7 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
       {/* Main Free Report / Demo Card */}
       <form
         onSubmit={handleSubmit}
-        className="relative z-10 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 shadow-2xl shadow-black/50"
+        className="relative z-10 rounded-3xl border border-[#2A2D3A] bg-[#171821] p-5 sm:p-6 shadow-2xl shadow-black/50"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3 py-1 text-[11px] font-bold text-violet-200">
@@ -66,7 +66,7 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Dr. Rohan Sharma"
-              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
+              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2.5 text-sm sm:py-2 sm:text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           <div>
@@ -79,7 +79,7 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
               value={org}
               onChange={(e) => setOrg(e.target.value)}
               placeholder="e.g. Aarogya Care"
-              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
+              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2.5 text-sm sm:py-2 sm:text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           <div>
@@ -91,7 +91,7 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="e.g. Indiranagar, BLR"
-              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
+              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2.5 text-sm sm:py-2 sm:text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
           <div>
@@ -104,7 +104,7 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 10-digit number"
-              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
+              className="w-full rounded-xl border border-[#2A2D3A] bg-[#0B0C12] px-3 py-2.5 text-sm sm:py-2 sm:text-xs text-white placeholder-slate-500 focus:border-[#7C3AED] focus:outline-none"
             />
           </div>
         </div>

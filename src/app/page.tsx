@@ -48,11 +48,11 @@ export default async function VikraftAgencyHomePage() {
 
       {/* Interactive Hero with Split Lead Card + Live Auto-Cycling Showcase */}
       <AgencyHeroSpotlight>
-        <section className="relative overflow-hidden border-b border-[#2A2D3A] pb-20 pt-12 sm:pt-20">
+        <section className="relative overflow-hidden border-b border-[#2A2D3A] pb-14 pt-8 sm:pb-20 sm:pt-20">
           <BrandBackdrop variant="hero" />
 
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12">
               {/* Left Hero Copy */}
               <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
@@ -129,7 +129,7 @@ export default async function VikraftAgencyHomePage() {
       </ScrollReveal>
 
       {/* Interactive Spotlight 3-Pillar Services */}
-      <section id="services" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+      <section id="services" className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20">
         <ScrollReveal variant="up">
           <div className="mb-12 max-w-2xl space-y-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
@@ -153,7 +153,7 @@ export default async function VikraftAgencyHomePage() {
 
       {/* Flagship Product Highlight */}
       <ScrollReveal variant="up">
-        <section className="border-y border-[#2A2D3A] bg-[#171821]/40 py-20">
+        <section className="border-y border-[#2A2D3A] bg-[#171821]/40 py-14 sm:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#FF7A3D]">
@@ -206,7 +206,7 @@ export default async function VikraftAgencyHomePage() {
 
       {/* Clean Final CTA */}
       <ScrollReveal variant="zoom">
-        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20">
         <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 text-center shadow-2xl sm:p-14">
           <BrandBackdrop variant="cta" />
 

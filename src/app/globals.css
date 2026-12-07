@@ -261,6 +261,15 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .vikraft-logo-img {
   filter: brightness(0);
 }
 
+html[data-vikraft-theme="light"] .vikraft-intro-splash {
+  background-color: #f8f7fc !important;
+  color: #0b0c12 !important;
+}
+
+html[data-vikraft-theme="light"] .vikraft-intro-splash .vikraft-logo-img {
+  filter: brightness(0) drop-shadow(0 8px 24px rgba(124, 58, 237, 0.16));
+}
+
 /* --- VIKRAFT Live Motion & Effects --- */
 @keyframes vikraftFloat {
   0%, 100% {

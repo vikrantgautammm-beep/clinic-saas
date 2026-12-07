@@ -69,9 +69,9 @@ export function VikraftGoogleSearchSim() {
   }, [step]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
-      <div className="rounded-[32px] border border-[#2A2D3A] bg-[#171821] p-6 sm:p-10 lg:p-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-20">
+      <div className="rounded-3xl sm:rounded-[32px] border border-[#2A2D3A] bg-[#171821] p-5 sm:p-10 lg:p-12">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           {/* Left: Interactive 4-Step Journey */}
           <div className="space-y-6 lg:col-span-7">
             <div className="space-y-3">
@@ -135,7 +135,10 @@ export function VikraftGoogleSearchSim() {
             {/* Subtle Violet/Orange Ambient Glow Behind Phone */}
             <div className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-tr from-[#7C3AED]/30 via-transparent to-[#FF7A3D]/25 blur-3xl" />
 
-            <div className="relative mx-auto max-w-[320px] rounded-[44px] border-[5px] border-[#2A2D3A] bg-[#0B0C12] p-2.5 shadow-2xl shadow-black/70">
+            <div
+              className="relative mx-auto max-w-[290px] sm:max-w-[320px] rounded-[40px] sm:rounded-[44px] border-[5px] p-2.5 shadow-2xl shadow-black/70"
+              style={{ backgroundColor: "#11131C", borderColor: "#2A2D3A" }}
+            >
               {/* Crisp Bright Mobile Screen */}
               <div className="overflow-hidden rounded-[34px] bg-white text-slate-900">
                 {/* Phone Status / Dynamic Island */}

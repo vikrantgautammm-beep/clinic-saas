@@ -30,12 +30,12 @@ export function VikraftFounderSection({
   whatsappDigits: string;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
-      <div className="rounded-[32px] border border-[#2A2D3A] bg-[#171821] p-6 sm:p-10 lg:p-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <div className="rounded-3xl sm:rounded-[32px] border border-[#2A2D3A] bg-[#171821] p-5 sm:p-10 lg:p-12">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12">
           {/* Left: Framed Studio Portrait */}
           <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-[340px]">
+            <div className="relative mx-auto max-w-[280px] sm:max-w-[340px]">
               <div className="pointer-events-none absolute -inset-3 rounded-[36px] bg-gradient-to-tr from-[#7C3AED]/30 via-transparent to-[#FF7A3D]/25 blur-2xl" />
               <div className="relative overflow-hidden rounded-[28px] border border-[#2A2D3A] bg-[#0B0C12] p-2 shadow-2xl shadow-black/50">
                 <div className="relative overflow-hidden rounded-[22px]">

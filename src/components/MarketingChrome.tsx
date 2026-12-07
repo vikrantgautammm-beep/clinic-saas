@@ -364,10 +364,9 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title="Chat with VIKRAFT on WhatsApp"
-        className="fixed bottom-5 right-5 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/35 transition hover:scale-105 hover:bg-emerald-600"
-        style={{ width: "52px", height: "52px" }}
+        className="fixed bottom-4 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/35 transition hover:scale-105 hover:bg-emerald-600 sm:bottom-5 sm:right-5 sm:h-[52px] sm:w-[52px]"
       >
-        <MessageCircle className="h-6 w-6 fill-current" />
+        <MessageCircle className="h-5 w-5 fill-current sm:h-6 sm:w-6" />
       </a>
     </footer>
   );

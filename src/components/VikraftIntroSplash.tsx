@@ -20,7 +20,7 @@ export function VikraftIntroSplash() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0B0C12] transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`vikraft-intro-splash fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0B0C12] transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         phase === "zoom" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -47,7 +47,7 @@ export function VikraftIntroSplash() {
         <img
           src="/vikraft-logo.png"
           alt="VIKRAFT"
-          className="h-11 w-auto sm:h-16 drop-shadow-[0_0_28px_rgba(124,58,237,0.45)]"
+          className="vikraft-logo-img h-10 w-auto sm:h-16 drop-shadow-[0_0_28px_rgba(124,58,237,0.35)]"
           style={{
             animation: "vikraftLogoReveal 0.75s cubic-bezier(0.22,1,0.36,1) both",
           }}

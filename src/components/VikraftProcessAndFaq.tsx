@@ -55,7 +55,7 @@ const FAQS = [
 
 export function VikraftProcessSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 text-center space-y-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
           <Sparkles className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export function VikraftFaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-16 sm:px-8">
+    <section className="mx-auto max-w-4xl px-4 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 text-center space-y-2">
         <span className="text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">FAQ</span>
         <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
