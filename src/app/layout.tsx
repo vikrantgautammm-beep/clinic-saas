@@ -113,7 +113,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('vikraft_theme');if(t==='light'||t==='dark'){document.documentElement.dataset.vikraftTheme=t;}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('vikraft_theme');if(t==='light'||t==='dark'){document.documentElement.dataset.vikraftTheme=t;}if(sessionStorage.getItem('vikraft_intro_seen')==='1'){document.documentElement.dataset.vikraftIntroSeen='1';}}catch(e){}`,
           }}
         />
         <script

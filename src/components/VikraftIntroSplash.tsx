@@ -6,8 +6,21 @@ export function VikraftIntroSplash() {
   const [phase, setPhase] = useState<"hold" | "zoom" | "gone">("hold");
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem("vikraft_intro_seen") === "1") {
+        setPhase("gone");
+        return;
+      }
+      sessionStorage.setItem("vikraft_intro_seen", "1");
+    } catch {}
+
     const tZoom = setTimeout(() => setPhase("zoom"), 1250);
-    const tGone = setTimeout(() => setPhase("gone"), 2050);
+    const tGone = setTimeout(() => {
+      try {
+        document.documentElement.dataset.vikraftIntroSeen = "1";
+      } catch {}
+      setPhase("gone");
+    }, 2050);
 
     return () => {
       clearTimeout(tZoom);
@@ -26,12 +39,12 @@ export function VikraftIntroSplash() {
     >
       {/* Subtle Violet & Orange Ambient Aura */}
       <div
-        className={`pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#7C3AED]/20 blur-[130px] transition-transform duration-700 ease-out ${
+        className={`pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#7C3AED]/15 blur-[130px] transition-transform duration-700 ease-out ${
           phase === "zoom" ? "scale-150" : "scale-100"
         }`}
       />
       <div
-        className={`pointer-events-none absolute translate-x-20 translate-y-16 h-72 w-72 rounded-full bg-[#FF7A3D]/15 blur-[110px] transition-transform duration-700 ease-out ${
+        className={`pointer-events-none absolute translate-x-20 translate-y-16 h-72 w-72 rounded-full bg-[#FF7A3D]/12 blur-[110px] transition-transform duration-700 ease-out ${
           phase === "zoom" ? "scale-150" : "scale-100"
         }`}
       />
@@ -47,7 +60,7 @@ export function VikraftIntroSplash() {
         <img
           src="/vikraft-logo.png"
           alt="VIKRAFT"
-          className="vikraft-logo-img h-10 w-auto sm:h-16 drop-shadow-[0_0_28px_rgba(124,58,237,0.35)]"
+          className="vikraft-logo-img h-10 w-auto sm:h-16"
           style={{
             animation: "vikraftLogoReveal 0.75s cubic-bezier(0.22,1,0.36,1) both",
           }}
@@ -65,7 +78,7 @@ export function VikraftIntroSplash() {
             }}
           />
           <p
-            className="mt-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.34em] text-[#9CA3AF] sm:text-[11px]"
+            className="vikraft-intro-tagline mt-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.34em] text-[#9CA3AF] sm:text-[11px]"
             style={{
               animation: "vikraftLogoReveal 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both",
             }}
@@ -79,7 +92,7 @@ export function VikraftIntroSplash() {
       <button
         type="button"
         onClick={() => setPhase("zoom")}
-        className={`absolute bottom-7 right-7 z-20 font-mono text-[11px] font-medium text-[#9CA3AF] transition hover:text-white ${
+        className={`vikraft-intro-skip absolute bottom-7 right-7 z-20 font-mono text-[11px] font-medium text-[#9CA3AF] transition hover:text-white ${
           phase === "zoom" ? "opacity-0" : "opacity-100"
         }`}
       >
