@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { processIncomingWhatsAppMessage } from "@/lib/whatsapp-ai";
+import { resolveClinicForIncomingMessage } from "@/lib/whatsapp-routing";
 
 // Meta WhatsApp Cloud API webhook verification
 export async function GET(request: Request) {
@@ -48,32 +49,67 @@ export async function POST(request: Request) {
       return NextResponse.json({ status: "ignored_non_text", type: msg.type });
     }
 
-    const agentConfig = phoneNumberId
-      ? await prisma.whatsAppAgentConfig.findFirst({
-          where: { phoneNumberId },
-        })
-      : await prisma.whatsAppAgentConfig.findFirst();
+    const resolution = await resolveClinicForIncomingMessage({
+      messageBody,
+      contactPhone,
+      phoneNumberId,
+    });
 
-    if (!agentConfig) {
+    if (!resolution.matched) {
+      const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+      const outboundPhoneId =
+        phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+
+      let directorySendStatus: { ok: boolean; status: number; detail?: string } | null = null;
+      if (accessToken && outboundPhoneId) {
+        const metaRes = await fetch(
+          `https://graph.facebook.com/v21.0/${outboundPhoneId}/messages`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              messaging_product: "whatsapp",
+              to: contactPhone,
+              type: "text",
+              text: { body: resolution.directoryReply },
+            }),
+          }
+        );
+        directorySendStatus = metaRes.ok
+          ? { ok: true, status: metaRes.status }
+          : {
+              ok: false,
+              status: metaRes.status,
+              detail: await metaRes.text().catch(() => "Meta API error"),
+            };
+      }
+
       return NextResponse.json({
-        status: "no_clinic_matched",
-        receivedPhoneNumberId: phoneNumberId || null,
+        status: "clinic_directory_sent",
+        directorySendStatus,
       });
     }
 
+    const agentConfig = await prisma.whatsAppAgentConfig.findUnique({
+      where: { clinicId: resolution.clinicId },
+    });
+
     const result = await processIncomingWhatsAppMessage({
-      clinicId: agentConfig.clinicId,
+      clinicId: resolution.clinicId,
       contactPhone,
       contactName,
       messageBody,
     });
 
     const accessToken =
-      agentConfig.whatsappAccessToken?.trim() ||
+      agentConfig?.whatsappAccessToken?.trim() ||
       process.env.WHATSAPP_ACCESS_TOKEN?.trim();
     const outboundPhoneId =
       phoneNumberId ||
-      agentConfig.phoneNumberId?.trim() ||
+      agentConfig?.phoneNumberId?.trim() ||
       process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
 
     let metaSendStatus: { ok: boolean; status: number; detail?: string } | null = null;

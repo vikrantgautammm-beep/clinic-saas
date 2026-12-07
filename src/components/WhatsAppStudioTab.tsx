@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { ClinicDetail, WhatsAppThread } from "@/types/clinic";
 import { formatTime } from "@/lib/utils";
+import { CENTRAL_BOT_DISPLAY, getClinicBookingLink } from "@/lib/whatsapp-routing";
 
 interface WhatsAppStudioTabProps {
   clinic: ClinicDetail;
@@ -37,6 +38,7 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
     clinic.threads[0]?.id || "__NEW__"
   );
   const [configTab, setConfigTab] = useState<"behavior" | "faqs" | "api">("behavior");
+  const [copiedBookingLink, setCopiedBookingLink] = useState(false);
 
   const [simName, setSimName] = useState("Rahul Verma");
   const [simPhone, setSimPhone] = useState("+91 98111 77665");
@@ -758,6 +760,45 @@ export function WhatsAppStudioTab({ clinic, onRefresh }: WhatsAppStudioTabProps)
               </div>
             </div>
           )}
+        </div>
+
+        {/* VIKRAFT Central Bot 1-Click Booking Link */}
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/80 p-3.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-bold text-slate-900">
+                1-Click Patient Booking Link (VIKRAFT Bot {CENTRAL_BOT_DISPLAY})
+              </div>
+              <div className="text-[11px] text-slate-600">
+                Google Maps, Instagram aur Reception QR par lagayein — bina apna WhatsApp band kiye!
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(getClinicBookingLink(clinic.slug));
+                  setCopiedBookingLink(true);
+                  setTimeout(() => setCopiedBookingLink(false), 1800);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-violet-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-violet-700 hover:bg-violet-100"
+              >
+                {copiedBookingLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedBookingLink ? "Copied" : "Copy Link"}
+              </button>
+              <a
+                href={getClinicBookingLink(clinic.slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+              >
+                Test Bot
+              </a>
+            </div>
+          </div>
+          <code className="mt-2 block truncate rounded-lg bg-white/80 px-2.5 py-1.5 font-mono text-[11px] text-violet-800 border border-violet-200/80">
+            {getClinicBookingLink(clinic.slug)}
+          </code>
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-200 pt-4">

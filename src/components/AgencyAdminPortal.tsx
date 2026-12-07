@@ -39,6 +39,7 @@ import {
   type PracticeType,
 } from "@/lib/practice-templates";
 import { formatCurrency } from "@/lib/utils";
+import { getClinicBookingLink } from "@/lib/whatsapp-routing";
 import { AdminClinicControlModal } from "@/components/AdminClinicControlModal";
 import { AdminSiteEditorTab } from "@/components/AdminSiteEditorTab";
 import {
@@ -75,6 +76,7 @@ export function AgencyAdminPortal({
   const [provisioned, setProvisioned] = useState<ProvisionedResult | null>(null);
   const [creating, setCreating] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [copiedWaSlug, setCopiedWaSlug] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [filterType, setFilterType] = useState<string>("ALL");
   const [adminSection, setAdminSection] = useState<"clinics" | "cms">("clinics");
@@ -912,6 +914,22 @@ export function AgencyAdminPortal({
                       className="rounded-xl border border-white/15 bg-white/[0.06] p-1.5 text-slate-300 hover:border-[#7C3AED]/50 hover:text-violet-200"
                     >
                       <Settings2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(getClinicBookingLink(c.slug));
+                        setCopiedWaSlug(c.slug);
+                        setTimeout(() => setCopiedWaSlug(null), 1600);
+                      }}
+                      title="Copy 1-Click Central WhatsApp Bot Booking Link"
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+                    >
+                      {copiedWaSlug === c.slug ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedWaSlug === c.slug ? "Copied WA" : "WA Link"}
                     </button>
                     <button
                       onClick={() => setDistributeClinic(c)}
