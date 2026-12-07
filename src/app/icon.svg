@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vikraft-grad" x1="10" y1="12" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#FF7A3D" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B0C12" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="url(#vikraft-grad)" stroke-opacity="0.65" stroke-width="2" />
+  <path
+    d="M17 19L32 47L47 19"
+    stroke="#FFFFFF"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="47" cy="19" r="4" fill="#FF7A3D" />
+</svg>

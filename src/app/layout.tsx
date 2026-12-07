@@ -37,10 +37,6 @@ export const metadata: Metadata = {
   authors: [{ name: "VIKRAFT" }],
   creator: "VIKRAFT",
   publisher: "VIKRAFT",
-  icons: {
-    icon: "/vikraft-logo.png",
-    apple: "/vikraft-logo.png",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
