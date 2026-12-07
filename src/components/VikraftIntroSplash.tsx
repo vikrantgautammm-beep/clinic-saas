@@ -3,32 +3,14 @@
 import React, { useEffect, useState } from "react";
 
 export function VikraftIntroSplash() {
-  const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<"active" | "split" | "gone">("active");
+  const [phase, setPhase] = useState<"hold" | "zoom" | "gone">("hold");
 
   useEffect(() => {
-    let frame = 0;
-    const start = performance.now();
-    const duration = 1750; // smooth 0 -> 100 counter
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
-      // Ease out cubic
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
-      if (t < 1) {
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    frame = requestAnimationFrame(tick);
-
-    const tSplit = setTimeout(() => setPhase("split"), 1950);
-    const tGone = setTimeout(() => setPhase("gone"), 2650);
+    const tZoom = setTimeout(() => setPhase("zoom"), 1250);
+    const tGone = setTimeout(() => setPhase("gone"), 2050);
 
     return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(tSplit);
+      clearTimeout(tZoom);
       clearTimeout(tGone);
     };
   }, []);
@@ -38,73 +20,71 @@ export function VikraftIntroSplash() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-50 pointer-events-auto overflow-hidden"
-      style={{ pointerEvents: phase === "split" ? "none" : "auto" }}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#0B0C12] transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        phase === "zoom" ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
     >
-      {/* Top & Bottom Split Shutters */}
+      {/* Subtle Violet & Orange Ambient Aura */}
       <div
-        className={`absolute inset-x-0 top-0 h-1/2 bg-[#0B0C12] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
-          phase === "split" ? "-translate-y-full" : "translate-y-0"
+        className={`pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#7C3AED]/20 blur-[130px] transition-transform duration-700 ease-out ${
+          phase === "zoom" ? "scale-150" : "scale-100"
         }`}
       />
       <div
-        className={`absolute inset-x-0 bottom-0 h-1/2 bg-[#0B0C12] transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
-          phase === "split" ? "translate-y-full" : "translate-y-0"
+        className={`pointer-events-none absolute translate-x-20 translate-y-16 h-72 w-72 rounded-full bg-[#FF7A3D]/15 blur-[110px] transition-transform duration-700 ease-out ${
+          phase === "zoom" ? "scale-150" : "scale-100"
         }`}
       />
 
-      {/* Center Content (fades cleanly right as shutters part) */}
+      {/* Center Logo — Instant on open, then smooth Zoom-Through into the Hero */}
       <div
-        className={`relative z-10 flex h-full w-full flex-col items-center justify-center px-6 transition-all duration-300 ${
-          phase === "split" ? "opacity-0 scale-95" : "opacity-100 scale-100"
+        className={`relative z-10 flex flex-col items-center px-6 text-center transition-all duration-700 ease-[cubic-bezier(0.7,0,0.3,1)] will-change-transform ${
+          phase === "zoom"
+            ? "scale-[3.1] opacity-0 blur-[4px]"
+            : "scale-100 opacity-100 blur-0"
         }`}
       >
-        {/* Subtle ambient glow (no harsh edges) */}
-        <div className="pointer-events-none absolute h-96 w-96 rounded-full bg-[#7C3AED]/15 blur-[130px]" />
-
-        {/* Masked Logo Reveal (zero box/sticker) */}
-        <div className="overflow-hidden py-1">
-          <img
-            src="/vikraft-logo.png"
-            alt="VIKRAFT"
-            className="h-10 w-auto sm:h-14"
-            style={{
-              animation: "vikraftLogoReveal 0.85s cubic-bezier(0.22,1,0.36,1) both",
-            }}
-          />
-        </div>
-
-        {/* Hairline Gradient Divider expanding from center */}
-        <div
-          className="mt-5 h-[1px] w-44 origin-center bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent sm:w-56"
+        <img
+          src="/vikraft-logo.png"
+          alt="VIKRAFT"
+          className="h-11 w-auto sm:h-16 drop-shadow-[0_0_28px_rgba(124,58,237,0.45)]"
           style={{
-            animation: "vikraftProgressFill 1.1s cubic-bezier(0.22,1,0.36,1) 0.2s both",
+            animation: "vikraftLogoReveal 0.75s cubic-bezier(0.22,1,0.36,1) both",
           }}
         />
 
-        <p
-          className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.34em] text-[#9CA3AF] sm:text-[11px]"
-          style={{
-            animation: "vikraftLogoReveal 0.8s cubic-bezier(0.22,1,0.36,1) 0.35s both",
-          }}
+        <div
+          className={`mt-5 flex flex-col items-center transition-opacity duration-300 ${
+            phase === "zoom" ? "opacity-0" : "opacity-100"
+          }`}
         >
-          Software Studio · AI · Clinic OS
-        </p>
-
-        {/* Bottom-Right Minimalist Studio Counter + Skip */}
-        <div className="absolute bottom-7 right-7 flex items-center gap-4">
-          <span className="font-mono text-xs font-bold tabular-nums text-[#FF7A3D]">
-            {String(progress).padStart(2, "0")}%
-          </span>
-          <button
-            type="button"
-            onClick={() => setPhase("split")}
-            className="font-mono text-[11px] font-medium text-[#9CA3AF] transition hover:text-white"
+          <div
+            className="h-[1px] w-44 origin-center bg-gradient-to-r from-transparent via-[#7C3AED] to-transparent sm:w-56"
+            style={{
+              animation: "vikraftProgressFill 0.9s cubic-bezier(0.22,1,0.36,1) 0.1s both",
+            }}
+          />
+          <p
+            className="mt-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.34em] text-[#9CA3AF] sm:text-[11px]"
+            style={{
+              animation: "vikraftLogoReveal 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both",
+            }}
           >
-            Skip →
-          </button>
+            Software Studio · AI · Clinic OS
+          </p>
         </div>
       </div>
+
+      {/* Skip Button */}
+      <button
+        type="button"
+        onClick={() => setPhase("zoom")}
+        className={`absolute bottom-7 right-7 z-20 font-mono text-[11px] font-medium text-[#9CA3AF] transition hover:text-white ${
+          phase === "zoom" ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        Skip →
+      </button>
     </div>
   );
 }
