@@ -356,6 +356,19 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
           </a>
         </span>
       </div>
+
+      {/* Floating Quick WhatsApp Button */}
+      <a
+        href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20or%20demo%20with%20VIKRAFT`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat with VIKRAFT on WhatsApp"
+        className="fixed bottom-5 right-5 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl shadow-emerald-500/35 transition hover:scale-105 hover:bg-emerald-600"
+        style={{ width: "52px", height: "52px" }}
+      >
+        <MessageCircle className="h-6 w-6 fill-current" />
+      </a>
     </footer>
   );
 }
