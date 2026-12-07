@@ -86,7 +86,51 @@ export async function resolveClinicForIncomingMessage(params: {
     }
   }
 
-  // 1c. Detect explicit "other clinic / switch clinic / clinic list" intent (Hinglish + English)
+  // 1c. Numbered clinic selection (e.g. "2", "2nd", "2nd clinic", "2nd wala", "option 2", "second")
+  const ordinalWords: Record<string, number> = {
+    first: 1,
+    pehla: 1,
+    pehle: 1,
+    second: 2,
+    dusra: 2,
+    doosra: 2,
+    third: 3,
+    teesra: 3,
+    fourth: 4,
+    chautha: 4,
+    fifth: 5,
+  };
+  let selectedIndex: number | null = null;
+  const numMatch = bodyLower.match(
+    /^(?:(?:option|clinic|number|no\.?)\s*)?([1-8])(?:st|nd|rd|th)?(?:\s*(?:wala|wale|clinic|option))?$/i
+  );
+  if (numMatch) {
+    selectedIndex = Number(numMatch[1]) - 1;
+  } else {
+    for (const [word, num] of Object.entries(ordinalWords)) {
+      if (
+        bodyLower === word ||
+        bodyLower === `${word} clinic` ||
+        bodyLower === `${word} wala` ||
+        bodyLower === `${word} wale`
+      ) {
+        selectedIndex = num - 1;
+        break;
+      }
+    }
+  }
+  if (selectedIndex !== null && selectedIndex >= 0 && selectedIndex < clinics.length) {
+    const picked = clinics[selectedIndex];
+    return {
+      matched: true,
+      clinicId: picked.id,
+      clinicName: picked.name,
+      clinicSlug: picked.slug,
+      matchedBy: "MESSAGE_CLINIC",
+    };
+  }
+
+  // 1d. Detect explicit "other clinic / switch clinic / clinic list" intent (Hinglish + English)
   const switchClinicPatterns = [
     "dusre",
     "doosre",
@@ -122,11 +166,11 @@ export async function resolveClinicForIncomingMessage(params: {
   const buildDirectoryReply = () => {
     const listLines = clinics
       .slice(0, 8)
-      .map((c, idx) => `${idx + 1}. *${c.name}*${c.city ? ` (${c.city})` : ""} — reply: \`Book ${c.slug}\``)
+      .map((c, idx) => `${idx + 1}. *${c.name}*${c.city ? ` (${c.city})` : ""} — reply \`${idx + 1}\` ya \`Book ${c.slug}\``)
       .join("\n");
 
     return clinics.length > 0
-      ? `Namaste! *VIKRAFT Clinic Assistant* me aapka swagat hai.\n\nAap kis clinic me appointment book karna chahte hain? Neeche se clinic ka naam ya code reply karein:\n\n${listLines}`
+      ? `Namaste! *VIKRAFT Clinic Assistant* me aapka swagat hai.\n\nAap kis clinic me appointment book karna chahte hain? Bas number (e.g. \`1\` ya \`2\`) ya clinic ka naam reply karein:\n\n${listLines}`
       : "Namaste! VIKRAFT Clinic Assistant me aapka swagat hai. Abhi koi clinic active nahi hai.";
   };
 
