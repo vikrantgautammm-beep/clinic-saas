@@ -125,45 +125,44 @@ export function LoginPortal({
         <div className="relative z-10 my-12 space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-3.5 py-1.5 text-xs font-bold text-violet-200">
             <Sparkles className="h-3.5 w-3.5 text-[#FF7A3D]" />
-            Private Workspace for Your Clinic &amp; Doctors
+            Unified Workspace for VIKRAFT Products &amp; Clients
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl leading-[1.08]">
             Sign in to Your{" "}
             <span className="text-[#7C3AED]">
-              Clinic Portal
+              VIKRAFT Portal
             </span>
             .
           </h1>
           <p className="max-w-lg text-base leading-relaxed text-[#9CA3AF]">
-            Use the email and password provided for your clinic or doctor account. Every clinic&apos;s
-            appointments, patient records, and billing are completely private and synced in real
-            time.
+            One common sign-in for VIKRAFT Clinic Suite, custom client SaaS portals, and AI
+            automation workspaces — completely isolated and synced in real time.
           </p>
 
           <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
             <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821] p-4">
               <Building2 className="h-5 w-5 text-[#7C3AED]" />
               <div className="mt-2 text-sm font-bold text-white">
-                Dedicated Practice Portal
+                Multi-Product SaaS Access
               </div>
               <div className="mt-0.5 text-xs text-[#9CA3AF]">
-                Custom schedules, patients/pets &amp; GST billing
+                Clinic Suite, custom software &amp; client dashboards
               </div>
             </div>
             <div className="rounded-2xl border border-[#2A2D3A] bg-[#171821] p-4">
               <Bot className="h-5 w-5 text-[#FF7A3D]" />
               <div className="mt-2 text-sm font-bold text-white">
-                Smart Clinical Desk
+                24/7 AI &amp; Live Sync
               </div>
               <div className="mt-0.5 text-xs text-[#9CA3AF]">
-                Online slot booking, consultations &amp; digital Rx
+                WhatsApp automation, billing &amp; Windows desktop
               </div>
             </div>
           </div>
         </div>
 
         <div className="relative z-10 text-sm text-[#9CA3AF]">
-          VIKRAFT · Practice Management &amp; Clinical Suite
+          VIKRAFT · Software Studio, SaaS Products &amp; AI
         </div>
       </div>
 
@@ -173,10 +172,10 @@ export function LoginPortal({
           <div className="rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 shadow-2xl shadow-black/40">
             <div className="mb-6">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
-                Clinic &amp; Doctor Login
+                Workspace Sign In
               </h2>
               <p className="mt-1 text-sm text-[#9CA3AF]">
-                Enter your clinic or practitioner credentials
+                Enter your VIKRAFT product, client, or team credentials
               </p>
             </div>
 

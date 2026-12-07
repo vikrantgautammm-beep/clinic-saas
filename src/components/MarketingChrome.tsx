@@ -179,7 +179,7 @@ export function MarketingHeader({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
               >
                 <KeyRound className="h-3.5 w-3.5" />
-                Clinic Sign In
+                Portal Sign In
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
@@ -189,7 +189,7 @@ export function MarketingHeader({
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3.5 py-2.5 text-sm font-bold text-white transition hover:border-[#7C3AED]"
                 >
                   <KeyRound className="h-3.5 w-3.5 text-[#FF7A3D]" />
-                  Clinic Sign In
+                  Portal Sign In
                 </Link>
                 <a
                   href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT`}
@@ -272,7 +272,7 @@ export function MarketingHeader({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2.5 text-xs font-bold text-white"
               >
                 <KeyRound className="h-3.5 w-3.5 text-[#FF7A3D]" />
-                Clinic Sign In
+                Portal Sign In
               </Link>
               <a
                 href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT`}
@@ -343,7 +343,7 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
             Security
           </Link>
           <Link href="/login" className="font-bold text-white hover:text-[#7C3AED]">
-            Clinic Sign In
+            Portal Sign In
           </Link>
         </div>
         <span>
