@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, BellRing, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 const PROJECT_TYPES = [
   "Clinic Software",
@@ -33,28 +33,6 @@ export function VikraftHeroLeadCard({ whatsappDigits }: { whatsappDigits: string
 
   return (
     <div className="relative mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
-      {/* Floating Live Notification Pill — Top Left */}
-      <div className="vikraft-float-slow pointer-events-none -top-5 -left-4 z-20 hidden rounded-2xl border border-[#2A2D3A] bg-[#171821] px-3.5 py-2 shadow-xl shadow-black/40 sm:absolute sm:flex sm:items-center sm:gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" />
-        </span>
-        <div className="text-left">
-          <div className="text-[11px] font-bold text-white">New WhatsApp Booking</div>
-          <div className="text-[10px] text-[#9CA3AF]">Token #1 · Aarav Sharma</div>
-        </div>
-      </div>
-
-      {/* Floating Live Notification Pill — Bottom Right */}
-      <div className="vikraft-float-reverse pointer-events-none -bottom-4 -right-3 z-20 hidden rounded-2xl border border-[#2A2D3A] bg-[#171821] px-3.5 py-2 shadow-xl shadow-black/40 sm:absolute sm:flex sm:items-center sm:gap-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#FF7A3D]/20 text-[#FF7A3D]">
-          <BellRing className="h-4 w-4" />
-        </span>
-        <div className="text-left">
-          <div className="text-[11px] font-bold text-white">15-Min Turn Alert Sent</div>
-          <div className="text-[10px] text-[#9CA3AF]">Synced across PC &amp; Mobile</div>
-        </div>
-      </div>
-
       {/* Main Free Report / Demo Card */}
       <form
         onSubmit={handleSubmit}

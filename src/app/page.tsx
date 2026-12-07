@@ -19,6 +19,7 @@ import {
   VikraftFaqSection,
   VikraftProcessSection,
 } from "@/components/VikraftProcessAndFaq";
+import { ScrollProgressBar, ScrollReveal } from "@/components/VikraftScrollMotion";
 import { getSiteConfig } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export default async function VikraftAgencyHomePage() {
 
   return (
     <div className="vikraft-public-shell min-h-screen bg-[#0B0C12] text-white">
+      <ScrollProgressBar />
       <VikraftIntroSplash />
       <MarketingHeader active="home" site={site} />
 
@@ -122,29 +124,36 @@ export default async function VikraftAgencyHomePage() {
       <AgencyMarqueeStrip />
 
       {/* Animated Phone Google-Search Walkthrough */}
-      <VikraftGoogleSearchSim />
+      <ScrollReveal variant="up">
+        <VikraftGoogleSearchSim />
+      </ScrollReveal>
 
       {/* Interactive Spotlight 3-Pillar Services */}
       <section id="services" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
-        <div className="mb-12 max-w-2xl space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
-            <Sparkles className="h-3.5 w-3.5" />
-            What We Build
-          </span>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            Clean Design. Reliable Engineering.
-          </h2>
-        </div>
+        <ScrollReveal variant="up">
+          <div className="mb-12 max-w-2xl space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF7A3D]">
+              <Sparkles className="h-3.5 w-3.5" />
+              What We Build
+            </span>
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Clean Design. Reliable Engineering.
+            </h2>
+          </div>
+        </ScrollReveal>
 
         <AgencySpotlightServices />
 
-        <div className="mt-14">
-          <AgencySignalBeamWorkflow />
-        </div>
+        <ScrollReveal variant="zoom" delayMs={80}>
+          <div className="mt-14">
+            <AgencySignalBeamWorkflow />
+          </div>
+        </ScrollReveal>
       </section>
 
       {/* Flagship Product Highlight */}
-      <section className="border-y border-[#2A2D3A] bg-[#171821]/40 py-20">
+      <ScrollReveal variant="up">
+        <section className="border-y border-[#2A2D3A] bg-[#171821]/40 py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A3D]/40 bg-[#FF7A3D]/15 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#FF7A3D]">
@@ -176,17 +185,25 @@ export default async function VikraftAgencyHomePage() {
             </Link>
           </div>
         </div>
-      </section>
+        </section>
+      </ScrollReveal>
 
       {/* Agency Engagement Packages */}
-      <AgencyPricingSection packages={site.agencyPackages} whatsappDigits={site.whatsappDigits} />
+      <ScrollReveal variant="up">
+        <AgencyPricingSection packages={site.agencyPackages} whatsappDigits={site.whatsappDigits} />
+      </ScrollReveal>
 
       {/* 4-Step Process & Interactive FAQ */}
-      <VikraftProcessSection />
-      <VikraftFaqSection />
+      <ScrollReveal variant="up">
+        <VikraftProcessSection />
+      </ScrollReveal>
+      <ScrollReveal variant="up">
+        <VikraftFaqSection />
+      </ScrollReveal>
 
       {/* Clean Final CTA */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
+      <ScrollReveal variant="zoom">
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 text-center shadow-2xl sm:p-14">
           <BrandBackdrop variant="cta" />
 
@@ -217,7 +234,8 @@ export default async function VikraftAgencyHomePage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </ScrollReveal>
 
       <MarketingFooter site={site} />
     </div>

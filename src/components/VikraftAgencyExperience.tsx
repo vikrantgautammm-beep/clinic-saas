@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Bot, CheckCircle2, Code2, Cpu, Globe, MessageCircle } from "lucide-react";
+import { ScrollPerspectiveFrame, ScrollReveal } from "@/components/VikraftScrollMotion";
 
 const TABS = [
   {
@@ -274,8 +275,9 @@ export function AgencyShowcaseFrame() {
         ))}
       </div>
 
-      {/* Sleek Browser Frame with Ambient Hover Glow */}
-      <div className="group relative rounded-2xl sm:rounded-3xl p-[1px] bg-gradient-to-b from-[#7C3AED]/40 via-[#2A2D3A] to-[#FF7A3D]/30 shadow-2xl shadow-black/60 transition duration-300 hover:shadow-[#7C3AED]/20">
+      {/* Sleek Browser Frame with 3D Scroll Unfold + Ambient Hover Glow */}
+      <ScrollPerspectiveFrame>
+        <div className="group relative rounded-2xl sm:rounded-3xl p-[1px] bg-gradient-to-b from-[#7C3AED]/40 via-[#2A2D3A] to-[#FF7A3D]/30 shadow-2xl shadow-black/60 transition duration-300 hover:shadow-[#7C3AED]/20">
         <div className="overflow-hidden rounded-[15px] sm:rounded-[23px] bg-[#171821]">
           <div className="flex items-center justify-between gap-2 border-b border-[#2A2D3A] bg-[#0B0C12] px-3.5 py-2.5 sm:px-5 sm:py-3">
             <div className="flex shrink-0 items-center gap-1.5">
@@ -306,7 +308,8 @@ export function AgencyShowcaseFrame() {
             ))}
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollPerspectiveFrame>
     </div>
   );
 }
@@ -363,9 +366,13 @@ export function AgencySpotlightServices() {
 
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {services.map((item) => {
+      {services.map((item, idx) => {
         const Icon = item.icon;
-        return <SpotlightServiceCard key={item.num} item={item} Icon={Icon} />;
+        return (
+          <ScrollReveal key={item.num} variant="up" delayMs={idx * 110}>
+            <SpotlightServiceCard item={item} Icon={Icon} />
+          </ScrollReveal>
+        );
       })}
     </div>
   );
