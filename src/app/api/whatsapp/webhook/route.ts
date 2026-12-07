@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { processIncomingWhatsAppMessage } from "@/lib/whatsapp-ai";
-import { resolveClinicForIncomingMessage } from "@/lib/whatsapp-routing";
+import {
+  getSharedMasterWhatsAppConfig,
+  resolveClinicForIncomingMessage,
+} from "@/lib/whatsapp-routing";
 
 // Meta WhatsApp Cloud API webhook verification
 export async function GET(request: Request) {
@@ -56,9 +59,18 @@ export async function POST(request: Request) {
     });
 
     if (!resolution.matched) {
-      const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+      const sharedMaster =
+        !process.env.WHATSAPP_ACCESS_TOKEN?.trim() ||
+        !process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()
+          ? await getSharedMasterWhatsAppConfig().catch(() => null)
+          : null;
+      const accessToken =
+        process.env.WHATSAPP_ACCESS_TOKEN?.trim() ||
+        sharedMaster?.whatsappAccessToken;
       const outboundPhoneId =
-        phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+        phoneNumberId ||
+        process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() ||
+        sharedMaster?.phoneNumberId;
 
       let directorySendStatus: { ok: boolean; status: number; detail?: string } | null = null;
       if (accessToken && outboundPhoneId) {

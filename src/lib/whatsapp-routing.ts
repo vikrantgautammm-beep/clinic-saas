@@ -36,24 +36,6 @@ export async function resolveClinicForIncomingMessage(params: {
   const envPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || "";
   const incomingPhoneId = params.phoneNumberId?.trim() || "";
 
-  // 1. Dedicated Pro Clinic Phone Number ID (only if different from shared central bot ID AND unique to 1 clinic)
-  if (incomingPhoneId && incomingPhoneId !== envPhoneId) {
-    const dedicatedMatches = await prisma.whatsAppAgentConfig.findMany({
-      where: { phoneNumberId: incomingPhoneId },
-      include: { clinic: { select: { id: true, name: true, slug: true } } },
-      take: 2,
-    });
-    if (dedicatedMatches.length === 1 && dedicatedMatches[0]?.clinic) {
-      return {
-        matched: true,
-        clinicId: dedicatedMatches[0].clinic.id,
-        clinicName: dedicatedMatches[0].clinic.name,
-        clinicSlug: dedicatedMatches[0].clinic.slug,
-        matchedBy: "DEDICATED_PHONE_ID",
-      };
-    }
-  }
-
   // Load active/trial clinics for Central Bot routing
   const clinics = await prisma.clinic.findMany({
     where: { setupStatus: { in: ["ACTIVE", "TRIAL"] } },
@@ -63,7 +45,7 @@ export async function resolveClinicForIncomingMessage(params: {
 
   const bodyLower = params.messageBody.trim().toLowerCase();
 
-  // 2a. Explicit "Book <slug>" / "@<slug>" / exact slug match in message
+  // 1a. Explicit "Book <slug>" / "@<slug>" / exact slug match in message (ALWAYS takes priority)
   for (const c of clinics) {
     const slugLower = c.slug.toLowerCase();
     const slugClean = slugLower.replace(/-/g, " ");
@@ -83,7 +65,7 @@ export async function resolveClinicForIncomingMessage(params: {
     }
   }
 
-  // 2b. Fuzzy clinic name match (e.g. "Dhwani", "Aarogya", "PearlSmile", "Vikraft Demo")
+  // 1b. Fuzzy clinic name match (e.g. "Dhwani", "Aarogya", "PearlSmile", "Vikraft Demo")
   for (const c of clinics) {
     const nameLower = c.name.toLowerCase();
     const significantWords = nameLower
@@ -104,18 +86,23 @@ export async function resolveClinicForIncomingMessage(params: {
     }
   }
 
-  // 2c. Detect explicit "other clinic / switch clinic / clinic list" intent before falling back to old thread
+  // 1c. Detect explicit "other clinic / switch clinic / clinic list" intent (Hinglish + English)
   const switchClinicPatterns = [
-    "dusre clinic",
-    "doosre clinic",
-    "dusra clinic",
-    "doosra clinic",
+    "dusre",
+    "doosre",
+    "dusra",
+    "doosra",
     "alag clinic",
+    "aur clinic",
+    "kisi aur",
+    "koi aur",
     "other clinic",
     "another clinic",
     "different clinic",
     "change clinic",
     "switch clinic",
+    "clinic change",
+    "clinic switch",
     "clinic list",
     "clinics list",
     "all clinics",
@@ -123,14 +110,36 @@ export async function resolveClinicForIncomingMessage(params: {
     "konsa clinic",
     "kaunsa clinic",
     "kaunse clinic",
+    "second clinic",
+    "2nd clinic",
+    "new clinic",
   ];
-  const wantsClinicDirectory = switchClinicPatterns.some((p) =>
-    bodyLower.includes(p)
-  );
+  const wantsClinicDirectory =
+    bodyLower === "clinics" ||
+    bodyLower === "menu" ||
+    switchClinicPatterns.some((p) => bodyLower.includes(p));
 
-  // 3. Recent WhatsAppThread memory by last 10 phone digits (skip if user asked for another clinic)
+  const buildDirectoryReply = () => {
+    const listLines = clinics
+      .slice(0, 8)
+      .map((c, idx) => `${idx + 1}. *${c.name}*${c.city ? ` (${c.city})` : ""} — reply: \`Book ${c.slug}\``)
+      .join("\n");
+
+    return clinics.length > 0
+      ? `Namaste! *VIKRAFT Clinic Assistant* me aapka swagat hai.\n\nAap kis clinic me appointment book karna chahte hain? Neeche se clinic ka naam ya code reply karein:\n\n${listLines}`
+      : "Namaste! VIKRAFT Clinic Assistant me aapka swagat hai. Abhi koi clinic active nahi hai.";
+  };
+
+  if (wantsClinicDirectory) {
+    return {
+      matched: false,
+      directoryReply: buildDirectoryReply(),
+    };
+  }
+
+  // 2. Recent WhatsAppThread memory by last 10 phone digits
   const tail10 = normalizePhoneDigits(params.contactPhone);
-  if (!wantsClinicDirectory && tail10.length >= 10) {
+  if (tail10.length >= 10) {
     const recentThread = await prisma.whatsAppThread.findFirst({
       where: {
         contactPhone: { endsWith: tail10 },
@@ -150,20 +159,28 @@ export async function resolveClinicForIncomingMessage(params: {
     }
   }
 
-  // 4. Fallback: send clean Hinglish Clinic Directory so patient can pick a clinic
-  const listLines = clinics
-    .slice(0, 8)
-    .map((c, idx) => `${idx + 1}. *${c.name}*${c.city ? ` (${c.city})` : ""} — reply: \`Book ${c.slug}\``)
-    .join("\n");
+  // 3. Dedicated Pro Clinic Phone Number ID (only if different from shared central bot ID AND unique to 1 clinic AND not multiple clinics sharing central bot)
+  if (incomingPhoneId && incomingPhoneId !== envPhoneId && clinics.length <= 1) {
+    const dedicatedMatches = await prisma.whatsAppAgentConfig.findMany({
+      where: { phoneNumberId: incomingPhoneId },
+      include: { clinic: { select: { id: true, name: true, slug: true } } },
+      take: 2,
+    });
+    if (dedicatedMatches.length === 1 && dedicatedMatches[0]?.clinic) {
+      return {
+        matched: true,
+        clinicId: dedicatedMatches[0].clinic.id,
+        clinicName: dedicatedMatches[0].clinic.name,
+        clinicSlug: dedicatedMatches[0].clinic.slug,
+        matchedBy: "DEDICATED_PHONE_ID",
+      };
+    }
+  }
 
-  const directoryReply =
-    clinics.length > 0
-      ? `Namaste! *VIKRAFT Clinic Assistant* me aapka swagat hai.\n\nAap kis clinic me appointment book karna chahte hain? Neeche se clinic ka naam ya code reply karein:\n\n${listLines}`
-      : "Namaste! VIKRAFT Clinic Assistant me aapka swagat hai. Abhi koi clinic active nahi hai.";
-
+  // 4. Fallback for brand-new user with no clinic specified: send clean Hinglish Clinic Directory
   return {
     matched: false,
-    directoryReply,
+    directoryReply: buildDirectoryReply(),
   };
 }
 
