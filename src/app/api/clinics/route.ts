@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPracticeTemplate } from "@/lib/practice-templates";
 import { hashPassword } from "@/lib/auth";
-import {
-  getSharedMasterWhatsAppConfig,
-  syncSharedWhatsAppConfigToAllClinics,
-} from "@/lib/whatsapp-routing";
 
 const BRAND_COLORS: Record<string, string> = {
   GENERAL_CLINIC: "#0f766e",
@@ -17,9 +13,6 @@ const BRAND_COLORS: Record<string, string> = {
 
 export async function GET() {
   try {
-    // Auto-fill any clinics missing WhatsApp / Meta / AI keys from master (Dhwani) config
-    await syncSharedWhatsAppConfigToAllClinics({ onlyMissing: true }).catch(() => {});
-
     const clinics = await prisma.clinic.findMany({
       orderBy: { createdAt: "asc" },
       include: {
@@ -80,8 +73,6 @@ export async function POST(request: Request) {
     const slug = `${baseSlug || "clinic"}-${Math.floor(100 + Math.random() * 900)}`;
     const brandColor = BRAND_COLORS[template.type] || "#0f766e";
 
-    const sharedWa = await getSharedMasterWhatsAppConfig().catch(() => null);
-
     const clinic = await prisma.clinic.create({
       data: {
         name: name.trim(),
@@ -132,11 +123,8 @@ export async function POST(request: Request) {
           create: {
             agentName: `${name.trim()} AI Desk`,
             isEnabled: true,
-            whatsappNumber: whatsappNumber || sharedWa?.whatsappNumber || phone,
-            phoneNumberId: sharedWa?.phoneNumberId || "",
-            whatsappAccessToken: sharedWa?.whatsappAccessToken || "",
-            geminiApiKey: sharedWa?.geminiApiKey || "",
-            providerMode: sharedWa?.providerMode || "SIMULATOR",
+            whatsappNumber: whatsappNumber || phone,
+            providerMode: "SIMULATOR",
             tone: "WARM_PROFESSIONAL",
             welcomeMessage: `Namaste! Welcome to ${name.trim()}. How can I help you book an appointment or answer your questions today?`,
             systemPrompt: template.defaultSystemPrompt,
