@@ -9,6 +9,13 @@ export const metadata = {
   title: "Live Product Demo | VIKRAFT Clinic Software",
   description:
     "Try VIKRAFT live in your browser: 30-second walk-in tokens, doctor vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and Hinglish WhatsApp AI.",
+  alternates: { canonical: "/demo" },
+  openGraph: {
+    title: "Live Product Demo | VIKRAFT Clinic Software",
+    description:
+      "Try VIKRAFT live in your browser: 30-second walk-in tokens, doctor vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and Hinglish WhatsApp AI.",
+    url: "/demo",
+  },
 };
 
 export default async function DemoPage({

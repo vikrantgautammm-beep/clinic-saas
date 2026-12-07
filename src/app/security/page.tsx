@@ -21,6 +21,13 @@ export const metadata = {
   title: "Security & Privacy | VIKRAFT Clinic Software",
   description:
     "How VIKRAFT protects clinic patient records, role-based access control, encrypted data handling, and automated cloud backups.",
+  alternates: { canonical: "/security" },
+  openGraph: {
+    title: "Security & Privacy | VIKRAFT Clinic Software",
+    description:
+      "How VIKRAFT protects clinic patient records, role-based access control, encrypted data handling, and automated cloud backups.",
+    url: "/security",
+  },
 };
 
 export default function SecurityPage() {

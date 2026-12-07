@@ -20,6 +20,13 @@ export const metadata = {
   title: "VIKRAFT | Software Studio, Websites & AI Automation",
   description:
     "VIKRAFT builds custom business software, modern websites, Windows desktop apps, and 24/7 WhatsApp AI automation.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "VIKRAFT | Software Studio, Websites & AI Automation",
+    description:
+      "VIKRAFT builds custom business software, modern websites, Windows desktop apps, and 24/7 WhatsApp AI automation.",
+    url: "/",
+  },
 };
 
 export default async function VikraftAgencyHomePage() {

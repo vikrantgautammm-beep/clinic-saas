@@ -34,6 +34,13 @@ export const metadata = {
   title: "VIKRAFT Clinic Suite | Practice Management & WhatsApp AI",
   description:
     "30-second walk-in bookings, OPD token queues, vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and 24/7 Hinglish WhatsApp AI for clinics.",
+  alternates: { canonical: "/clinic" },
+  openGraph: {
+    title: "VIKRAFT Clinic Suite | Practice Management & WhatsApp AI",
+    description:
+      "30-second walk-in bookings, OPD token queues, vitals & 1-click Rx, 1-page A4 Bill + Rx printing, and 24/7 Hinglish WhatsApp AI for clinics.",
+    url: "/clinic",
+  },
 };
 
 export default async function ClinicProductPage() {

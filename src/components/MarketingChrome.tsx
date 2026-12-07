@@ -163,7 +163,7 @@ export function MarketingHeader({
             </div>
 
             <a
-              href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT"
+              href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20discuss%20a%20project%20with%20VIKRAFT`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm font-semibold text-[#9CA3AF] transition hover:text-white"
@@ -192,7 +192,7 @@ export function MarketingHeader({
                   Clinic Sign In
                 </Link>
                 <a
-                  href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT"
+                  href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/25 transition hover:bg-[#6D28D9]"
@@ -275,7 +275,7 @@ export function MarketingHeader({
                 Clinic Sign In
               </Link>
               <a
-                href="https://wa.me/918818980001?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT"
+                href={`https://wa.me/${waDigits}?text=Hi%2C%20I%20want%20to%20start%20a%20project%20with%20VIKRAFT`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#7C3AED] px-3 py-2.5 text-xs font-bold text-white"

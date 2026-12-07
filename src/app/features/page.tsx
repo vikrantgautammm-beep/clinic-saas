@@ -19,6 +19,13 @@ export const metadata = {
   title: "Features & Real Screenshots | VIKRAFT Clinic Software",
   description:
     "Explore real screenshots of VIKRAFT Practice Management Software: OPD Token Queue, Quick Walk-In Booking, Vitals & 1-Click Rx, 1-Page A4 Bill + Rx, and WhatsApp AI Studio.",
+  alternates: { canonical: "/features" },
+  openGraph: {
+    title: "Features & Real Screenshots | VIKRAFT Clinic Software",
+    description:
+      "Explore real screenshots of VIKRAFT Practice Management Software: OPD Token Queue, Quick Walk-In Booking, Vitals & 1-Click Rx, 1-Page A4 Bill + Rx, and WhatsApp AI Studio.",
+    url: "/features",
+  },
 };
 
 interface FeatureShowcase {

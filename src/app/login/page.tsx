@@ -4,6 +4,13 @@ import { ensureDatabaseSeeded } from "@/lib/auto-seed";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Clinic Portal Sign In | VIKRAFT",
+  description:
+    "Sign in to your VIKRAFT Clinic Portal for OPD queue, patient vitals, digital prescriptions, billing, and WhatsApp AI Studio.",
+  alternates: { canonical: "/login" },
+};
+
 export default async function LoginPage({
   searchParams,
 }: {

@@ -7,6 +7,11 @@ import type { ClinicSummary } from "@/types/clinic";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Agency Admin Console | VIKRAFT",
+  robots: { index: false, follow: false },
+};
+
 export default async function AdminPage() {
   const session = await getCurrentSession();
 
