@@ -70,7 +70,20 @@ export async function resolveClinicForIncomingMessage(params: {
     const nameLower = c.name.toLowerCase();
     const significantWords = nameLower
       .split(/\s+/)
-      .filter((w) => w.length >= 4 && !["clinic", "polyclinic", "dental", "studio", "care", "hospital", "medical"].includes(w));
+      .filter(
+        (w) =>
+          w.length >= 4 &&
+          ![
+            "clinic",
+            "polyclinic",
+            "dental",
+            "studio",
+            "care",
+            "hospital",
+            "medical",
+            "vikraft",
+          ].includes(w)
+      );
 
     if (
       bodyLower.includes(nameLower) ||
@@ -158,10 +171,22 @@ export async function resolveClinicForIncomingMessage(params: {
     "2nd clinic",
     "new clinic",
   ];
+  const mentionsClinicWord = /\bclinics?\b/i.test(bodyLower);
+  const asksAboutCurrentClinicInfo =
+    /\b(timing|timings|time|kab|open|close|band|khul|address|kaha|kidhar|location|map|fee|fees|charge|charges|paisa|paise|kitni|kitna)\b/i.test(
+      bodyLower
+    );
+  const asksWhichOrListClinics =
+    /\b(kaun|kon|konsa|konsi|konse|kaunsa|kaunsi|kaunse|kitne|kitni|bata|batao|btao|btado|dikha|dikhao|list|all|sab|sabhi|saare|sare|dusre|doosre|dusra|doosra|other|another|different|change|switch|alag|aur|available|options|choose|select|which|what|name|naam|directory)\b/i.test(
+      bodyLower
+    );
+
   const wantsClinicDirectory =
+    bodyLower === "clinic" ||
     bodyLower === "clinics" ||
     bodyLower === "menu" ||
-    switchClinicPatterns.some((p) => bodyLower.includes(p));
+    switchClinicPatterns.some((p) => bodyLower.includes(p)) ||
+    (mentionsClinicWord && asksWhichOrListClinics && !asksAboutCurrentClinicInfo);
 
   const buildDirectoryReply = () => {
     const listLines = clinics

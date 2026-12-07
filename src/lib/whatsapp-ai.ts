@@ -131,7 +131,7 @@ function formatTonePrefix(tone: string, contactName: string): string {
 
 interface GeminiStructuredResponse {
   intent: string;
-  action?: "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL";
+  action?: "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL" | "SHOW_CLINICS";
   reply: string;
   shouldBook?: boolean;
   slotISO?: string;
@@ -208,6 +208,7 @@ Conversation & Intelligence Rules:
   * "BOOK": Use as soon as you have a valid Day/Time (matching a free slot) + Name (on file or from WhatsApp contact). Set exact "slotISO" from Real-Time Available Free Slots.
   * "RESCHEDULE": Use when the patient asks to shift/change an existing appointment to a new time. Set "targetAppointmentId" and new "slotISO".
   * "CANCEL": Use when the patient clearly asks to cancel one or all existing appointments. Set "targetAppointmentId" or "cancelAll": true + "targetAppointmentIds".
+  * "SHOW_CLINICS": IMPORTANT — A Clinic is NOT a Doctor! If the patient asks which clinics are available, asks for another/other clinic, or wants to switch clinics, NEVER list doctors — set action to "SHOW_CLINICS" and reply with the numbered list of All VIKRAFT Partner Clinics (with reply 1 / 2 / Book <slug>).
   * "REPLY": For greetings, general chat, symptom triage, fees, timings, directions, or clarifying a time slot.
 
 Clinic Knowledge:
@@ -227,7 +228,7 @@ New WhatsApp message from patient: "${params.userMessage}"
 Respond ONLY with valid JSON matching this schema:
 {
   "intent": "BOOK_APPOINTMENT" | "RESCHEDULE_APPOINTMENT" | "CANCEL_APPOINTMENT" | "CHECK_SLOTS" | "PRICING" | "CHECK_HOURS" | "FAQ_MATCH" | "GENERAL_QUERY",
-  "action": "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL",
+  "action": "REPLY" | "BOOK" | "RESCHEDULE" | "CANCEL" | "SHOW_CLINICS",
   "reply": "Warm, human-like, concise WhatsApp reply",
   "shouldBook": boolean,
   "slotISO": "Exact ISO-8601 timestamp from Real-Time Available Free Slots if action is BOOK or RESCHEDULE, else empty string",
@@ -663,12 +664,29 @@ export async function processIncomingWhatsAppMessage(
 
   // 1. Try Gemini Structured AI if API key is configured
   if (geminiKey) {
+    const allPartnerClinics = await prisma.clinic.findMany({
+      where: { setupStatus: { in: ["ACTIVE", "TRIAL"] } },
+      select: { name: true, slug: true, city: true },
+      orderBy: { createdAt: "asc" },
+      take: 10,
+    });
+    const partnerClinicsLine =
+      allPartnerClinics.length > 0
+        ? allPartnerClinics
+            .map(
+              (c, idx) =>
+                `${idx + 1}. ${c.name}${c.city ? ` (${c.city})` : ""} [reply ${idx + 1} or Book ${c.slug}]`
+            )
+            .join(" | ")
+        : clinic.name;
+
     const clinicSummary = [
-      `Clinic: ${clinic.name} (${template.label})${clinic.tagline ? ` — ${clinic.tagline}` : ""}, ${clinic.address}, ${clinic.city}, Phone: ${clinic.phone}`,
-      `Doctors: ${clinic.doctors.map((d) => `${d.name} (${d.specialty}, ${formatCurrency(d.consultationFee, clinic.currency)})`).join("; ")}`,
+      `Current Clinic: ${clinic.name} (${template.label})${clinic.tagline ? ` — ${clinic.tagline}` : ""}, ${clinic.address}, ${clinic.city}, Phone: ${clinic.phone}`,
+      `Doctors at Current Clinic: ${clinic.doctors.map((d) => `${d.name} (${d.specialty}, ${formatCurrency(d.consultationFee, clinic.currency)})`).join("; ")}`,
       `Services: ${clinic.services.map((s) => `${s.name}: ${formatCurrency(s.price, clinic.currency)} (${s.durationMin}m)`).join("; ")}`,
       `Hours: Mon-Sat ${hours.monSat || "9:30 AM - 8:00 PM"}, Sun ${hours.sunday || "Closed"}`,
       `FAQs: ${faqs.map((f) => `Q: ${f.q} A: ${f.a}`).join(" | ")}`,
+      `All VIKRAFT Partner Clinics (use ONLY if patient asks for other clinics / clinic list): ${partnerClinicsLine}`,
     ].join("\n");
 
     const freeSlotsSummary = [
