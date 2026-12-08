@@ -1,0 +1,50 @@
+name: Daily Supabase 30-Day Backup
+
+on:
+  schedule:
+    # Runs every day at 2:00 AM IST (20:30 UTC)
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check SUPABASE_DB_URL secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::SUPABASE_DB_URL secret is not set. Add it in Repo Settings -> Secrets -> Actions."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client (pg_dump)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common ca-certificates
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump & compress Supabase database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          STAMP=$(date -u +"%Y-%m-%d_%H-%M-UTC")
+          FILE="vikraft-supabase-backup-${STAMP}.sql.gz"
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --format=plain | gzip -9 > "$FILE"
+          SIZE=$(stat -c%s "$FILE")
+          echo "Backup created: $FILE ($SIZE bytes)"
+          if [ "$SIZE" -lt 100 ]; then
+            echo "::error::Backup file looks empty or invalid."
+            exit 1
+          fi
+          echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Upload 30-day backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_number }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
