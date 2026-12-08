@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
-type ActiveNav = "home" | "clinic" | "features" | "demo" | "security";
+type ActiveNav = "home" | "services" | "clinic" | "features" | "demo" | "security";
 
 interface HeaderSiteProps {
   contactPhone?: string;
@@ -104,9 +104,11 @@ export function MarketingHeader({
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-6 sm:flex">
             <Link
-              href="/#services"
+              href="/services"
               className={`text-sm font-semibold transition ${
-                active === "home" ? "text-white" : "text-[#9CA3AF] hover:text-white"
+                active === "services"
+                  ? "text-white underline decoration-[#7C3AED] decoration-2 underline-offset-8"
+                  : "text-[#9CA3AF] hover:text-white"
               }`}
             >
               Services
@@ -230,11 +232,11 @@ export function MarketingHeader({
           <div className="border-t border-[#2A2D3A] bg-[#0B0C12] px-4 py-4 space-y-3 sm:hidden">
             <div className="space-y-1">
               <Link
-                href="/#services"
+                href="/services"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block rounded-xl px-3 py-2.5 text-sm font-bold text-white hover:bg-[#171821]"
               >
-                Agency Services
+                Our Services
               </Link>
               <Link
                 href="/clinic"
@@ -327,7 +329,7 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
           <Link href="/" className="flex items-center gap-2">
             <img src="/vikraft-logo.png" alt="VIKRAFT" className="vikraft-logo-img h-5 w-auto sm:h-6" />
           </Link>
-          <Link href="/#services" className="font-medium hover:text-white">
+          <Link href="/services" className="font-medium hover:text-white">
             Services
           </Link>
           <Link href="/clinic" className="font-medium hover:text-white">
