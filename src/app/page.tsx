@@ -13,7 +13,6 @@ import {
 } from "@/components/VikraftAgencyExperience";
 import { AgencyPricingSection } from "@/components/VikraftPricing";
 import { VikraftIntroSplash } from "@/components/VikraftIntroSplash";
-import { VikraftHeroLeadCard } from "@/components/VikraftHeroLeadCard";
 import { VikraftGoogleSearchSim } from "@/components/VikraftGoogleSearchSim";
 import {
   VikraftFaqSection,
@@ -46,72 +45,64 @@ export default async function VikraftAgencyHomePage() {
       <VikraftIntroSplash />
       <MarketingHeader active="home" site={site} />
 
-      {/* Interactive Hero with Split Lead Card + Live Auto-Cycling Showcase */}
+      {/* Interactive Hero with Cursor Spotlight + Live Auto-Cycling Showcase */}
       <AgencyHeroSpotlight>
-        <section className="relative overflow-hidden border-b border-[#2A2D3A] pb-14 pt-8 sm:pb-20 sm:pt-20">
+        <section className="relative overflow-hidden border-b border-[#2A2D3A] pb-16 pt-12 sm:pb-20 sm:pt-20">
           <BrandBackdrop variant="hero" />
 
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
-            <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12">
-              {/* Left Hero Copy */}
-              <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF7A3D] opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF7A3D]" />
-                  </span>
-                  {site.agencyBadge}
-                </div>
-
-                <h1 className="font-display text-[32px] font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl sm:leading-[1.06]">
-                  Build, Manage &amp; Grow{" "}
-                  <br />
-                  <AgencyMorphingWord />.
-                </h1>
-
-                <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-lg lg:mx-0">
-                  {site.agencyHeroSubtitle}
-                </p>
-
-                <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:gap-3.5 lg:justify-start">
-                  <a
-                    href={`https://wa.me/${site.whatsappDigits}?text=Hi%2C%20I%20want%20to%20build%20software%20%2F%20website%20with%20VIKRAFT`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6D28D9]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Start a Project
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                  <Link
-                    href="/clinic"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-6 py-3.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#FF7A3D]"
-                  >
-                    <Stethoscope className="h-4 w-4 text-[#FF7A3D]" />
-                    Explore Clinic Suite
-                  </Link>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-xs font-semibold text-[#9CA3AF] lg:justify-start">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    Live in 7 working days
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    Web, Mobile &amp; Windows (.exe)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    Free interactive demo first
-                  </span>
-                </div>
+            <div className="mx-auto max-w-3xl space-y-6 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/15 px-4 py-1.5 text-xs font-bold text-violet-200">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF7A3D] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF7A3D]" />
+                </span>
+                {site.agencyBadge}
               </div>
 
-              {/* Right Interactive Audit & Demo Card */}
-              <div className="lg:col-span-5">
-                <VikraftHeroLeadCard whatsappDigits={site.whatsappDigits} />
+              <h1 className="font-display text-[32px] font-bold leading-[1.12] tracking-tight text-white sm:text-6xl sm:leading-[1.06]">
+                Build, Manage &amp; Grow{" "}
+                <br />
+                <AgencyMorphingWord />.
+              </h1>
+
+              <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-lg">
+                {site.agencyHeroSubtitle}
+              </p>
+
+              <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center sm:gap-3.5">
+                <a
+                  href={`https://wa.me/${site.whatsappDigits}?text=Hi%2C%20I%20want%20to%20build%20software%20%2F%20website%20with%20VIKRAFT`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6D28D9]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Start a Project
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link
+                  href="/clinic"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2D3A] bg-[#171821] px-6 py-3.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#FF7A3D]"
+                >
+                  <Stethoscope className="h-4 w-4 text-[#FF7A3D]" />
+                  Explore Clinic Suite
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-xs font-semibold text-[#9CA3AF]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  Live in 7 working days
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  Web, Mobile &amp; Windows (.exe)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                  Free interactive demo first
+                </span>
               </div>
             </div>
 
