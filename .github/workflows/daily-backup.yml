@@ -34,7 +34,9 @@ jobs:
           CLEAN_URL=$(printf '%s' "$SUPABASE_DB_URL" | tr -d '\r\n' | sed -e 's/^["'\'']//' -e 's/["'\'']$//')
           STAMP=$(date -u +"%Y-%m-%d_%H-%M-UTC")
           FILE="vikraft-supabase-backup-${STAMP}.sql.gz"
-          pg_dump "$CLEAN_URL" --no-owner --no-privileges --format=plain | gzip -9 > "$FILE"
+          PG_DUMP="/usr/lib/postgresql/17/bin/pg_dump"
+          $PG_DUMP --version
+          $PG_DUMP "$CLEAN_URL" --no-owner --no-privileges --format=plain | gzip -9 > "$FILE"
           SIZE=$(stat -c%s "$FILE")
           echo "Backup created: $FILE ($SIZE bytes)"
           if [ "$SIZE" -lt 100 ]; then
