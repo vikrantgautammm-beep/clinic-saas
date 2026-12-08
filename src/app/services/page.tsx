@@ -2,14 +2,7 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Bot,
-  CheckCircle2,
-  Code2,
-  Globe,
-  Laptop,
   MessageCircle,
-  Palette,
-  ShieldCheck,
   Sparkles,
   Stethoscope,
 } from "lucide-react";
@@ -18,6 +11,7 @@ import { BrandBackdrop } from "@/components/BrandBackdrop";
 import { AgencySignalBeamWorkflow } from "@/components/VikraftAgencyExperience";
 import { AgencyPricingSection } from "@/components/VikraftPricing";
 import { VikraftProcessSection } from "@/components/VikraftProcessAndFaq";
+import { VikraftServicesShowcase } from "@/components/VikraftServicesShowcase";
 import { ScrollReveal } from "@/components/VikraftScrollMotion";
 import { getSiteConfig } from "@/lib/site-config";
 
@@ -36,79 +30,13 @@ export const metadata = {
   },
 };
 
-const SERVICES_CATALOG = [
-  {
-    num: "01",
-    icon: Code2,
-    tag: "SaaS & Portals",
-    title: "Custom Software & Multi-Tenant SaaS",
-    desc: "End-to-end cloud portals with role-based access control, automated GST billing, analytics dashboards, and real-time sync across teams.",
-    deliverables: [
-      "Owner, Admin, Doctor & Staff role separation",
-      "PostgreSQL + Prisma cloud database architecture",
-      "1-page A4 print & PDF invoice generation",
-    ],
-  },
-  {
-    num: "02",
-    icon: Globe,
-    tag: "Web Engineering",
-    title: "High-Converting Business Websites",
-    desc: "Mobile-first, ultra-fast websites with Dark & Light themes, interactive product demos, and direct WhatsApp lead capture.",
-    deliverables: [
-      "Custom responsive UI tailored for mobile & desktop",
-      "Live admin editor to update text & pricing anytime",
-      "Direct WhatsApp & call conversion funnels",
-    ],
-  },
-  {
-    num: "03",
-    icon: Bot,
-    tag: "AI Automation",
-    title: "24/7 Hinglish WhatsApp AI Agents",
-    desc: "Official Meta WhatsApp Cloud API bots that understand Hinglish, answer FAQs/fees, book verified slots, and hand off to humans seamlessly.",
-    deliverables: [
-      "Hinglish + English natural intent understanding",
-      "Real-time calendar slot checking & auto-booking",
-      "Automated 15-minute reminder alerts",
-    ],
-  },
-  {
-    num: "04",
-    icon: Laptop,
-    tag: "Desktop Apps",
-    title: "Windows Desktop Software (.exe)",
-    desc: "Dedicated lightweight Windows installers for reception desks and front offices — synced live with your web and mobile workspace.",
-    deliverables: [
-      "1-click NSIS installer (.exe) for Windows PCs",
-      "Direct A4 thermal/laser printer workflow",
-      "Instant cloud sync with zero local server setup",
-    ],
-  },
-  {
-    num: "05",
-    icon: Palette,
-    tag: "Design Systems",
-    title: "Product UI/UX & Brand Identity",
-    desc: "Clean, cohesive visual systems that replace cluttered legacy screens with modern typography, intuitive flows, and sharp mobile polish.",
-    deliverables: [
-      "Complete color, typography & component kit",
-      "Interactive product walkthroughs & sandboxes",
-      "Dark Mode + Daylight clinical/business themes",
-    ],
-  },
-  {
-    num: "06",
-    icon: ShieldCheck,
-    tag: "SEO & Security",
-    title: "Technical SEO & Cloud Security",
-    desc: "Production hardening with strict tenant isolation, HTTP security headers, Schema.org structured data, and Google Search readiness.",
-    deliverables: [
-      "XML Sitemap, robots.txt, OpenGraph & JSON-LD",
-      "Signed HttpOnly sessions & scrypt password hashing",
-      "Role-protected APIs & cross-tenant data guards",
-    ],
-  },
+const INDUSTRIES = [
+  "Clinics & Hospitals",
+  "Dental & Vet Studios",
+  "Coaching & Institutes",
+  "Salons & Gyms",
+  "Real Estate & Agencies",
+  "Retail & D2C Brands",
 ];
 
 export default async function ServicesPage() {
@@ -127,11 +55,11 @@ export default async function ServicesPage() {
               <Sparkles className="h-3.5 w-3.5 text-[#FF7A3D]" />
               VIKRAFT Software &amp; AI Studio
             </span>
-            <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
               Everything We Build to{" "}
               <span className="text-[#7C3AED]">Automate &amp; Scale</span> Your Business.
             </h1>
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#9CA3AF] sm:text-lg">
+            <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg">
               From custom SaaS platforms and modern websites to Windows desktop apps (.exe) and
               24/7 Hinglish WhatsApp AI — engineered end-to-end in 7 to 14 days.
             </p>
@@ -154,10 +82,22 @@ export default async function ServicesPage() {
               </a>
             </div>
           </div>
+
+          {/* Industries Strip */}
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+            {INDUSTRIES.map((ind) => (
+              <span
+                key={ind}
+                className="rounded-full border border-[#2A2D3A] bg-[#171821]/85 px-4 py-1.5 text-xs font-bold text-slate-200"
+              >
+                {ind}
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 6 Core Services Catalog */}
+      {/* 6 Interactive Spotlight Services */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
         <ScrollReveal variant="up">
           <div className="mb-10 max-w-2xl space-y-2">
@@ -165,63 +105,17 @@ export default async function ServicesPage() {
               <Sparkles className="h-3.5 w-3.5" />
               Capabilities
             </span>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               6 Core Services. Built Under One Roof.
             </h2>
-            <p className="text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
+            <p className="text-base leading-relaxed text-[#9CA3AF]">
               Pick a single service or combine Website + Custom Software + WhatsApp AI into one
               unified system.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES_CATALOG.map((srv, idx) => {
-            const Icon = srv.icon;
-            return (
-              <ScrollReveal key={srv.num} variant="up" delayMs={(idx % 3) * 90}>
-                <div className="flex h-full flex-col justify-between rounded-3xl border border-[#2A2D3A] bg-[#171821] p-6 sm:p-7 transition duration-300 hover:-translate-y-1 hover:border-[#7C3AED]/60">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#7C3AED]/35 bg-[#7C3AED]/15 text-violet-300">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="rounded-full border border-[#2A2D3A] bg-[#0B0C12] px-3 py-1 font-mono text-[11px] font-bold text-[#FF7A3D]">
-                        {srv.num} · {srv.tag}
-                      </span>
-                    </div>
-
-                    <h3 className="font-display mt-5 text-xl font-semibold text-white">
-                      {srv.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">{srv.desc}</p>
-
-                    <ul className="mt-5 space-y-2 border-t border-[#2A2D3A] pt-4 text-xs text-slate-200 sm:text-sm">
-                      {srv.deliverables.map((d) => (
-                        <li key={d} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7C3AED]" />
-                          <span>{d}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <a
-                    href={`https://wa.me/${site.whatsappDigits}?text=${encodeURIComponent(
-                      `Hi VIKRAFT, I want to know more about: ${srv.title}`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#FF7A3D] transition hover:underline"
-                  >
-                    Discuss {srv.tag}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
+        <VikraftServicesShowcase whatsappDigits={site.whatsappDigits} />
       </section>
 
       {/* Flagship Product Cross-Link */}
@@ -233,7 +127,7 @@ export default async function ServicesPage() {
                 <Stethoscope className="h-3.5 w-3.5" />
                 Flagship Product
               </span>
-              <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
                 Looking for Ready-to-Use Clinic Software?
               </h2>
               <p className="max-w-2xl text-sm text-[#9CA3AF] sm:text-base">
@@ -285,7 +179,7 @@ export default async function ServicesPage() {
           <div className="relative overflow-hidden rounded-3xl border border-[#2A2D3A] bg-[#171821] p-8 text-center shadow-2xl sm:p-14">
             <BrandBackdrop variant="cta" />
             <div className="relative z-10 mx-auto max-w-2xl space-y-5">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 {site.agencyCtaTitle}
               </h2>
               <p className="text-base leading-relaxed text-[#9CA3AF]">
