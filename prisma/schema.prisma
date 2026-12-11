@@ -202,3 +202,64 @@ model SiteConfig {
   configJson String   @default("{}")
   updatedAt  DateTime @updatedAt
 }
+
+model QsrStore {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  name            String
+  tagline         String        @default("")
+  city            String        @default("")
+  phone           String        @default("")
+  gstin           String        @default("")
+  fssai           String        @default("")
+  gstRate         Float         @default(5)
+  tokenPrefix     String        @default("#")
+  nextTokenNumber Int           @default(109)
+  accentColor     String        @default("#FF7A3D")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  menuItems       QsrMenuItem[]
+  orders          QsrOrder[]
+}
+
+model QsrMenuItem {
+  id          String   @id @default(cuid())
+  storeId     String
+  store       QsrStore @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  category    String   @default("Burgers")
+  price       Float
+  description String   @default("")
+  emoji       String   @default("🍔")
+  isVeg       Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  isUpsell    Boolean  @default(false)
+  prepTimeMin Int      @default(4)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model QsrOrder {
+  id            String    @id @default(cuid())
+  storeId       String
+  store         QsrStore  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  tokenNumber   Int
+  orderNumber   String    @unique
+  channel       String    @default("KIOSK") // KIOSK | POS
+  orderType     String    @default("DINE_IN") // DINE_IN | TAKEAWAY
+  customerName  String    @default("Guest")
+  customerPhone String    @default("")
+  itemsJson     String    @default("[]")
+  subtotal      Float
+  discount      Float     @default(0)
+  gstAmount     Float
+  totalAmount   Float
+  paymentMethod String    @default("UPI") // UPI | CASH | CARD
+  paymentStatus String    @default("PAID") // PAID | PENDING
+  kitchenStatus String    @default("PREPARING") // PREPARING | READY | SERVED | CANCELLED
+  createdAt     DateTime  @default(now())
+  readyAt       DateTime?
+  servedAt      DateTime?
+}

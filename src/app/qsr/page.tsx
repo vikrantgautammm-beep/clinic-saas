@@ -95,13 +95,20 @@ export default async function QsrProductPage() {
             </p>
 
             <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row sm:items-center">
+              <Link
+                href="/qsr-app"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF7A3D] px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#FF7A3D]/30 transition hover:-translate-y-0.5 hover:bg-[#ff6a26]"
+              >
+                <Monitor className="h-4 w-4" />
+                Launch Full QSR Software
+                <ArrowRight className="h-4 w-4" />
+              </Link>
               <a
                 href="#qsr-demo"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition hover:-translate-y-0.5 hover:bg-[#6D28D9]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7C3AED]/30 transition hover:-translate-y-0.5 hover:bg-[#6D28D9]"
               >
                 <Sparkles className="h-4 w-4" />
-                Try Live Kiosk Sample
-                <ArrowRight className="h-4 w-4" />
+                Try Quick Sample
               </a>
               <a
                 href={`https://wa.me/${site.whatsappDigits}?text=Hi%20VIKRAFT%2C%20I%20want%20a%20McD%2FKFC-style%20QSR%20Kiosk%20%26%20Token%20system%20for%20my%20restaurant`}
