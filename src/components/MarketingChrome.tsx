@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronDown,
+  Flame,
   KeyRound,
   Menu,
   MessageCircle,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
-type ActiveNav = "home" | "services" | "clinic" | "features" | "demo" | "security";
+type ActiveNav = "home" | "services" | "clinic" | "features" | "demo" | "security" | "qsr";
 
 interface HeaderSiteProps {
   contactPhone?: string;
@@ -48,6 +49,12 @@ export function MarketingHeader({
       title: "VIKRAFT Clinic Suite",
       sub: "Practice Management & WhatsApp AI",
       icon: Stethoscope,
+    },
+    {
+      href: "/qsr",
+      title: "VIKRAFT QSR Kiosk",
+      sub: "McD / KFC-Style Touch Kiosk & Token TV",
+      icon: Flame,
     },
   ];
 
@@ -123,7 +130,7 @@ export function MarketingHeader({
                 type="button"
                 onClick={() => setProductsOpen((v) => !v)}
                 className={`inline-flex items-center gap-1 text-sm font-semibold transition ${
-                  isClinicContext
+                  isClinicContext || active === "qsr"
                     ? "text-white underline decoration-[#7C3AED] decoration-2 underline-offset-8"
                     : "text-[#9CA3AF] hover:text-white"
                 }`}
@@ -249,6 +256,17 @@ export function MarketingHeader({
                 </span>
                 <ArrowRight className="h-4 w-4 text-[#7C3AED]" />
               </Link>
+              <Link
+                href="/qsr"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between rounded-xl border border-[#2A2D3A] bg-[#171821] px-3 py-2.5 text-sm font-bold text-white"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Flame className="h-4 w-4 text-[#FF7A3D]" />
+                  VIKRAFT QSR Kiosk
+                </span>
+                <ArrowRight className="h-4 w-4 text-[#7C3AED]" />
+              </Link>
               <div className="grid grid-cols-2 gap-1.5 pl-2 pt-1">
                 {clinicSubNav.map((sub) => (
                   <Link
@@ -334,6 +352,9 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
           </Link>
           <Link href="/clinic" className="font-medium hover:text-white">
             Clinic Suite
+          </Link>
+          <Link href="/qsr" className="font-medium hover:text-white">
+            QSR Kiosk
           </Link>
           <Link href="/features" className="font-medium hover:text-white">
             Features

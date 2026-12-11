@@ -204,7 +204,7 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .divide-\[\#2A2D3A\] > :n
   border-color: #e2e0ec !important;
 }
 
-html[data-vikraft-theme="light"] .vikraft-public-shell .text-white:not(.bg-\[\#7C3AED\]):not(.bg-\[\#FF7A3D\]):not(.bg-\[\#075e54\]):not(.from-\[\#7C3AED\]) {
+html[data-vikraft-theme="light"] .vikraft-public-shell .text-white:not(.bg-\[\#7C3AED\]):not(.bg-\[\#FF7A3D\]):not(.bg-\[\#075e54\]):not(.bg-emerald-600):not(.bg-emerald-500):not(.from-\[\#7C3AED\]) {
   color: #0b0c12 !important;
 }
 
@@ -220,6 +220,10 @@ html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\] *,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#FF7A3D\]:hover,
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\],
 html[data-vikraft-theme="light"] .vikraft-public-shell .bg-\[\#075e54\] *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-emerald-600,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-emerald-600 *,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-emerald-500,
+html[data-vikraft-theme="light"] .vikraft-public-shell .bg-emerald-500 *,
 html[data-vikraft-theme="light"] .vikraft-public-shell .from-\[\#7C3AED\],
 html[data-vikraft-theme="light"] .vikraft-public-shell .from-\[\#7C3AED\] * {
   color: #ffffff !important;
