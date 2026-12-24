@@ -14,7 +14,7 @@ import { InvoiceHistory } from "./InvoiceHistory";
 import { InvoiceSettings } from "./InvoiceSettings";
 import type { InvoiceDocument, InvoiceProfile } from "./InvoiceTypes";
 
-export function InvoiceWorkspace() {
+export function InvoiceWorkspace({ initialPreset }: { initialPreset?: string }) {
   const [tab, setTab] = useState<"CREATE" | "HISTORY" | "SETTINGS">("CREATE");
   const [profile, setProfile] = useState<InvoiceProfile | null>(null);
   const [documents, setDocuments] = useState<InvoiceDocument[]>([]);
@@ -108,9 +108,10 @@ export function InvoiceWorkspace() {
           <>
             {tab === "CREATE" && (
               <InvoiceBuilder
-                key={draft?.id || "new"}
+                key={draft?.id || initialPreset || "new"}
                 profile={profile}
                 initialDraft={draft}
+                initialPreset={initialPreset}
                 onSaved={(doc) => {
                   setDocuments((prev) => [doc, ...prev]);
                   setProfile((prev) =>

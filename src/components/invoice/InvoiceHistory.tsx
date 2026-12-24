@@ -3,12 +3,14 @@
 import React, { useMemo, useState } from "react";
 import {
   Copy,
+  Link2,
   MessageCircle,
   Printer,
   Search,
   Trash2,
 } from "lucide-react";
 import {
+  buildUpiPayUri,
   docTypeLabel,
   formatInr,
   parseLineItems,
@@ -192,6 +194,22 @@ export function InvoiceHistory({ profile, documents, onRefresh, onLoadDraft }: P
                       title="Print / PDF"
                     >
                       <Printer className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const uri = buildUpiPayUri({
+                          upiId: profile.upiId,
+                          payeeName: profile.businessName,
+                          amount: d.totalAmount,
+                          invoiceNumber: d.invoiceNumber,
+                        });
+                        if (uri) navigator.clipboard.writeText(uri).catch(() => {});
+                      }}
+                      className="rounded-lg bg-[#1C1F2E] p-1.5 text-[#FF7A3D] hover:bg-[#FF7A3D]/15"
+                      title="Copy UPI Payment Link"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"

@@ -4,12 +4,17 @@ import { InvoiceWorkspace } from "@/components/invoice/InvoiceWorkspace";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "VIKRAFT Invoice Maker — Live GST Billing, Quotations & PDF Export",
+  title: "VIKRAFT Invoice Maker — Creator & Business GST Billing + UPI QR",
   description:
-    "Create GST Tax Invoices, Proforma Invoices, and Quotations with live A4 preview, CGST/SGST/IGST auto-split, WhatsApp sharing, and cloud history.",
+    "Create Influencer Brand Collab Invoices, GST Tax Invoices, and Quotations with live A4 preview, scannable UPI QR, WhatsApp sharing, and cloud history.",
   alternates: { canonical: "/invoice-app" },
 };
 
-export default function InvoiceAppPage() {
-  return <InvoiceWorkspace />;
+export default async function InvoiceAppPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preset?: string }>;
+}) {
+  const params = await searchParams;
+  return <InvoiceWorkspace initialPreset={params.preset} />;
 }
