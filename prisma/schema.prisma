@@ -263,3 +263,55 @@ model QsrOrder {
   readyAt       DateTime?
   servedAt      DateTime?
 }
+
+model InvoiceMakerProfile {
+  id             String                 @id @default(cuid())
+  slug           String                 @unique
+  businessName   String
+  tagline        String                 @default("")
+  gstin          String                 @default("")
+  pan            String                 @default("")
+  phone          String                 @default("")
+  email          String                 @default("")
+  address        String                 @default("")
+  stateName      String                 @default("Karnataka")
+  bankName       String                 @default("")
+  accountNumber  String                 @default("")
+  ifscCode       String                 @default("")
+  upiId          String                 @default("")
+  invoicePrefix  String                 @default("VIK-")
+  nextInvoiceNum Int                    @default(104)
+  defaultNotes   String                 @default("Thank you for your business! Payment due within 7 days.")
+  accentColor    String                 @default("#7C3AED")
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+
+  documents      InvoiceMakerDocument[]
+}
+
+model InvoiceMakerDocument {
+  id            String              @id @default(cuid())
+  profileId     String
+  profile       InvoiceMakerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  docType       String              @default("TAX_INVOICE")
+  invoiceNumber String              @unique
+  issueDate     String
+  dueDate       String              @default("")
+  clientName    String
+  clientGstin   String              @default("")
+  clientPhone   String              @default("")
+  clientEmail   String              @default("")
+  clientAddress String              @default("")
+  placeOfSupply String              @default("Karnataka")
+  taxMode       String              @default("CGST_SGST")
+  itemsJson     String              @default("[]")
+  subtotal      Float
+  discount      Float               @default(0)
+  taxAmount     Float
+  totalAmount   Float
+  status        String              @default("UNPAID")
+  template      String              @default("MODERN")
+  notes         String              @default("")
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+}

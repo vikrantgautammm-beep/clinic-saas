@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronDown,
+  FileSpreadsheet,
   Flame,
   KeyRound,
   Menu,
@@ -15,7 +16,15 @@ import {
 } from "lucide-react";
 import { VikraftThemeToggle } from "@/components/VikraftThemeToggle";
 
-type ActiveNav = "home" | "services" | "clinic" | "features" | "demo" | "security" | "qsr";
+type ActiveNav =
+  | "home"
+  | "services"
+  | "clinic"
+  | "features"
+  | "demo"
+  | "security"
+  | "qsr"
+  | "invoice";
 
 interface HeaderSiteProps {
   contactPhone?: string;
@@ -55,6 +64,12 @@ export function MarketingHeader({
       title: "VIKRAFT QSR Kiosk",
       sub: "McD / KFC-Style Touch Kiosk & Token TV",
       icon: Flame,
+    },
+    {
+      href: "/invoice-maker",
+      title: "VIKRAFT Invoice Maker",
+      sub: "GST Tax Invoices, Quotations & PDF Export",
+      icon: FileSpreadsheet,
     },
   ];
 
@@ -355,6 +370,9 @@ export function MarketingFooter({ site }: { site?: HeaderSiteProps }) {
           </Link>
           <Link href="/qsr" className="font-medium hover:text-white">
             QSR Kiosk
+          </Link>
+          <Link href="/invoice-maker" className="font-medium hover:text-white">
+            Invoice Maker
           </Link>
           <Link href="/features" className="font-medium hover:text-white">
             Features
